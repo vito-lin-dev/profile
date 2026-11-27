@@ -2,7 +2,7 @@
 title: "Paper notes: Trading More Storage for Less Computation"
 date: 2026-07-25
 summary: "Notes on Mooncake's FAST '25 paper: disaggregated prefill/decode, a cluster-wide KVCache pool, and prefix hashing that skips prefill on a cache hit."
-linkedin: https://www.linkedin.com/posts/vitothedev_%F0%9D%90%96%F0%9D%90%A1%F0%9D%90%9A%F0%9D%90%AD-%F0%9D%90%88-%F0%9D%90%A5%F0%9D%90%9E%F0%9D%90%9A%F0%9D%90%AB%F0%9D%90%A7%F0%9D%90%9E%F0%9D%90%9D-%F0%9D%90%9F%F0%9D%90%AB%F0%9D%90%A8%F0%9D%90%A6-%F0%9D%90%8C%F0%9D%90%A8%F0%9D%90%A8%F0%9D%90%A7%F0%9D%90%9C%F0%9D%90%9A%F0%9D%90%A4%F0%9D%90%9E-share-7486628452058726400-5j2z
+linkedin: https://www.linkedin.com/feed/update/urn:li:share:7486628452058726400/
 ---
 
 I recently studied Mooncake's FAST '25 paper, **"Trading More Storage for Less Computation."** The whole idea is *"trade cheap storage for expensive computation"*.

@@ -2,7 +2,7 @@
 title: "CUDA matrix multiplication: optimizing with shared memory and tiling"
 date: 2026-04-02
 summary: "The difference between a slow and a fast matmul kernel isn't thread count — it's memory access pattern. How tiling turns a memory-bound problem into a compute-efficient one."
-linkedin: https://www.linkedin.com/posts/vitothedev_cuda-gpucomputing-parallelprogramming-activity-7445287852264910848-8MOp
+linkedin: https://www.linkedin.com/feed/update/urn:li:activity:7445287852264910848/
 ---
 
 Matrix multiplication seems simple, but it's one of the hardest things to optimize. The difference between a "slow" and a "fast" kernel isn't the number of threads — it's how those threads access memory. One optimization method is **tiling**.

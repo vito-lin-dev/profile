@@ -2,7 +2,7 @@
 title: "Resources that helped me transition into AI Infrastructure"
 date: 2026-07-19
 summary: "Everything I read, watched, and cloned this year while moving into AI Infrastructure — GPU programming, LLM internals, and the systems around serving them."
-linkedin: https://www.linkedin.com/posts/vitothedev_this-year-i-made-the-transition-into-ai-share-7484555731237634048-VNAH
+linkedin: https://www.linkedin.com/feed/update/urn:li:share:7484555731237634048/
 ---
 
 This year, I made the transition into AI Infrastructure. During my transition, I spent countless hours reading books, writing code, watching videos, and exploring open-source repositories. These resources helped me tremendously, and I hope they can help others as well.

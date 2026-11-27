@@ -2,7 +2,7 @@
 title: "How CUDA is executed by the GPU"
 date: 2026-05-11
 summary: "Between a .cu file and Tensor Cores sits a multi-stage compiler pipeline — CUDA C++, PTX, ptxas, SASS, and the fatbins that let one binary run on both an RTX 3090 and an H100."
-linkedin: https://www.linkedin.com/posts/vitothedev_cuda-gpucomputing-parallelprogramming-activity-7458898170488500224-YrsB
+linkedin: https://www.linkedin.com/feed/update/urn:li:activity:7458898170488500224/
 ---
 
 Between your `.cu` file and Tensor Cores, there is a high-stakes translation task happening inside the compiler process.

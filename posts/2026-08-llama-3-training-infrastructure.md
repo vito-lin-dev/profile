@@ -2,7 +2,7 @@
 title: "Paper notes: The Llama 3 Herd of Models"
 date: 2026-08-09
 summary: "GQA and document masking in Llama 3's architecture, and the 4D parallelism strategy — TP, CP, PP, DP — that Meta used to fit the 405B run across a topology-aware cluster."
-linkedin: https://www.linkedin.com/posts/vitothedev_last-weekend-i-read-metas-paper-the-llama-share-7492217226167595008-CeRT
+linkedin: https://www.linkedin.com/feed/update/urn:li:share:7492217226167595008/
 ---
 
 <!--
