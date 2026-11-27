@@ -6,7 +6,7 @@
  *   node scripts/build.mjs --drafts   include posts marked draft: true
  *
  * Reads:  posts/*.md, data/profile.json, data/github.json, templates/base.html
- * Writes: index.html, writing/, about/, 404.html, feed.xml
+ * Writes: index.html, writing/, about/, 404.html, feed.xml, sitemap.xml
  */
 
 import { readFile, writeFile, readdir, mkdir, rm } from "node:fs/promises";
@@ -230,7 +230,58 @@ const ROOT_PATH = site.baseurl || "/";
 const SITE_URL = String(site.siteurl || "").replace(/\/$/, "");
 const linkOf = (rel) => `${SITE_URL}/${rel}`.replace(/([^:])\/{2,}/g, "$1/");
 
-function page({ title, description, body, canonical, ogtype = "website", current = "" }) {
+/* ---------- structured data (schema.org JSON-LD) ---------- */
+
+/** One stable id for "the person this site is about", so every page points at the same entity. */
+const PERSON_ID = `${SITE_URL}/#person`;
+
+/**
+ * Tells search engines who this site belongs to. `alternateName` ties the
+ * handle to the name, and `sameAs` lists the other profiles that are the
+ * same person — together they keep this Vito Lin apart from namesakes.
+ */
+function personSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "@id": PERSON_ID,
+    name: site.name,
+    alternateName: site.handle,
+    url: `${SITE_URL}/`,
+    jobTitle: site.role,
+    description: site.description,
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: site.locality,
+      addressCountry: site.country,
+    },
+    knowsAbout: site.knowsAbout || [],
+    sameAs: [site.github, site.linkedin],
+  };
+}
+
+/** Marks a post as written by the person above. */
+function postSchema(post) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.title,
+    description: post.summary || post.title,
+    datePublished: post.date,
+    url: linkOf(post.url),
+    mainEntityOfPage: linkOf(post.url),
+    author: { "@type": "Person", "@id": PERSON_ID, name: site.name, url: `${SITE_URL}/` },
+  };
+}
+
+/** Wraps a schema object in its <script> tag. `<` is escaped so the JSON can never close the tag early. */
+function jsonLdTag(schema) {
+  if (!schema) return "";
+  const json = JSON.stringify(schema, null, 2).replace(/</g, "\\u003c");
+  return `<script type="application/ld+json">\n${json}\n</script>`;
+}
+
+function page({ title, description, body, canonical, ogtype = "website", current = "", schema = null }) {
   return base
     .replace(/\{\{lang\}\}/g, site.lang || "en")
     .replace(/\{\{title\}\}/g, escapeHtml(title))
@@ -248,6 +299,8 @@ function page({ title, description, body, canonical, ogtype = "website", current
     .replace(/\{\{year\}\}/g, String(new Date().getFullYear()))
     .replace(/\{\{navwriting\}\}/g, current === "writing" ? ' aria-current="page"' : "")
     .replace(/\{\{navabout\}\}/g, current === "about" ? ' aria-current="page"' : "")
+    // A function replacer, so a "$" inside the JSON is never read as a replacement pattern.
+    .replace(/\{\{jsonld\}\}/g, () => jsonLdTag(schema))
     .replace(/\{\{body\}\}/g, body);
 }
 
@@ -304,7 +357,12 @@ function upstreamRows(pulls) {
 function homePage(posts) {
   const repos = (gh.repos || []).filter((r) => !(site.hidden || []).includes(r.name));
 
-  const body = `    <p class="kicker"><a href="${ROOT_PATH}writing/">Writing</a></p>
+  const body = `    <h1 class="page-title">${escapeHtml(site.name)} <span class="handle">(${escapeHtml(site.handle)})</span></h1>
+    <p class="intro">${escapeHtml(site.tagline || site.description)}</p>
+
+    <hr class="divider">
+
+    <p class="kicker"><a href="${ROOT_PATH}writing/">Writing</a></p>
 ${entryList(posts)}
 
     <hr class="divider">
@@ -318,10 +376,11 @@ ${repoRows(repos)}
 ${upstreamRows(gh.pulls || [])}`;
 
   return page({
-    title: `${site.name} — ${site.role}`,
+    title: `${site.name} (${site.handle}) — ${site.role}`,
     description: site.description,
     canonical: `${SITE_URL}/`,
     ogtype: "profile",
+    schema: personSchema(),
     body,
   });
 }
@@ -331,7 +390,7 @@ function writingIndexPage(posts) {
 ${entryList(posts)}`;
   return page({
     title: `Writing — ${site.name}`,
-    description: `Paper notes and essays by ${site.name} on ${site.role.toLowerCase()}.`,
+    description: `Paper notes and essays by ${site.name} (${site.handle}) on ${site.focus}.`,
     canonical: linkOf("writing/"),
     current: "writing",
     body,
@@ -360,6 +419,7 @@ ${post.html}
     canonical: linkOf(post.url),
     ogtype: "article",
     current: "writing",
+    schema: postSchema(post),
     body,
   });
 }
@@ -384,10 +444,11 @@ ${links}
     </ul>`;
 
   return page({
-    title: `About — ${site.name}`,
+    title: `About — ${site.name} (${site.handle})`,
     description: site.description,
     canonical: linkOf("about/"),
     current: "about",
+    schema: personSchema(),
     body,
   });
 }
@@ -450,13 +511,20 @@ for (const post of posts) {
   await writeFile(p("writing", post.slug, "index.html"), postPage(post));
 }
 
-const sitemap = [
-  `${SITE_URL}/`,
-  linkOf("writing/"),
-  linkOf("about/"),
-  ...posts.map((post) => linkOf(post.url)),
-]
-  .map((url) => `  <url><loc>${url}</loc></url>`)
+// <lastmod> tells crawlers which pages changed. Posts use their own date;
+// the home and writing pages change whenever the newest post does.
+const newestPostDate = posts.length ? posts[0].date : "";
+const sitemapEntries = [
+  { url: `${SITE_URL}/`, lastmod: newestPostDate },
+  { url: linkOf("writing/"), lastmod: newestPostDate },
+  { url: linkOf("about/"), lastmod: "" },
+  ...posts.map((post) => ({ url: linkOf(post.url), lastmod: post.date })),
+];
+const sitemap = sitemapEntries
+  .map(({ url, lastmod }) => {
+    const lastmodTag = lastmod ? `<lastmod>${lastmod}</lastmod>` : "";
+    return `  <url><loc>${url}</loc>${lastmodTag}</url>`;
+  })
   .join("\n");
 await writeFile(
   p("sitemap.xml"),

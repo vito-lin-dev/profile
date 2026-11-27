@@ -235,6 +235,8 @@ hr.divider {
 
 /* ---------- about / misc ---------- */
 .page-title { margin: .5rem 0 1.5rem; font-size: 1.85rem; font-weight: 700; letter-spacing: -.015em; }
+.page-title .handle { color: var(--tx-2); font-weight: 400; }
+.intro { margin: -.75rem 0 0; color: var(--tx-2); }
 
 .empty { color: var(--tx-2); }
 .empty code { font-family: var(--mono); font-size: .86em; background: var(--bg-2); border: 1px solid var(--ui); border-radius: 4px; padding: .1em .3em; }
