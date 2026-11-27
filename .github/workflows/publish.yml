@@ -39,7 +39,7 @@ jobs:
       - name: Collect publishable files into _site
         run: |
           mkdir _site
-          cp -r index.html 404.html feed.xml sitemap.xml .nojekyll writing about assets _site/
+          cp -r index.html 404.html feed.xml sitemap.xml .nojekyll google6271d8b080d938f5.html writing about assets _site/
 
       - uses: actions/upload-pages-artifact@v3
         with:
