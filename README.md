@@ -58,7 +58,7 @@ Create `posts/my-slug.md`. The filename becomes the URL: `/writing/my-slug/`.
 title: "Why cuTile's tutorial imports are broken"
 date: 2026-08-11
 summary: "A stale import path in the official examples, the compile error it produces, and the two lines that fix it."
-linkedin: https://www.linkedin.com/posts/vitothedev_...
+linkedin: https://www.linkedin.com/feed/update/urn:li:activity:7441457904911630336/
 ---
 
 Body starts here. Markdown subset: `##`/`###` headings, paragraphs, **bold**,
