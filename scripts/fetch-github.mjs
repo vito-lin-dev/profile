@@ -1,15 +1,30 @@
 /**
- * Pulls public GitHub activity into data/github.json so the site loads instantly
- * and never hits API rate limits in the visitor's browser.
+ * Pulls public GitHub activity into data/github.json, so the site is built from
+ * a file and visitors never hit the GitHub API.
  *
- * Run locally:   node scripts/fetch-github.mjs
- * Run in CI:     see .github/workflows/update-data.yml (GITHUB_TOKEN is used for a higher rate limit)
+ *   node scripts/fetch-github.mjs
+ *
+ * CI runs this on every push and once a day, so new pull requests and merges
+ * show up on the site without anyone editing a file. GITHUB_TOKEN, when set,
+ * raises the rate limit from 60 to 1,000 requests an hour.
+ *
+ * If GitHub is unreachable or rate-limits us, the previous data/github.json is
+ * kept and the script exits successfully: a GitHub outage must not block a
+ * deploy. It only fails when there is no previous file to fall back on.
+ *
+ * One subtlety: some projects never press GitHub's merge button. Apache Spark,
+ * for example, applies a PR with its own merge script and then closes it, so
+ * GitHub reports it as closed-and-not-merged. Such a PR is closed by a commit
+ * in the project's own repository, and GitHub records that commit on the
+ * "closed" event. This script treats exactly that as a merge (merged_via:
+ * "commit"). A PR closed by a person, with no commit, stays closed.
  */
 
-import { writeFile, readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 
 const USER = process.env.GH_USER || "vito-lin-dev";
 const TOKEN = process.env.GITHUB_TOKEN || "";
+const OUTPUT = new URL("../data/github.json", import.meta.url);
 
 const headers = {
   Accept: "application/vnd.github+json",
@@ -21,13 +36,23 @@ const headers = {
 async function api(path) {
   const res = await fetch(`https://api.github.com${path}`, { headers });
   if (!res.ok) {
-    throw new Error(`GitHub API ${res.status} on ${path}: ${await res.text()}`);
+    throw new Error(`GitHub API ${res.status} on ${path}: ${(await res.text()).slice(0, 200)}`);
   }
   return res.json();
 }
 
-/** Repos you own, forks excluded, most recently pushed first. */
-async function getRepos() {
+async function readPrevious() {
+  try {
+    return JSON.parse(await readFile(OUTPUT, "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+/* ---------- repositories you own ---------- */
+
+/** Forks, archived and private repos are left out. */
+async function getOwnRepos() {
   const raw = await api(`/users/${USER}/repos?per_page=100&sort=pushed`);
   return raw
     .filter((r) => !r.fork && !r.archived && !r.private)
@@ -46,13 +71,21 @@ async function getRepos() {
     .sort((a, b) => b.stars - a.stars || b.pushed_at.localeCompare(a.pushed_at));
 }
 
-/** Pull requests you opened, with the ones on other people's repos flagged as upstream work. */
-async function getPullRequests() {
+/* ---------- pull requests you opened ---------- */
+
+/** Every PR you authored, all pages. The search API stops at 1,000 results. */
+async function searchPullRequests() {
   const q = encodeURIComponent(`author:${USER} type:pr`);
-  const raw = await api(`/search/issues?q=${q}&per_page=100&sort=created&order=desc`);
-  return raw.items.map((it) => {
+  const items = [];
+  for (let page = 1; page <= 10; page += 1) {
+    const res = await api(`/search/issues?q=${q}&per_page=100&page=${page}&sort=created&order=desc`);
+    items.push(...res.items);
+    if (res.items.length < 100) break;
+  }
+
+  return items.map((it) => {
     const repo = it.repository_url.replace("https://api.github.com/repos/", "");
-    const merged = Boolean(it.pull_request?.merged_at);
+    const mergedAt = it.pull_request?.merged_at || null;
     return {
       repo,
       owner: repo.split("/")[0],
@@ -60,52 +93,123 @@ async function getPullRequests() {
       url: it.html_url,
       number: it.number,
       created_at: it.created_at,
-      state: merged ? "merged" : it.state, // merged | open | closed
+      closed_at: it.closed_at || null,
+      merged_at: mergedAt,
+      merged_via: mergedAt ? "github" : null,
+      merge_commit: null,
+      draft: Boolean(it.draft),
+      state: mergedAt ? "merged" : it.state, // merged | open | closed
       upstream: repo.split("/")[0].toLowerCase() !== USER.toLowerCase(),
     };
   });
 }
 
-const [repos, pulls, profile] = await Promise.all([
-  getRepos(),
-  getPullRequests(),
-  api(`/users/${USER}`),
-]);
-
-const data = {
-  generated_at: new Date().toISOString(),
-  user: {
-    login: profile.login,
-    name: profile.name,
-    bio: profile.bio,
-    avatar: profile.avatar_url,
-    location: profile.location,
-    followers: profile.followers,
-    url: profile.html_url,
-  },
-  stats: {
-    repos: repos.length,
-    stars: repos.reduce((n, r) => n + r.stars, 0),
-    pulls: pulls.length,
-    upstream_pulls: pulls.filter((p) => p.upstream).length,
-    upstream_orgs: [...new Set(pulls.filter((p) => p.upstream).map((p) => p.owner))],
-  },
-  repos,
-  pulls,
-};
-
-await writeFile(
-  new URL("../data/github.json", import.meta.url),
-  JSON.stringify(data, null, 2) + "\n",
-);
-
-// Keep a copy of the previous run's shape handy for debugging schema changes.
-try {
-  await readFile(new URL("../data/posts.json", import.meta.url));
-} catch {
-  console.warn("data/posts.json is missing — the Writing section will render empty.");
+/**
+ * For a PR GitHub calls closed-not-merged: was it closed by a commit in the
+ * same repository? If so, it was merged outside GitHub's merge button.
+ */
+async function findClosingCommit(pull) {
+  const events = await api(`/repos/${pull.repo}/issues/${pull.number}/events?per_page=100`);
+  const closed = events.find(
+    (e) =>
+      e.event === "closed" &&
+      e.commit_id &&
+      String(e.commit_url || "")
+        .toLowerCase()
+        .startsWith(`https://api.github.com/repos/${pull.repo.toLowerCase()}/commits/`),
+  );
+  if (!closed) return null;
+  return {
+    merged_at: closed.created_at,
+    merge_commit: `https://github.com/${pull.repo}/commit/${closed.commit_id}`,
+  };
 }
 
-console.log(
-  `Wrote data/github.json — ${repos.length} repos, ${pulls.length} PRs (${data.stats.upstream_pulls} upstream).`,
-);
+/**
+ * Resolves closed PRs. A closed PR's history does not change, so a result from
+ * a previous run is reused instead of asking GitHub again.
+ */
+async function resolveClosedPulls(pulls, previous) {
+  const known = new Map((previous?.pulls || []).filter((x) => x.closed_checked).map((x) => [x.url, x]));
+
+  for (const pull of pulls) {
+    if (pull.state !== "closed") continue;
+
+    const before = known.get(pull.url);
+    if (before) {
+      Object.assign(pull, {
+        state: before.state,
+        merged_at: before.merged_at,
+        merged_via: before.merged_via,
+        merge_commit: before.merge_commit,
+        closed_checked: true,
+      });
+      continue;
+    }
+
+    try {
+      const commit = await findClosingCommit(pull);
+      if (commit) Object.assign(pull, { state: "merged", merged_via: "commit", ...commit });
+      pull.closed_checked = true;
+    } catch (err) {
+      console.warn(`could not check how ${pull.url} was closed: ${err.message}`);
+    }
+  }
+}
+
+/* ---------- the projects you contribute to ---------- */
+
+/** Description and stars of each upstream project, for the open-source page. */
+async function getUpstreamRepoInfo(pulls, previous) {
+  const before = new Map((previous?.upstream_repos || []).map((r) => [r.repo, r]));
+  const names = [...new Set(pulls.filter((x) => x.upstream).map((x) => x.repo))];
+  const info = [];
+  for (const repo of names) {
+    try {
+      const r = await api(`/repos/${repo}`);
+      info.push({ repo, url: r.html_url, description: r.description || "", stars: r.stargazers_count, archived: r.archived });
+    } catch (err) {
+      console.warn(`could not read ${repo}: ${err.message}`);
+      if (before.has(repo)) info.push(before.get(repo));
+    }
+  }
+  return info;
+}
+
+/* ---------- run ---------- */
+
+const previous = await readPrevious();
+
+try {
+  const [repos, pulls, profile] = await Promise.all([getOwnRepos(), searchPullRequests(), api(`/users/${USER}`)]);
+  await resolveClosedPulls(pulls, previous);
+  const upstreamRepos = await getUpstreamRepoInfo(pulls, previous);
+
+  const data = {
+    generated_at: new Date().toISOString(),
+    user: {
+      login: profile.login,
+      name: profile.name,
+      bio: profile.bio,
+      avatar: profile.avatar_url,
+      location: profile.location,
+      followers: profile.followers,
+      url: profile.html_url,
+    },
+    repos,
+    upstream_repos: upstreamRepos,
+    pulls,
+  };
+
+  await writeFile(OUTPUT, JSON.stringify(data, null, 2) + "\n");
+
+  const count = (state) => pulls.filter((x) => x.upstream && x.state === state).length;
+  console.log(
+    `Wrote data/github.json — ${repos.length} repos, ${pulls.length} PRs ` +
+      `(upstream: ${count("merged")} merged, ${count("open")} open, ${count("closed")} closed).`,
+  );
+} catch (err) {
+  if (!previous) throw err;
+  console.warn(`GitHub fetch failed, keeping the previous data/github.json (from ${previous.generated_at}).`);
+  console.warn(err.message);
+}

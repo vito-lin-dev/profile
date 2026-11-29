@@ -5,7 +5,8 @@
  *   node scripts/build.mjs            build published posts
  *   node scripts/build.mjs --drafts   include posts marked draft: true
  *
- * Reads:  posts/*.md, data/profile.json, data/github.json, templates/base.html
+ * Reads:  posts/*.md, data/profile.json, data/github.json, data/projects.json,
+ *         templates/base.html
  * Writes: _site/ — the complete deployable site. Nothing is written outside it,
  *         so a local build never dirties the git working tree.
  */
@@ -13,6 +14,7 @@
 import { readFile, writeFile, readdir, mkdir, rm, cp } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { buildContributions } from "./lib/contributions.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const p = (...s) => path.join(ROOT, ...s);
@@ -236,12 +238,15 @@ async function loadPosts() {
 const site = JSON.parse(await readFile(p("data", "profile.json"), "utf8"));
 const base = await readFile(p("templates", "base.html"), "utf8");
 
-let gh = { repos: [], pulls: [], stats: {} };
+let gh = { repos: [], upstream_repos: [], pulls: [] };
 try {
   gh = JSON.parse(await readFile(p("data", "github.json"), "utf8"));
 } catch {
   console.warn("data/github.json missing — run node scripts/fetch-github.mjs");
 }
+
+const projectConfig = JSON.parse(await readFile(p("data", "projects.json"), "utf8"));
+const contributions = buildContributions(gh, projectConfig);
 
 const ROOT_PATH = site.baseurl || "/";
 const SITE_URL = String(site.siteurl || "").replace(/\/$/, "");
@@ -317,6 +322,7 @@ function page({ title, description, body, canonical, ogtype = "website", current
     .replace(/\{\{year\}\}/g, String(new Date().getFullYear()))
     .replace(/\{\{navwriting\}\}/g, current === "writing" ? ' aria-current="page"' : "")
     .replace(/\{\{navabout\}\}/g, current === "about" ? ' aria-current="page"' : "")
+    .replace(/\{\{navoss\}\}/g, current === "oss" ? ' aria-current="page"' : "")
     // A function replacer, so a "$" inside the JSON is never read as a replacement pattern.
     .replace(/\{\{jsonld\}\}/g, () => jsonLdTag(schema))
     .replace(/\{\{body\}\}/g, body);
@@ -337,61 +343,95 @@ function entryList(posts) {
   return `    <ul class="post-list">\n${items}\n    </ul>`;
 }
 
-function repoRows(repos) {
-  if (!repos.length) return "";
-  const rows = repos
-    .map((r) => {
-      const desc = r.description || r.language || "";
-      const stars = r.stars ? `<span class="sep">·</span>${r.stars} ★` : "";
-      return `      <li><a class="lead" href="${r.url}" rel="noopener">${escapeHtml(r.name)}</a><span class="sep">—</span>${escapeHtml(desc)}${stars}</li>`;
-    })
-    .join("\n");
-  return `    <ul class="plain-list">\n${rows}\n    </ul>`;
+/* ---------- open source ---------- */
+
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const monthOf = (iso) => String(iso || "").slice(0, 7);
+
+/**
+ * GitHub's PR search for one project. Falls back to the project's section on
+ * /oss/ when some merges happened outside the merge button, because GitHub's
+ * is:merged filter cannot see those.
+ */
+function pullsLink(project, state) {
+  if (state === "merged" && !project.githubFilterWorks) return `${ROOT_PATH}oss/#${project.anchor}`;
+  const filter = state === "merged" ? "is%3Amerged" : "is%3Aopen+draft%3Afalse";
+  return `https://github.com/${project.repo}/pulls?q=is%3Apr+author%3A${site.handle}+${filter}`;
 }
 
-/** Upstream patches grouped by project — a count reads stronger than a list of similar titles. */
-function upstreamRows(pulls) {
-  const groups = new Map();
-  for (const pull of pulls.filter((x) => x.upstream)) {
-    const g = groups.get(pull.repo) || { repo: pull.repo, count: 0, latest: pull.created_at };
-    g.count += 1;
-    if (pull.created_at > g.latest) g.latest = pull.created_at;
-    groups.set(pull.repo, g);
-  }
-  const list = [...groups.values()].sort((a, b) => b.count - a.count || b.latest.localeCompare(a.latest));
-  if (!list.length) return "";
+function countsLine(project) {
+  const parts = [`<a href="${pullsLink(project, "merged")}">${project.merged.length} merged</a>`];
+  if (project.inReview.length) parts.push(`<a href="${pullsLink(project, "open")}">${project.inReview.length} in review</a>`);
+  return parts.join(" · ");
+}
 
-  const rows = list
-    .map((g) => {
-      const q = `https://github.com/${g.repo}/pulls?q=is%3Apr+author%3A${site.handle}`;
-      return `      <li><a class="lead" href="${q}" rel="noopener">${escapeHtml(g.repo)}</a><span class="sep">—</span>${g.count} ${g.count === 1 ? "patch" : "patches"}</li>`;
-    })
+/** "vllm-project/vllm (1 merged), …" — one line for projects that are not featured. */
+function projectNames(projects) {
+  return projects
+    .map((x) => `<a href="${ROOT_PATH}oss/#${x.anchor}">${escapeHtml(x.repo)}</a> (${x.merged.length ? `${x.merged.length} merged` : `${x.inReview.length} in review`})`)
+    .join(", ");
+}
+
+function homeOpenSource() {
+  const active = contributions.filter((x) => x.status === "active");
+  const past = contributions.filter((x) => x.status === "past");
+  const other = contributions.filter((x) => x.status === "other");
+
+  const rows = active
+    .map(
+      (x) => `      <li><a class="lead" href="${x.url}" rel="noopener">${escapeHtml(x.repo)}</a><span class="sep">—</span>${countsLine(x)}${x.mine ? `<br>${escapeHtml(x.mine)}` : ""}</li>`,
+    )
     .join("\n");
-  return `    <ul class="plain-list">\n${rows}\n    </ul>`;
+
+  const extra = [];
+  if (other.length) extra.push(`Also contributed to ${projectNames(other)}.`);
+  if (past.length) extra.push(`Earlier: ${projectNames(past)}.`);
+
+  return `    <ul class="plain-list">
+${rows}
+    </ul>
+    <p class="more">${extra.join(" ")} <a href="${ROOT_PATH}oss/">All pull requests &rarr;</a></p>`;
+}
+
+function pullItem(pull, date) {
+  const via = pull.merged_via === "commit" && pull.merge_commit
+    ? ` <span class="via">(merged by <a href="${pull.merge_commit}" rel="noopener">commit</a>)</span>`
+    : "";
+  return `        <li><span class="when">${monthOf(date)}</span><span><a href="${pull.url}" rel="noopener">${escapeHtml(pull.title)}</a> <span class="num">#${pull.number}</span>${via}</span></li>`;
+}
+
+function ossSection(project) {
+  const merged = project.merged.length
+    ? `      <h3>Merged</h3>\n      <ul class="pr-list">\n${project.merged.map((x) => pullItem(x, x.merged_at)).join("\n")}\n      </ul>`
+    : "";
+  const review = project.inReview.length
+    ? `      <h3>In review</h3>\n      <ul class="pr-list">\n${project.inReview.map((x) => pullItem(x, x.created_at)).join("\n")}\n      </ul>`
+    : "";
+  return `    <section class="oss-project" id="${project.anchor}">
+      <h2><a href="${project.url}" rel="noopener">${escapeHtml(project.repo)}</a></h2>
+      ${project.what ? `<p class="oss-what">${escapeHtml(project.what)}</p>` : ""}
+      ${project.mine ? `<p class="oss-mine">${escapeHtml(project.mine)}</p>` : ""}
+      <p class="oss-count">${countsLine(project)}</p>
+${merged}
+${review}
+    </section>`;
 }
 
 /* ---------- pages ---------- */
 
 function homePage(posts) {
-  const repos = (gh.repos || []).filter((r) => !(site.hidden || []).includes(r.name));
-
   const body = `    <h1 class="page-title">${escapeHtml(site.name)} <span class="handle">(${escapeHtml(site.handle)})</span></h1>
     <p class="intro">${escapeHtml(site.tagline || site.description)}</p>
 
     <hr class="divider">
 
+    <p class="kicker"><a href="${ROOT_PATH}oss/">Open source</a></p>
+${homeOpenSource()}
+
+    <hr class="divider">
+
     <p class="kicker"><a href="${ROOT_PATH}writing/">Writing</a></p>
-${entryList(posts)}
-
-    <hr class="divider">
-
-    <p class="kicker"><a href="${site.github}?tab=repositories" rel="me">GitHub Repo</a></p>
-${repoRows(repos)}
-
-    <hr class="divider">
-
-    <p class="kicker">Pull Requests</p>
-${upstreamRows(gh.pulls || [])}`;
+${entryList(posts)}`;
 
   return page({
     title: `${site.name} (${site.handle}) — ${site.role}`,
@@ -438,6 +478,29 @@ ${post.html}
     ogtype: "article",
     current: "writing",
     schema: postSchema(post),
+    body,
+  });
+}
+
+function ossPage() {
+  const groups = [
+    ["Current", contributions.filter((x) => x.status === "active")],
+    ["Earlier", contributions.filter((x) => x.status === "past")],
+    ["Other contributions", contributions.filter((x) => x.status === "other")],
+  ].filter(([, list]) => list.length);
+
+  const totalMerged = contributions.reduce((n, x) => n + x.merged.length, 0);
+  const totalReview = contributions.reduce((n, x) => n + x.inReview.length, 0);
+
+  const body = `    <h1 class="page-title">Open source</h1>
+    <p class="intro">Pull requests I have opened on projects I don't maintain: ${plural(totalMerged, "merged pull request")} and ${totalReview} in review across ${plural(contributions.length, "project")}. Updated daily from GitHub. Closed pull requests that were not merged are left out.</p>
+${groups.map(([label, list]) => `\n    <p class="kicker">${label}</p>\n${list.map(ossSection).join("\n")}`).join("\n")}`;
+
+  return page({
+    title: `Open source — ${site.name} (${site.handle})`,
+    description: `Upstream pull requests by ${site.name} (${site.handle}) to ${contributions.slice(0, 3).map((x) => x.repo).join(", ")} and other projects.`,
+    canonical: linkOf("oss/"),
+    current: "oss",
     body,
   });
 }
@@ -517,6 +580,7 @@ const posts = await loadPosts();
 await rm(OUT, { recursive: true, force: true });
 await mkdir(out("writing"), { recursive: true });
 await mkdir(out("about"), { recursive: true });
+await mkdir(out("oss"), { recursive: true });
 
 for (const entry of STATIC_ENTRIES) {
   await cp(p(entry), out(entry), { recursive: true });
@@ -525,6 +589,7 @@ for (const entry of STATIC_ENTRIES) {
 await writeFile(out("index.html"), homePage(posts));
 await writeFile(out("writing", "index.html"), writingIndexPage(posts));
 await writeFile(out("about", "index.html"), aboutPage());
+await writeFile(out("oss", "index.html"), ossPage());
 await writeFile(out("404.html"), notFoundPage());
 await writeFile(out("feed.xml"), feed(posts));
 
@@ -540,6 +605,8 @@ const sitemapEntries = [
   { url: `${SITE_URL}/`, lastmod: newestPostDate },
   { url: linkOf("writing/"), lastmod: newestPostDate },
   { url: linkOf("about/"), lastmod: "" },
+  // The open-source page changes whenever a pull request is merged or opened.
+  { url: linkOf("oss/"), lastmod: contributions.map((x) => x.latest).sort().at(-1)?.slice(0, 10) || "" },
   ...posts.map((post) => ({ url: linkOf(post.url), lastmod: post.date })),
 ];
 const sitemap = sitemapEntries
@@ -555,5 +622,7 @@ await writeFile(
 
 console.log(
   `Built ${posts.length} post${posts.length === 1 ? "" : "s"}${INCLUDE_DRAFTS ? " (drafts included)" : ""}, ` +
-    `${(gh.repos || []).length} repos, ${(gh.pulls || []).filter((x) => x.upstream).length} upstream patches.`,
+    `${contributions.length} upstream projects, ` +
+    `${contributions.reduce((n, x) => n + x.merged.length, 0)} merged and ` +
+    `${contributions.reduce((n, x) => n + x.inReview.length, 0)} in-review pull requests.`,
 );

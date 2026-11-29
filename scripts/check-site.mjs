@@ -59,6 +59,7 @@ const REQUIRED_FILES = [
   "google6271d8b080d938f5.html",
   "about/index.html",
   "writing/index.html",
+  "oss/index.html",
   "assets/style.css",
 ];
 for (const rel of REQUIRED_FILES) {

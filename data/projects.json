@@ -1,0 +1,46 @@
+{
+  "_readme": [
+    "Hand-written descriptions for the open-source section. Counts and pull request lists come from data/github.json, which CI refreshes every day: nothing here needs editing when you open or merge a PR.",
+    "A project you contribute to but have not listed here still appears automatically, under 'Also contributed to' on the homepage and 'Other contributions' on /oss/, as soon as it has a merged or open PR. List it here only to promote it (status: active) or to describe your part.",
+    "The order of the projects list is the display order.",
+    "status: active = shown in the homepage table. past = shown in the 'Earlier' line.",
+    "what: one line on what the project is. Leave it out to use the GitHub repo description.",
+    "mine: one line on the part you work on. Say what you fixed, not how good it is.",
+    "hideRepos: repos never shown anywhere. Closed-and-unmerged PRs are never shown, so you rarely need this.",
+    "pullOverrides: last resort for a PR whose merge GitHub cannot see. fetch-github.mjs already detects PRs closed by a merge commit (Apache's merge script), so this is normally empty. Shape: { \"url\": \"https://github.com/o/r/pull/1\", \"state\": \"merged\", \"evidence\": \"https://github.com/o/r/commit/…\" }"
+  ],
+  "projects": [
+    {
+      "repo": "vllm-project/vllm",
+      "status": "active",
+      "what": "LLM inference and serving engine",
+      "mine": "Rust frontend: HTTP status codes and request validation in the OpenAI routes, Hub snapshot handling, tool-parser startup checks. Engine shutdown: aborting in-flight requests at the --shutdown-timeout drain deadline."
+    },
+    {
+      "repo": "llm-d/llm-d-router",
+      "status": "active",
+      "what": "Kubernetes inference router and Endpoint Picker",
+      "mine": "Endpoint Picker scoring: latency-predictor and SLO-headroom scorers on endpoints that were never scraped, the SLO idle check, metric label cardinality in KV-cache events."
+    },
+    {
+      "repo": "NVIDIA/NVSentinel",
+      "status": "active",
+      "what": "GPU fault detection and remediation for Kubernetes",
+      "mine": "Fault-injection and remediation demos (install errors, early exit, cleanup) and the MongoDB store workaround for kernel 6.19+."
+    },
+    {
+      "repo": "NVIDIA/cuda-rust",
+      "status": "past",
+      "what": "Rust to PTX compiler and CUDA runtime crates",
+      "mine": "Installation docs: LLVM 21 on Debian/Ubuntu, the nightly toolchain requirement, clang/bindgen troubleshooting."
+    },
+    {
+      "repo": "apache/spark",
+      "status": "past",
+      "what": "Distributed data processing engine",
+      "mine": "PySpark tests and typing."
+    }
+  ],
+  "hideRepos": [],
+  "pullOverrides": []
+}

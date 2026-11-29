@@ -7,11 +7,13 @@ uses only Node's standard library turns them into static HTML.
 ```
 posts/*.md            ← you write here
 data/profile.json     ← identity, hero line, about text, links
-data/github.json      ← generated: repos and pull requests
+data/github.json      ← generated: repos and pull requests (CI refreshes daily)
+data/projects.json    ← your one-line descriptions of the projects you contribute to
 templates/base.html   page shell
 assets/style.css      the whole design
 scripts/build.mjs     Markdown → HTML, plus RSS and sitemap
 scripts/fetch-github.mjs      GitHub API → data/github.json
+scripts/lib/contributions.mjs merged / in-review rules for the open-source section
 scripts/import-linkedin.mjs   Shares.csv → posts/*.md drafts
 scripts/check-site.mjs        pre-deploy checks (URLs, JSON-LD, verification file)
 scripts/serve.mjs             local preview at /profile/
