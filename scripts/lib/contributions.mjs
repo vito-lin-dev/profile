@@ -12,7 +12,7 @@
  *     project shows up automatically after them, busiest first, as "other".
  */
 
-/** `vllm-project/vllm` → `vllm-project-vllm`, for #anchors on the open-source page. */
+/** `vllm-project/vllm` → `vllm-project-vllm`: the project's page is /oss/vllm-project-vllm/. */
 export const anchorOf = (repo) => repo.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
 export function buildContributions(github, config) {
@@ -51,16 +51,23 @@ export function buildContributions(github, config) {
     const info = repoInfo.get(key) || {};
 
     const dates = [...merged.map((x) => x.merged_at), ...inReview.map((x) => x.created_at)].filter(Boolean);
+    const sum = (list, key) => list.reduce((n, x) => n + (x[key] || 0), 0);
 
     projects.push({
       repo,
       anchor: anchorOf(repo),
+      owner: repo.split("/")[0],
       url: info.url || `https://github.com/${repo}`,
       status: entry.status || "other",
       what: entry.what || info.description || "",
+      stars: info.stars || 0,
       mine: entry.mine || "",
       merged,
       inReview,
+      // Size of the merged work: what actually landed upstream.
+      additions: sum(merged, "additions"),
+      deletions: sum(merged, "deletions"),
+      files: sum(merged, "changed_files"),
       // Some merges are not visible to GitHub's is:merged filter (merged by commit).
       githubFilterWorks: merged.every((x) => x.merged_via !== "commit"),
       latest: dates.sort().at(-1) || "",

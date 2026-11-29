@@ -16,33 +16,44 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:image" content="{{ogimage}}">
 <meta name="twitter:card" content="{{twittercard}}">
-<meta name="theme-color" content="#FBFBFA" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0e1116">
 <link rel="alternate" type="application/rss+xml" title="{{sitename}}" href="{{root}}feed.xml">
 <link rel="icon" href="{{root}}assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="{{root}}assets/style.css">
+<link rel="stylesheet" href="{{root}}assets/style.css?v={{cssversion}}">
 {{jsonld}}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="wrap">
-  <header class="masthead">
-    <a class="name" href="{{root}}">{{name}}</a>
-    <nav aria-label="Sections">
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="{{root}}"><span class="brand-mark" aria-hidden="true">V</span>{{name}}</a>
+    <nav class="site-nav" aria-label="Sections">
       <a href="{{root}}writing/"{{navwriting}}>Writing</a>
       <a href="{{root}}oss/"{{navoss}}>Open source</a>
       <a href="{{root}}about/"{{navabout}}>About</a>
     </nav>
-  </header>
+    <div class="header-social">
+      <a class="icon-link" href="{{github}}" rel="me" title="GitHub">{{icon:github:GitHub}}</a>
+      <a class="icon-link" href="{{linkedin}}" rel="me" title="LinkedIn">{{icon:linkedin:LinkedIn}}</a>
+    </div>
+  </div>
+</header>
 
-  <main id="main">
+<main id="main" class="wrap{{mainclass}}">
 {{body}}
-  </main>
+</main>
 
-  <footer class="footer">
-    <p>{{name}} · <a href="{{github}}" rel="me">GitHub</a> · <a href="{{linkedin}}" rel="me">LinkedIn</a> · <a href="{{root}}feed.xml">RSS</a></p>
-    <p>&copy; {{year}} · <a href="{{sourceurl}}">Source</a></p>
-  </footer>
-</div>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p>&copy; {{year}} {{name}} &middot; <a href="{{sourceurl}}">Site source</a></p>
+    <p class="footer-links">
+      <a href="{{github}}" rel="me">{{icon:github}}GitHub</a>
+      <a href="{{linkedin}}" rel="me">{{icon:linkedin}}LinkedIn</a>
+      <a href="{{root}}feed.xml">{{icon:rss}}RSS</a>
+    </p>
+  </div>
+</footer>
 </body>
 </html>

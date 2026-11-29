@@ -7,13 +7,15 @@ uses only Node's standard library turns them into static HTML.
 ```
 posts/*.md            ← you write here
 data/profile.json     ← identity, short bio, links
-data/github.json      ← generated: repos and pull requests (CI refreshes daily)
+data/github.json      ← generated: repos, pull requests, diff sizes (CI refreshes daily)
+data/avatars/         ← generated: project logos (GitHub org avatars)
 data/projects.json    ← your one-line descriptions of the projects you contribute to
 templates/base.html   page shell
 assets/style.css      the whole design
 scripts/build.mjs     Markdown → HTML, plus RSS and sitemap
 scripts/fetch-github.mjs      GitHub API → data/github.json
 scripts/lib/contributions.mjs merged / in-review rules for the open-source section
+scripts/lib/icons.mjs         inline SVG icons
 scripts/new-post.mjs          start a post: slug, date, front matter
 scripts/linkedin-meta.mjs     LinkedIn URL → normalized `linkedin:` (and date)
 scripts/og-images.mjs         per-post social cards via headless Chrome
@@ -134,12 +136,22 @@ Two structural things that beat any posting tactic:
 
 ## Design notes
 
-Technical-reference layout: a cool neutral palette with one blue accent, monospace
-for labels, dates and counts, system fonts only (nothing loads from a font CDN) and
-no JavaScript. Reading text sits in one 42rem column. The homepage adds an identity
-rail on the left; posts with three or more sections add a sticky contents rail on
-wide screens and a collapsed contents box on phones. Dark mode follows the system
-setting. Colours are the token block at the top of `assets/style.css`.
+One dark theme, tuned for long reading: off-white text on a blue-grey background,
+18px body text with generous line height, and each part of a page in its own softly
+bordered panel. Merged / open / added / removed use GitHub's purple, green and red,
+because engineers already read those colours that way. System fonts only, no
+JavaScript. Colours are the token block at the top of `assets/style.css`; every
+text colour passes WCAG AA on every surface it sits on.
 
-`assets/og-image.png` is the social card for the home, About and open-source pages;
-each post gets its own card from `scripts/og-images.mjs`.
+The stylesheet URL carries a hash of its contents (`style.css?v=…`), so a deploy
+never pairs new HTML with a browser's cached old stylesheet.
+
+Icons are inline SVG from `scripts/lib/icons.mjs` (Octicons, Simple Icons, Font
+Awesome; licences listed there). Project logos are the organisations' GitHub
+avatars, downloaded by `fetch-github.mjs` into `data/avatars/`.
+
+Pages: the homepage is an introduction plus two short panels (open source, selected
+writing). Details live one click away: `/oss/` lists every project, and each project
+has its own page (`/oss/<owner>-<repo>/`) with every pull request, its size and its
+status. `assets/og-image.png` is the social card for non-post pages; each post gets
+its own from `scripts/og-images.mjs`.

@@ -20,11 +20,12 @@
  * "commit"). A PR closed by a person, with no commit, stays closed.
  */
 
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, writeFile, mkdir } from "node:fs/promises";
 
 const USER = process.env.GH_USER || "vito-lin-dev";
 const TOKEN = process.env.GITHUB_TOKEN || "";
 const OUTPUT = new URL("../data/github.json", import.meta.url);
+const AVATAR_DIR = new URL("../data/avatars/", import.meta.url);
 
 const headers = {
   Accept: "application/vnd.github+json",
@@ -167,13 +168,72 @@ async function getUpstreamRepoInfo(pulls, previous) {
   for (const repo of names) {
     try {
       const r = await api(`/repos/${repo}`);
-      info.push({ repo, url: r.html_url, description: r.description || "", stars: r.stargazers_count, archived: r.archived });
+      info.push({
+        repo,
+        url: r.html_url,
+        description: r.description || "",
+        stars: r.stargazers_count,
+        archived: r.archived,
+      });
     } catch (err) {
       console.warn(`could not read ${repo}: ${err.message}`);
       if (before.has(repo)) info.push(before.get(repo));
     }
   }
   return info;
+}
+
+/* ---------- size of each contribution ---------- */
+
+/**
+ * Lines added and removed and files changed, per pull request. The search API
+ * does not return these, so each PR is read once. A merged PR never changes,
+ * so its numbers are reused from the previous run; open PRs are re-read
+ * because new commits change them. Closed-and-unmerged PRs are skipped.
+ */
+async function addDiffStats(pulls, previous) {
+  const known = new Map((previous?.pulls || []).filter((x) => x.additions !== undefined).map((x) => [x.url, x]));
+
+  for (const pull of pulls) {
+    if (!pull.upstream || pull.state === "closed") continue;
+
+    const before = known.get(pull.url);
+    if (before && pull.state === "merged" && before.state === "merged") {
+      Object.assign(pull, { additions: before.additions, deletions: before.deletions, changed_files: before.changed_files });
+      continue;
+    }
+
+    try {
+      const pr = await api(`/repos/${pull.repo}/pulls/${pull.number}`);
+      Object.assign(pull, { additions: pr.additions, deletions: pr.deletions, changed_files: pr.changed_files });
+    } catch (err) {
+      console.warn(`could not read the diff size of ${pull.url}: ${err.message}`);
+      if (before) Object.assign(pull, { additions: before.additions, deletions: before.deletions, changed_files: before.changed_files });
+    }
+  }
+}
+
+/* ---------- project logos ---------- */
+
+/**
+ * Saves each upstream organisation's GitHub avatar as data/avatars/<owner>.png
+ * (96 px), so the site serves the logos itself instead of loading them from
+ * GitHub on every visit. github.com/<owner>.png is not part of the rate-limited
+ * API. A failed download keeps the previous file; the site shows a letter
+ * badge for any project without one.
+ */
+async function saveAvatars(pulls) {
+  await mkdir(AVATAR_DIR, { recursive: true });
+  const owners = [...new Set(pulls.filter((x) => x.upstream).map((x) => x.owner))];
+  for (const owner of owners) {
+    try {
+      const res = await fetch(`https://github.com/${owner}.png?size=96`, { headers: { "User-Agent": headers["User-Agent"] } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      await writeFile(new URL(`${owner.toLowerCase()}.png`, AVATAR_DIR), Buffer.from(await res.arrayBuffer()));
+    } catch (err) {
+      console.warn(`could not download the avatar of ${owner}: ${err.message}`);
+    }
+  }
 }
 
 /* ---------- run ---------- */
@@ -183,7 +243,9 @@ const previous = await readPrevious();
 try {
   const [repos, pulls, profile] = await Promise.all([getOwnRepos(), searchPullRequests(), api(`/users/${USER}`)]);
   await resolveClosedPulls(pulls, previous);
+  await addDiffStats(pulls, previous);
   const upstreamRepos = await getUpstreamRepoInfo(pulls, previous);
+  await saveAvatars(pulls);
 
   const data = {
     generated_at: new Date().toISOString(),

@@ -13,6 +13,8 @@
  *   3. Every JSON-LD block parses, and every page has a canonical URL.
  *   4. The Search Console verification file is deployed.
  *   5. Every og:image a page points at exists (run og-images.mjs before this).
+ *   6. Every internal link and image (href/src under the site's base path)
+ *      points at a file that exists.
  */
 
 import { readFile, readdir, stat } from "node:fs/promises";
@@ -25,6 +27,7 @@ const CHECK_LIVE = process.argv.includes("--live");
 
 const site = JSON.parse(await readFile(path.join(ROOT, "data", "profile.json"), "utf8"));
 const SITE_URL = String(site.siteurl).replace(/\/$/, "");
+const BASE = site.baseurl || "/";
 const PERSON_ID = `${SITE_URL}/#person`;
 
 const failures = [];
@@ -136,6 +139,17 @@ for (const file of pages) {
   if (!canonical) fail(`${rel}: no canonical link`);
 
   const blocks = jsonLdBlocks(html, rel);
+
+  // Internal links and images, ignoring ?query and #fragment.
+  for (const m of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
+    const target = m[1];
+    if (/^(https?:|mailto:|#|data:)/.test(target)) continue; // external, or a link within the page
+    const clean = decodeURIComponent(target.split(/[?#]/)[0]);
+    // Absolute (/profile/…) resolves from _site/; relative (../../assets/x.png) from the page's folder.
+    let resolved = clean.startsWith(BASE) ? path.join(OUT, clean.slice(BASE.length)) : path.join(path.dirname(file), clean);
+    if (clean.endsWith("/")) resolved = path.join(resolved, "index.html");
+    if (!(await exists(resolved))) fail(`${rel}: broken link ${target}`);
+  }
 
   const ogImage = html.match(/<meta property="og:image" content="([^"]+)">/)?.[1];
   const ogFile = ogImage && fileForUrl(ogImage);
