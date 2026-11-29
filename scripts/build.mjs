@@ -116,6 +116,22 @@ function table(lines) {
  */
 function markdown(src) {
   const fences = [];
+
+  // Anchor ids for headings, so the contents list and shared links can point
+  // at a section. A repeated heading gets -2, -3, … to keep ids unique.
+  const usedIds = new Map();
+  const headingId = (text) => {
+    const base =
+      text
+        .replace(/`([^`]*)`/g, "$1")
+        .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "section";
+    const n = (usedIds.get(base) || 0) + 1;
+    usedIds.set(base, n);
+    return n === 1 ? base : `${base}-${n}`;
+  };
   let text = src.replace(/\r\n?/g, "\n");
   // A "blank" line that carries invisible trailing whitespace (common after
   // copy-pasting from a browser or word processor) would otherwise defeat the
@@ -148,7 +164,8 @@ function markdown(src) {
       const heading = block.match(/^(#{2,4})\s+(.*)$/s);
       if (heading) {
         const level = heading[1].length;
-        return `<h${level}>${inline(escapeHtml(heading[2].trim()))}</h${level}>`;
+        const text = heading[2].trim();
+        return `<h${level} id="${headingId(text)}">${inline(escapeHtml(text))}</h${level}>`;
       }
 
       const lines = block.split("\n");
@@ -375,12 +392,13 @@ function page({ title, description, body, canonical, ogtype = "website", current
     .replace(/\{\{body\}\}/g, body);
 }
 
-/** `2026 · 08` — the year-month prefix used in the writing list. */
+/** `2026 · 08` — the year-month prefix used in short lists. */
 const yearMonth = (iso) => `${String(iso).slice(0, 4)} · ${String(iso).slice(5, 7)}`;
+const readingMinutes = (post) => Math.max(1, Math.round(post.words / 220));
 
 function entryList(posts) {
   if (!posts.length) {
-    return `    <p class="empty">No posts yet. Drop a Markdown file in <code>posts/</code> and push — the build does the rest.</p>`;
+    return `    <p class="empty">No posts yet.</p>`;
   }
   const items = posts
     .map(
@@ -388,6 +406,28 @@ function entryList(posts) {
     )
     .join("\n");
   return `    <ul class="post-list">\n${items}\n    </ul>`;
+}
+
+/** `25 Oct 2026 · vLLM memory accounting, part 2` */
+function postMetaLine(post) {
+  const parts = [humanDate(post.date)];
+  if (post.series) parts.push(`${escapeHtml(post.series)}, part ${post.seriesPart}`);
+  parts.push(`${readingMinutes(post)} min`);
+  return parts.join(" · ");
+}
+
+/** Title, summary and date: for lists where each post has to earn the click. */
+function summaryList(posts, className) {
+  const items = posts
+    .map(
+      (post) => `      <li>
+        <a class="title" href="${ROOT_PATH}${post.url}">${escapeHtml(post.title)}${post.draft ? " (draft)" : ""}</a>
+        ${post.summary ? `<p class="sum">${escapeHtml(post.summary)}</p>` : ""}
+        <p class="meta">${postMetaLine(post)}</p>
+      </li>`,
+    )
+    .join("\n");
+  return `    <ul class="${className}">\n${items}\n    </ul>`;
 }
 
 /* ---------- open source ---------- */
@@ -419,14 +459,25 @@ function projectNames(projects) {
     .join(", ");
 }
 
+/** Homepage table of active projects, plus one line each for the rest. */
 function homeOpenSource() {
   const active = contributions.filter((x) => x.status === "active");
   const past = contributions.filter((x) => x.status === "past");
   const other = contributions.filter((x) => x.status === "other");
 
+  const countCell = (project, state, list, label) =>
+    list.length
+      ? `<td class="num" data-label=" ${label}"><a href="${pullsLink(project, state)}">${list.length}</a></td>`
+      : `<td class="num zero" data-label=" ${label}">–</td>`;
+
   const rows = active
     .map(
-      (x) => `      <li><a class="lead" href="${x.url}" rel="noopener">${escapeHtml(x.repo)}</a><span class="sep">—</span>${countsLine(x)}${x.mine ? `<br>${escapeHtml(x.mine)}` : ""}</li>`,
+      (x) => `        <tr>
+          <td><a href="${x.url}" rel="noopener">${escapeHtml(x.repo.split("/")[1])}</a><span class="sub">${escapeHtml(x.what)}</span></td>
+          <td>${escapeHtml(x.mine)}</td>
+          ${countCell(x, "merged", x.merged, "merged")}
+          ${countCell(x, "open", x.inReview, "in review")}
+        </tr>`,
     )
     .join("\n");
 
@@ -434,51 +485,74 @@ function homeOpenSource() {
   if (other.length) extra.push(`Also contributed to ${projectNames(other)}.`);
   if (past.length) extra.push(`Earlier: ${projectNames(past)}.`);
 
-  return `    <ul class="plain-list">
+  return `    <table class="oss-table">
+      <thead><tr><th>Project</th><th>What I work on</th><th class="num">Merged</th><th class="num">In review</th></tr></thead>
+      <tbody>
 ${rows}
-    </ul>
+      </tbody>
+    </table>
     <p class="more">${extra.join(" ")} <a href="${ROOT_PATH}oss/">All pull requests &rarr;</a></p>`;
 }
 
 function pullItem(pull, date) {
-  const via = pull.merged_via === "commit" && pull.merge_commit
-    ? ` <span class="via">(merged by <a href="${pull.merge_commit}" rel="noopener">commit</a>)</span>`
-    : "";
-  return `        <li><span class="when">${monthOf(date)}</span><span><a href="${pull.url}" rel="noopener">${escapeHtml(pull.title)}</a> <span class="num">#${pull.number}</span>${via}</span></li>`;
+  const via =
+    pull.merged_via === "commit" && pull.merge_commit
+      ? ` <span class="via">merged by <a href="${pull.merge_commit}" rel="noopener">commit</a></span>`
+      : "";
+  return `          <li><span class="when">${monthOf(date)}</span><span><a href="${pull.url}" rel="noopener">${escapeHtml(pull.title)}</a> <span class="num">#${pull.number}</span>${via}</span></li>`;
 }
 
 function ossSection(project) {
-  const merged = project.merged.length
-    ? `      <h3>Merged</h3>\n      <ul class="pr-list">\n${project.merged.map((x) => pullItem(x, x.merged_at)).join("\n")}\n      </ul>`
-    : "";
-  const review = project.inReview.length
-    ? `      <h3>In review</h3>\n      <ul class="pr-list">\n${project.inReview.map((x) => pullItem(x, x.created_at)).join("\n")}\n      </ul>`
-    : "";
-  return `    <section class="oss-project" id="${project.anchor}">
-      <h2><a href="${project.url}" rel="noopener">${escapeHtml(project.repo)}</a></h2>
-      ${project.what ? `<p class="oss-what">${escapeHtml(project.what)}</p>` : ""}
-      ${project.mine ? `<p class="oss-mine">${escapeHtml(project.mine)}</p>` : ""}
-      <p class="oss-count">${countsLine(project)}</p>
-${merged}
-${review}
-    </section>`;
+  const list = (label, pulls, dateOf) =>
+    pulls.length
+      ? `        <h4 class="label">${label}</h4>\n        <ul class="pr-list">\n${pulls.map((x) => pullItem(x, dateOf(x))).join("\n")}\n        </ul>`
+      : "";
+  return `      <section class="oss-project" id="${project.anchor}">
+        <h3><a href="${project.url}" rel="noopener">${escapeHtml(project.repo)}</a></h3>
+        ${project.what ? `<p class="oss-what">${escapeHtml(project.what)}</p>` : ""}
+        ${project.mine ? `<p class="oss-mine">${escapeHtml(project.mine)}</p>` : ""}
+        <p class="oss-count">${countsLine(project)}</p>
+${list("Merged", project.merged, (x) => x.merged_at)}
+${list("In review", project.inReview, (x) => x.created_at)}
+      </section>`;
 }
 
 /* ---------- pages ---------- */
 
 function homePage(posts) {
-  const body = `    <h1 class="page-title">${escapeHtml(site.name)} <span class="handle">(${escapeHtml(site.handle)})</span></h1>
-    <p class="intro">${escapeHtml(site.tagline || site.description)}</p>
+  const featured = posts.filter((x) => x.featured);
+  const selected = featured.length ? featured : posts.slice(0, 3);
 
-    <hr class="divider">
+  const body = `    <div class="home-grid">
+    <aside class="id-card">
+      <h1 class="page-title">${escapeHtml(site.name)} <span class="handle">(${escapeHtml(site.handle)})</span></h1>
+      <p class="role">${escapeHtml(site.role)} · ${escapeHtml(site.locality)}</p>
+      <p class="lede">${escapeHtml(site.lede)}</p>
+      <ul class="id-links">
+        <li><a href="${site.github}" rel="me">github/${escapeHtml(site.handle)}</a></li>
+        <li><a href="${site.linkedin}" rel="me">linkedin/${escapeHtml(site.handle)}</a></li>
+        <li><a href="${ROOT_PATH}feed.xml">rss</a></li>
+      </ul>
+    </aside>
 
-    <p class="kicker"><a href="${ROOT_PATH}oss/">Open source</a></p>
+    <div class="home-main">
+    <section>
+    <h2 class="label"><a href="${ROOT_PATH}oss/">Upstream work</a></h2>
 ${homeOpenSource()}
+    </section>
 
-    <hr class="divider">
+    <section>
+    <h2 class="label">Selected writing</h2>
+${summaryList(selected, "featured")}
+    </section>
 
-    <p class="kicker"><a href="${ROOT_PATH}writing/">Writing</a></p>
-${entryList(posts)}`;
+    <section>
+    <h2 class="label"><a href="${ROOT_PATH}writing/">Recent</a></h2>
+${entryList(posts.slice(0, 6))}
+    <p class="more"><a href="${ROOT_PATH}writing/">All ${plural(posts.length, "post")} &rarr;</a></p>
+    </section>
+    </div>
+    </div>`;
 
   return page({
     title: `${site.name} (${site.handle}) — ${site.role}`,
@@ -491,8 +565,17 @@ ${entryList(posts)}`;
 }
 
 function writingIndexPage(posts) {
-  const body = `    <h1 class="page-title">Writing</h1>
-${entryList(posts)}`;
+  const years = [...new Set(posts.map((x) => String(x.date).slice(0, 4)))];
+  const sections = years
+    .map((year) => `    <h2 class="label year">${year}</h2>\n${summaryList(posts.filter((x) => String(x.date).startsWith(year)), "archive")}`)
+    .join("\n");
+
+  const body = `    <div class="narrow">
+    <h1 class="page-title">Writing</h1>
+    <p class="intro">Investigations into LLM serving, GPU platforms and the systems underneath, plus notes on the papers behind them.</p>
+${sections || entryList(posts)}
+    </div>`;
+
   return page({
     title: `Writing — ${site.name}`,
     description: `Paper notes and essays by ${site.name} (${site.handle}) on ${site.focus}.`,
@@ -502,7 +585,6 @@ ${entryList(posts)}`;
   });
 }
 
-/** The posts of one series, in reading order. */
 function seriesOf(post, posts) {
   if (!post.series) return [];
   return posts.filter((x) => x.series === post.series).sort((a, b) => a.seriesPart - b.seriesPart);
@@ -537,24 +619,39 @@ function seriesPager(post, parts) {
       </nav>`;
 }
 
+/** Contents built from the post's h2 headings. Short posts get none. */
+function tableOfContents(post) {
+  const headings = [...post.html.matchAll(/<h2 id="([^"]+)">([\s\S]*?)<\/h2>/g)];
+  if (headings.length < 3) return "";
+  return `<ol>${headings.map((m) => `<li><a href="#${m[1]}">${m[2]}</a></li>`).join("")}</ol>`;
+}
+
 function postPage(post, posts) {
-  const meta = [
-    `<time datetime="${post.date}">${humanDate(post.date)}</time>`,
-    `${Math.max(1, Math.round(post.words / 220))} minute read`,
-  ];
+  const meta = [`<time datetime="${post.date}">${humanDate(post.date)}</time>`, `${readingMinutes(post)} min read`];
+  if (post.updated) meta.push(`updated <time datetime="${post.updated}">${humanDate(post.updated)}</time>`);
   if (post.linkedin) meta.push(`<a href="${post.linkedin}" rel="noopener">Discussion on LinkedIn</a>`);
   const parts = seriesOf(post, posts);
+  const toc = tableOfContents(post);
 
-  const body = `    <article class="article">
+  const article = `<article class="article">
       <h1>${escapeHtml(post.title)}</h1>
       <p class="meta">${meta.join(" · ")}</p>
       ${seriesBox(post, parts)}
+      ${toc ? `<details class="toc-inline"><summary>Contents</summary>${toc}</details>` : ""}
       <div class="prose">
 ${post.html}
       </div>
       ${seriesPager(post, parts)}
-      <p class="backlink"><a href="${ROOT_PATH}">&larr; Home</a></p>
+      <footer class="post-foot">
+        <p>Written by <a href="${ROOT_PATH}about/">${escapeHtml(site.name)}</a>. Corrections welcome on <a href="${site.linkedin}">LinkedIn</a> or <a href="${site.github}">GitHub</a>.</p>
+        <p><a href="${ROOT_PATH}writing/">&larr; All writing</a></p>
+      </footer>
     </article>`;
+
+  const body = `    <div class="post-grid${toc ? " has-toc" : ""}">
+      ${toc ? `<nav class="toc-side" aria-label="Contents"><p class="label">Contents</p>${toc}</nav>` : ""}
+      ${article}
+    </div>`;
 
   return page({
     title: `${post.title} — ${site.name}`,
@@ -578,9 +675,11 @@ function ossPage() {
   const totalMerged = contributions.reduce((n, x) => n + x.merged.length, 0);
   const totalReview = contributions.reduce((n, x) => n + x.inReview.length, 0);
 
-  const body = `    <h1 class="page-title">Open source</h1>
+  const body = `    <div class="narrow">
+    <h1 class="page-title">Open source</h1>
     <p class="intro">Pull requests I have opened on projects I don't maintain: ${plural(totalMerged, "merged pull request")} and ${totalReview} in review across ${plural(contributions.length, "project")}. Updated daily from GitHub. Closed pull requests that were not merged are left out.</p>
-${groups.map(([label, list]) => `\n    <p class="kicker">${label}</p>\n${list.map(ossSection).join("\n")}`).join("\n")}`;
+${groups.map(([label, list]) => `    <section class="group">\n      <h2 class="label">${label}</h2>\n${list.map(ossSection).join("\n")}\n    </section>`).join("\n")}
+    </div>`;
 
   return page({
     title: `Open source — ${site.name} (${site.handle})`,
@@ -593,22 +692,22 @@ ${groups.map(([label, list]) => `\n    <p class="kicker">${label}</p>\n${list.ma
 
 function aboutPage() {
   const links = (site.links || [])
-    .map((l) => `      <li><a class="lead" href="${l.url}" rel="me noopener">${escapeHtml(l.label)}</a><span class="sep">—</span>${escapeHtml(l.note || "")}</li>`)
+    .map((l) => `      <li><a href="${l.url}" rel="me noopener">${escapeHtml(l.label)}</a><span class="sep">—</span>${escapeHtml(l.note || "")}</li>`)
     .join("\n");
 
-  const body = `    <article class="article">
-      <h1>About</h1>
-      <div class="prose">
-        ${(site.about || []).map((t) => `<p>${inline(escapeHtml(t))}</p>`).join("\n        ")}
-      </div>
-    </article>
+  const body = `    <div class="narrow">
+    <h1 class="page-title">About</h1>
+    <div class="prose">
+      ${(site.about || []).map((t) => `<p>${inline(escapeHtml(t))}</p>`).join("\n      ")}
+    </div>
 
-    <hr class="divider">
-
-    <p class="kicker">Elsewhere</p>
+    <section>
+    <h2 class="label">Elsewhere</h2>
     <ul class="plain-list">
 ${links}
-    </ul>`;
+    </ul>
+    </section>
+    </div>`;
 
   return page({
     title: `About — ${site.name} (${site.handle})`,
@@ -621,12 +720,10 @@ ${links}
 }
 
 function notFoundPage() {
-  const body = `    <article class="article">
-      <h1>That page isn't here.</h1>
-      <div class="prose">
-        <p>The link may be out of date. <a href="${ROOT_PATH}writing/">Browse the writing</a> or start from the <a href="${ROOT_PATH}">homepage</a>.</p>
-      </div>
-    </article>`;
+  const body = `    <div class="narrow">
+    <h1 class="page-title">That page isn't here.</h1>
+    <p class="intro">The link may be out of date. <a href="${ROOT_PATH}writing/">Browse the writing</a> or start from the <a href="${ROOT_PATH}">homepage</a>.</p>
+    </div>`;
   return page({ title: `Not found — ${site.name}`, description: "Page not found.", canonical: linkOf("404.html"), body });
 }
 

@@ -1,45 +1,39 @@
 /* =================================================================
-   Vito Lin — Flexoki edition
-   Colors: Flexoki by Steph Ango (MIT), stephango.com/flexoki
-   Layout language follows stephango.com: one narrow column, hairline
-   dividers, flat lists, system type, no hero. The content is the
-   design.
+   Vito Lin — technical reference layout
+   Cool neutral palette, one blue accent, monospace for labels and
+   metadata. Pages are a single reading column (--measure); the
+   homepage adds an identity rail and posts add a contents rail on
+   wide screens. No JavaScript.
    ================================================================= */
 :root {
   color-scheme: light dark;
 
-  /* Flexoki light */
-  --bg:   #FFFCF0;  /* paper */
-  --bg-2: #F2F0E5;  /* base-50 */
-  --ui:   #E6E4D9;  /* base-100  borders */
-  --ui-2: #DAD8CE;  /* base-150  hovered borders */
-  --ui-3: #CECDC3;  /* base-200  active borders */
-  --tx:   #100F0F;  /* black */
-  --tx-2: #6F6E69;  /* base-600  muted */
-  --tx-3: #B7B5AC;  /* base-300  faint */
-  --link: #24837B;  /* cyan-600 */
-  --link-2: #3AA99F;/* cyan-400  hover */
-  --accent: #BC5215;/* orange-600  dates, h2 marker, quote rule (4.69:1 on --bg) */
+  --bg:   #FBFBFA;   /* page */
+  --bg-2: #F1F1EF;   /* code, boxes */
+  --ui:   #E2E2DF;   /* hairlines */
+  --ui-2: #CFCFCB;   /* stronger lines */
+  --tx:   #18181A;   /* text */
+  --tx-2: #5E5E66;   /* muted text (6.3:1 on --bg) */
+  --tx-3: #A0A0A8;   /* faint, decoration only */
+  --link: #1F5FBF;   /* links (5.9:1 on --bg) */
 
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
 
-  --measure: 40rem;
+  --measure: 42rem;  /* reading column: about 75 characters */
+  --wide: 70rem;     /* page frame */
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg:   #100F0F;  /* black */
-    --bg-2: #1C1B1A;  /* base-950 */
-    --ui:   #282726;  /* base-900 */
-    --ui-2: #343331;  /* base-850 */
-    --ui-3: #403E3C;  /* base-800 */
-    --tx:   #CECDC3;  /* base-200 */
-    --tx-2: #878580;  /* base-500 */
-    --tx-3: #575653;  /* base-700 */
-    --link: #3AA99F;  /* cyan-400 */
-    --link-2: #24837B;
-    --accent: #DA702C;  /* orange-400 (5.77:1 on --bg) */
+    --bg:   #111113;
+    --bg-2: #1A1A1D;
+    --ui:   #2A2A2E;
+    --ui-2: #3A3A40;
+    --tx:   #E4E4E7;
+    --tx-2: #9D9DA6;
+    --tx-3: #5E5E66;
+    --link: #7AA7F0;
   }
 }
 
@@ -56,229 +50,230 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-.wrap {
-  max-width: var(--measure);
-  margin: 0 auto;
-  padding: 0 1.25rem;
-}
-
-/* ---------- links: cyan. Orange (--accent) is the only other colour,
-   kept to dates and small markers. Never put --accent text on --bg-2:
-   orange-600 drops to 4.22:1 there, below WCAG AA. ---------- */
 a { color: var(--link); text-decoration: none; }
-a:hover { color: var(--link-2); text-decoration: underline; text-underline-offset: .15em; }
+a:hover { text-decoration: underline; text-underline-offset: .15em; }
+:where(a, [tabindex]):focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 2px; }
 
-:where(a):focus-visible {
-  outline: 2px solid var(--link);
-  outline-offset: 2px;
-  border-radius: 2px;
-}
-
-.skip {
-  position: absolute; left: -9999px;
-  background: var(--tx); color: var(--bg);
-  padding: .5rem .9rem; font-size: .85rem; z-index: 9;
-}
+.skip { position: absolute; left: -9999px; background: var(--tx); color: var(--bg); padding: .5rem .9rem; z-index: 9; }
 .skip:focus { left: .5rem; top: .5rem; }
 
-/* ---------- header ---------- */
-.masthead {
-  display: flex; align-items: baseline; justify-content: space-between;
-  gap: 1rem 1.5rem; flex-wrap: wrap;
-  padding: 2.25rem 0 2.75rem;
+.wrap { max-width: var(--wide); margin: 0 auto; padding: 0 1.5rem; }
+
+/* ---------- small labels: section names, dates, counts ---------- */
+.label {
+  margin: 0 0 .9rem;
+  font-family: var(--mono);
+  font-size: .75rem;
+  font-weight: 500;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--tx-2);
 }
-.masthead .name { font-weight: 600; color: var(--tx); }
-.masthead .name:hover { color: var(--link); text-decoration: none; }
-.masthead nav { display: flex; gap: 1.1rem; }
+.label a { color: inherit; }
+
+/* ---------- header and footer ---------- */
+.masthead {
+  display: flex; justify-content: space-between; align-items: baseline;
+  flex-wrap: wrap; gap: .5rem 1.5rem;
+  padding: 1.25rem 0;
+  margin-bottom: 2.5rem;
+  border-bottom: 1px solid var(--ui);
+  font-family: var(--mono);
+  font-size: .9rem;
+}
+.masthead .name { color: var(--tx); font-weight: 600; }
+.masthead nav { display: flex; gap: 1.25rem; }
 .masthead nav a { color: var(--tx-2); }
-.masthead nav a:hover { color: var(--link); }
 .masthead nav a[aria-current="page"] { color: var(--tx); }
 
-/* ---------- section chrome ---------- */
-hr.divider {
-  border: 0;
+.footer {
+  margin-top: 4rem;
+  padding: 1.5rem 0 3rem;
   border-top: 1px solid var(--ui);
-  margin: 2.5rem 0;
+  color: var(--tx-2);
+  font-family: var(--mono);
+  font-size: .8rem;
 }
-.kicker {
-  margin: 0 0 1rem;
-  font-size: 1.0625rem;
-  font-weight: 600;
-}
-.kicker a { color: var(--tx); }
-.kicker a:hover { color: var(--link); text-decoration: none; }
+.footer p { margin: 0 0 .3rem; }
 
-/* ---------- latest ---------- */
-.latest { display: block; color: inherit; }
-.latest:hover { text-decoration: none; }
-.latest h2 {
-  margin: 0;
-  font-size: 1.45rem;
-  font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: -.01em;
-  color: var(--tx);
-}
-.latest:hover h2 { color: var(--link); }
-.latest .meta { margin: .4rem 0 0; color: var(--tx-2); font-size: .92rem; }
-.latest p.excerpt { margin: .75rem 0 0; color: var(--tx); }
-.latest .go { display: inline-block; margin-top: .75rem; color: var(--link); }
-.latest:hover .go { text-decoration: underline; text-underline-offset: .15em; }
+/* ---------- page headings ---------- */
+.page-title { margin: 0; font-size: 1.85rem; line-height: 1.2; letter-spacing: -.015em; }
+.page-title .handle { color: var(--tx-2); font-weight: 400; }
+.intro { margin: .75rem 0 0; color: var(--tx-2); max-width: var(--measure); }
+.narrow { max-width: var(--measure); margin: 0 auto; }
+section + section, .narrow > section { margin-top: 2.75rem; }
 
-/* ---------- writing list: YYYY · MM  Title ---------- */
+/* ---------- homepage: identity rail + content ---------- */
+.home-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+@media (min-width: 62rem) {
+  .home-grid { grid-template-columns: 17rem minmax(0, 1fr); gap: 4rem; }
+  .id-card { position: sticky; top: 2rem; align-self: start; }
+}
+.id-card .page-title { font-size: 1.6rem; }
+.id-card .page-title .handle { display: block; margin-top: .3rem; font-family: var(--mono); font-size: .9rem; }
+.id-card .role { margin: .9rem 0 0; font-weight: 600; font-size: .95rem; }
+.id-card .lede { margin: .5rem 0 0; color: var(--tx-2); font-size: .95rem; }
+.id-links { list-style: none; margin: 1rem 0 0; padding: 0; font-family: var(--mono); font-size: .85rem; }
+.id-links li + li { margin-top: .2rem; }
+.home-main > section + section { margin-top: 2.75rem; }
+
+/* ---------- open-source table ---------- */
+.oss-table { width: 100%; border-collapse: collapse; font-size: .93rem; }
+.oss-table th {
+  padding: .4rem .6rem .4rem 0;
+  border-bottom: 1px solid var(--ui-2);
+  text-align: left;
+  font-family: var(--mono); font-size: .72rem; font-weight: 500;
+  text-transform: uppercase; letter-spacing: .05em;
+  color: var(--tx-2);
+}
+.oss-table td { padding: .65rem .6rem .65rem 0; border-bottom: 1px solid var(--ui); vertical-align: top; color: var(--tx-2); }
+.oss-table td:first-child { width: 13rem; color: var(--tx); }
+.oss-table td:first-child a { font-family: var(--mono); font-weight: 600; font-size: .9rem; }
+.oss-table .sub { display: block; margin-top: .15rem; font-size: .8rem; color: var(--tx-2); }
+.oss-table .num { width: 5.5rem; text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.oss-table .num::after { content: none; }
+/* Phones: each project becomes a small card, counts labelled inline. */
+@media (max-width: 40rem) {
+  .oss-table thead { display: none; }
+  .oss-table tr { display: grid; grid-template-columns: 1fr auto auto; gap: .2rem 1rem; padding: .7rem 0; border-bottom: 1px solid var(--ui); }
+  .oss-table td { padding: 0; border: 0; }
+  .oss-table td:first-child { width: auto; }
+  .oss-table td:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+  .oss-table .num { width: auto; font-size: .8rem; }
+  .oss-table .num::after { content: attr(data-label); color: var(--tx-2); }
+  .oss-table .num.zero { display: none; }
+}
+.more { margin: .8rem 0 0; font-size: .9rem; color: var(--tx-2); }
+
+/* ---------- writing lists ---------- */
+.featured { list-style: none; margin: 0; padding: 0; }
+.featured li { padding: .8rem 0; border-bottom: 1px solid var(--ui); }
+.featured li:first-child { padding-top: 0; }
+.featured .title { font-weight: 600; font-size: 1.05rem; color: var(--tx); }
+.featured .title:hover { color: var(--link); }
+.featured .sum { margin: .25rem 0 0; color: var(--tx-2); font-size: .93rem; }
+.featured .meta { margin: .3rem 0 0; font-family: var(--mono); font-size: .75rem; color: var(--tx-2); }
+
 .post-list { list-style: none; margin: 0; padding: 0; }
-.post-list li { margin: 0; }
-.post-list a {
-  display: flex; gap: 1rem; align-items: baseline;
-  padding: .22rem 0;
-  color: var(--tx);
-}
+.post-list a { display: flex; gap: 1rem; padding: .25rem 0; color: var(--tx); font-size: .97rem; }
 .post-list a:hover { color: var(--link); text-decoration: none; }
-.post-list .when {
-  flex: none;
-  width: 4.6rem;
-  color: var(--accent);
-  font-variant-numeric: tabular-nums;
-  font-size: .95rem;
+.post-list .when { flex: none; width: 4.6rem; padding-top: .15rem; font-family: var(--mono); font-size: .8rem; color: var(--tx-2); font-variant-numeric: tabular-nums; }
+
+.year { margin: 2.25rem 0 .6rem; }
+.archive { list-style: none; margin: 0; padding: 0; }
+.archive li { padding: .55rem 0; border-bottom: 1px solid var(--ui); }
+.archive .title { color: var(--tx); font-weight: 600; }
+.archive .title:hover { color: var(--link); }
+.archive .sum { margin: .15rem 0 0; color: var(--tx-2); font-size: .9rem; }
+.archive .meta { margin: .2rem 0 0; font-family: var(--mono); font-size: .75rem; color: var(--tx-2); }
+
+/* ---------- article: contents rail + reading column ---------- */
+.post-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+@media (min-width: 66rem) {
+  .post-grid.has-toc { grid-template-columns: 14rem minmax(0, var(--measure)); gap: 3.5rem; justify-content: center; }
+  .toc-side { position: sticky; top: 1.5rem; align-self: start; max-height: calc(100vh - 3rem); overflow: auto; }
 }
-.post-list a:hover .when { color: var(--link-2); }
+@media (max-width: 65.99rem) { .toc-side { display: none; } }
+.toc-side ol { list-style: none; margin: 0; padding: 0 0 0 .8rem; border-left: 1px solid var(--ui); font-size: .85rem; line-height: 1.4; }
+.toc-side li + li { margin-top: .5rem; }
+.toc-side a { color: var(--tx-2); }
+.toc-side a:hover { color: var(--link); }
 
-/* ---------- simple rows: repos, upstream ---------- */
-.plain-list { list-style: none; margin: 0; padding: 0; }
-.plain-list li { padding: .22rem 0; color: var(--tx-2); }
-.plain-list .lead { color: var(--link); }
-.plain-list li:hover .lead { text-decoration: underline; text-underline-offset: .15em; }
-.plain-list .sep { color: var(--tx-3); margin: 0 .35rem; }
+/* Phones and tablets get the contents inline, collapsed. */
+.toc-inline { margin: 1.5rem 0 0; padding: .6rem 1rem; border: 1px solid var(--ui); border-radius: 6px; font-size: .9rem; }
+.toc-inline summary { cursor: pointer; font-family: var(--mono); font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--tx-2); }
+.toc-inline ol { margin: .5rem 0 0; padding-left: 1.3rem; }
+.toc-inline li + li { margin-top: .25rem; }
+@media (min-width: 66rem) { .toc-inline { display: none; } }
 
-/* ---------- article ---------- */
-.article { padding-top: .5rem; }
-.article h1 {
-  margin: 0;
-  font-size: 1.85rem;
-  font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: -.015em;
-  text-wrap: balance;
-}
-.article .meta { margin: .6rem 0 0; color: var(--tx-2); font-size: .92rem; }
-.article .meta a { color: var(--tx-2); text-decoration: underline; text-underline-offset: .15em; text-decoration-color: var(--ui-3); }
-.article .meta a:hover { color: var(--link); text-decoration-color: currentColor; }
+.article { width: 100%; max-width: var(--measure); min-width: 0; margin: 0 auto; }
+.article h1 { margin: 0; font-size: 2rem; line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
+.article .meta { margin: .7rem 0 0; font-family: var(--mono); font-size: .8rem; color: var(--tx-2); }
+.article .meta a { color: var(--tx-2); text-decoration: underline; text-decoration-color: var(--ui-2); text-underline-offset: .15em; }
+.article .meta a:hover { color: var(--link); }
 
-.prose { margin-top: 1.75rem; }
+.series { margin: 1.5rem 0 0; padding: .75rem 1rem; background: var(--bg-2); border: 1px solid var(--ui); border-radius: 6px; font-size: .9rem; }
+.series-name { margin: 0; font-family: var(--mono); font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--tx-2); }
+.series ol { margin: .4rem 0 0; padding-left: 1.3rem; }
+.series li[aria-current] { font-weight: 600; }
+
+.series-pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--ui); }
+.series-pager a { display: flex; flex-direction: column; max-width: 48%; font-weight: 600; }
+.series-pager .next { margin-left: auto; text-align: right; }
+.series-pager a span { font-family: var(--mono); font-size: .75rem; font-weight: 400; text-transform: uppercase; letter-spacing: .05em; color: var(--tx-2); }
+
+.post-foot { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--ui); color: var(--tx-2); font-size: .9rem; }
+.post-foot p { margin: .2rem 0; }
+.series-pager + .post-foot { margin-top: 1.5rem; }
+
+/* ---------- prose ---------- */
+.prose { margin-top: 2rem; line-height: 1.7; }
 /* Vertical rhythm: every block starts with no margin, then each block after
-   the first gets the same gap. Keep these two rules in this order and do not
-   set margin on p, ul, ol or blockquote below — a more specific `margin: 0`
-   there would cancel the gap (it did, for every paragraph, until 2026-11). */
+   the first gets the same gap. Do not set margin on p, ul, ol or blockquote
+   below — a more specific `margin: 0` there would cancel the gap. */
 .prose > * { margin: 0; }
 .prose > * + * { margin-top: 1.15rem; }
 .prose p { text-wrap: pretty; }
-.prose h2 { margin: 2.25rem 0 0; font-size: 1.3rem; font-weight: 700; line-height: 1.35; letter-spacing: -.01em; }
-/* A short rule hung in the gutter, so the heading text stays on the column edge. */
-.prose h2 { position: relative; }
-.prose h2::before {
-  content: "";
-  position: absolute;
-  left: -.85rem; top: .3em; bottom: .3em;
-  width: 2px;
-  background: var(--accent);
-}
-.prose h3 { margin: 1.9rem 0 0; font-size: 1.08rem; font-weight: 600; }
+.prose h2 { margin-top: 2.5rem; font-size: 1.35rem; line-height: 1.3; letter-spacing: -.01em; scroll-margin-top: 1rem; }
+.prose h3 { margin-top: 2rem; font-size: 1.08rem; scroll-margin-top: 1rem; }
+.prose h4 { margin-top: 1.5rem; font-size: 1rem; }
 .prose ul, .prose ol { padding-left: 1.4rem; }
 .prose li + li { margin-top: .35rem; }
 .prose li::marker { color: var(--tx-3); }
-.prose strong { font-weight: 700; }
-.prose blockquote {
-  padding-left: 1rem;
-  border-left: 3px solid var(--accent);
-  color: var(--tx-2);
-}
-.prose hr { border: 0; border-top: 1px solid var(--ui); margin: 2rem 0; }
-.prose img { max-width: 100%; height: auto; display: block; border-radius: 4px; }
-.prose code {
-  font-family: var(--mono);
-  font-size: .86em;
-  background: var(--bg-2);
-  border: 1px solid var(--ui);
-  border-radius: 4px;
-  padding: .1em .3em;
-}
-.prose pre {
-  margin: 1.4rem 0;
-  padding: .9rem 1.05rem;
-  overflow-x: auto;
-  background: var(--bg-2);
-  border: 1px solid var(--ui);
-  border-radius: 6px;
-  line-height: 1.55;
-}
-.prose pre code { background: none; border: 0; padding: 0; font-size: .85rem; }
-/* Long identifiers in running text may break anywhere rather than push the page sideways on a phone. */
+.prose blockquote { padding-left: 1rem; border-left: 3px solid var(--ui-2); color: var(--tx-2); }
+.prose hr { border: 0; border-top: 1px solid var(--ui); margin-top: 2rem; margin-bottom: 2rem; }
+.prose img { display: block; max-width: 100%; height: auto; border: 1px solid var(--ui); border-radius: 4px; }
+.prose code { font-family: var(--mono); font-size: .86em; background: var(--bg-2); border-radius: 3px; padding: .1em .3em; }
 .prose p code, .prose li code { overflow-wrap: anywhere; }
+.prose pre { margin-top: 1.4rem; padding: .9rem 1.1rem; overflow-x: auto; background: var(--bg-2); border: 1px solid var(--ui); border-radius: 6px; line-height: 1.55; }
+.prose pre code { padding: 0; background: none; font-size: .84rem; }
+.prose pre + * { margin-top: 1.4rem; }
 
-/* ---------- tables ----------
-   The wrapper scrolls sideways, so a wide table never widens the page. */
+/* Tables scroll sideways inside their wrapper, so a wide one never widens the page. */
 .prose .table-wrap { overflow-x: auto; }
-.prose .table-wrap:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
-.prose table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: .95rem;
-  line-height: 1.45;
-}
-.prose th, .prose td {
-  border: 1px solid var(--ui);
-  padding: .4rem .65rem;
-  text-align: left;
-  vertical-align: top;
-}
-.prose th { background: var(--bg-2); font-weight: 600; }
+.prose table { width: 100%; border-collapse: collapse; font-size: .92rem; line-height: 1.45; }
+.prose th, .prose td { padding: .45rem .7rem .45rem 0; border-bottom: 1px solid var(--ui); text-align: left; vertical-align: top; }
+.prose th { border-bottom-color: var(--ui-2); font-family: var(--mono); font-size: .75rem; font-weight: 500; text-transform: uppercase; letter-spacing: .04em; color: var(--tx-2); }
 .prose th code, .prose td code { font-size: .84em; }
 .prose .align-center { text-align: center; }
 .prose .align-right { text-align: right; font-variant-numeric: tabular-nums; }
 
-.backlink { margin-top: 2.75rem; }
+/* ---------- open-source page ---------- */
+.oss-project { padding: 1.25rem 0; border-bottom: 1px solid var(--ui); }
+.oss-project h3 { margin: 0; font-family: var(--mono); font-size: 1.05rem; }
+.oss-what { margin: .2rem 0 0; color: var(--tx-2); font-size: .93rem; }
+.oss-mine { margin: .5rem 0 0; }
+.oss-count { margin: .5rem 0 0; font-family: var(--mono); font-size: .8rem; color: var(--tx-2); }
+.oss-project h4 { margin: 1rem 0 .3rem; }
+.pr-list { list-style: none; margin: 0; padding: 0; font-size: .93rem; }
+.pr-list li { display: flex; gap: 1rem; padding: .2rem 0; }
+.pr-list .when { flex: none; width: 4.6rem; padding-top: .12rem; font-family: var(--mono); font-size: .78rem; color: var(--tx-2); font-variant-numeric: tabular-nums; }
+.pr-list .num, .pr-list .via { color: var(--tx-2); font-family: var(--mono); font-size: .78rem; }
+.group { margin-top: 2.5rem; }
+.group > .label { margin-bottom: 0; }
 
-/* ---------- about / misc ---------- */
-.page-title { margin: .5rem 0 1.5rem; font-size: 1.85rem; font-weight: 700; letter-spacing: -.015em; }
-.page-title .handle { color: var(--tx-2); font-weight: 400; }
-.intro { margin: -.75rem 0 0; color: var(--tx-2); }
+/* ---------- about ---------- */
+.about-areas { margin-top: 1rem; }
+.area { padding: 1.1rem 0; border-bottom: 1px solid var(--ui); }
+.area h3 { margin: 0; font-size: 1.08rem; }
+.area .knows { margin: .4rem 0 0; }
+.area .evidence { list-style: none; margin: .6rem 0 0; padding: 0; font-size: .9rem; }
+.area .evidence li { display: flex; gap: .8rem; padding: .15rem 0; }
+.area .evidence .kind { flex: none; width: 4.6rem; padding-top: .12rem; font-family: var(--mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: var(--tx-2); }
+.plain-list { list-style: none; margin: 0; padding: 0; }
+.plain-list li { padding: .2rem 0; color: var(--tx-2); }
+.plain-list .sep { color: var(--tx-3); margin: 0 .35rem; }
 
 .empty { color: var(--tx-2); }
-.empty code { font-family: var(--mono); font-size: .86em; background: var(--bg-2); border: 1px solid var(--ui); border-radius: 4px; padding: .1em .3em; }
 
-/* ---------- footer ---------- */
-.footer {
-  margin-top: 3rem;
-  border-top: 1px solid var(--ui);
-  padding: 1.75rem 0 3rem;
-  color: var(--tx-2);
-  font-size: .92rem;
+@media (max-width: 30rem) {
+  body { font-size: 1rem; }
+  .wrap { padding: 0 1.1rem; }
+  .article h1 { font-size: 1.6rem; }
+  .masthead nav { gap: .9rem; }
 }
-.footer p { margin: 0 0 .35rem; }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
-
-/* ---------- open source ---------- */
-.more { margin: .9rem 0 0; color: var(--tx-2); font-size: .95rem; }
-.oss-project { margin-top: 2rem; }
-.oss-project h2 { margin: 0; font-size: 1.15rem; font-family: var(--mono); }
-.oss-what, .oss-mine, .oss-count { margin: .3rem 0 0; }
-.oss-what { color: var(--tx-2); }
-.oss-count { font-size: .92rem; color: var(--tx-2); }
-.oss-project h3 { margin: 1rem 0 .3rem; font-size: .95rem; color: var(--tx-2); font-weight: 600; }
-.pr-list { list-style: none; margin: 0; padding: 0; }
-.pr-list li { display: flex; gap: 1rem; padding: .2rem 0; }
-.pr-list .when { flex: none; width: 4.6rem; color: var(--accent); font-variant-numeric: tabular-nums; font-size: .95rem; }
-.pr-list .num, .pr-list .via { color: var(--tx-2); font-size: .9rem; }
-
-/* ---------- series ---------- */
-.series { margin: 1.25rem 0 0; padding: .6rem 1rem; border-left: 3px solid var(--accent); font-size: .95rem; }
-.series-name { margin: 0; color: var(--tx-2); font-weight: 600; }
-.series ol { margin: .35rem 0 0; padding-left: 1.3rem; }
-.series li[aria-current] { font-weight: 600; }
-.series-pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--ui); }
-.series-pager a { display: flex; flex-direction: column; max-width: 48%; }
-.series-pager .next { text-align: right; margin-left: auto; }
-.series-pager a span { color: var(--tx-2); font-size: .85rem; }

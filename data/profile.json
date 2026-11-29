@@ -42,6 +42,7 @@
     "leetgpu"
   ],
   "tagline": "I'm Vito Lin, an AI infrastructure engineer in Taipei. I run LLM serving on real GPUs, read the papers behind the systems, and send the fixes upstream.",
+  "lede": "I build and run Kubernetes GPU platforms for LLM inference, and fix what I find upstream in vLLM, llm-d and NVSentinel.",
   "stack": [
     "rust",
     "cuda",

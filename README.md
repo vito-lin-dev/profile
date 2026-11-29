@@ -1,12 +1,12 @@
 # vito-lin-dev.github.io/profile
 
-Personal site for Vito Lin. Hand-written HTML and CSS, one typeface, no JavaScript
-on the page and no npm packages anywhere. Posts are Markdown; a build script that
+Personal site for Vito Lin. Hand-written HTML and CSS, no JavaScript on the page
+and no npm packages anywhere. Posts are Markdown; a build script that
 uses only Node's standard library turns them into static HTML.
 
 ```
 posts/*.md            ← you write here
-data/profile.json     ← identity, hero line, about text, links
+data/profile.json     ← identity, short bio, links
 data/github.json      ← generated: repos and pull requests (CI refreshes daily)
 data/projects.json    ← your one-line descriptions of the projects you contribute to
 templates/base.html   page shell
@@ -134,10 +134,12 @@ Two structural things that beat any posting tactic:
 
 ## Design notes
 
-The layout language follows stephango.com: one narrow column (40rem), no hero — the
-page opens with the latest post — hairline dividers between sections, and flat lists
-(`2026 · 08  Title`) instead of cards. System font stack, so nothing loads from a
-font CDN. Colors are Flexoki by Steph Ango (MIT, stephango.com/flexoki): paper
-#FFFCF0 / ink #100F0F in light mode, inverted in dark mode following the system
-setting, with Flexoki cyan for links — the only colour on the page. To adjust,
-edit the token block at the top of assets/style.css.
+Technical-reference layout: a cool neutral palette with one blue accent, monospace
+for labels, dates and counts, system fonts only (nothing loads from a font CDN) and
+no JavaScript. Reading text sits in one 42rem column. The homepage adds an identity
+rail on the left; posts with three or more sections add a sticky contents rail on
+wide screens and a collapsed contents box on phones. Dark mode follows the system
+setting. Colours are the token block at the top of `assets/style.css`.
+
+`assets/og-image.png` is the social card for the home, About and open-source pages;
+each post gets its own card from `scripts/og-images.mjs`.
