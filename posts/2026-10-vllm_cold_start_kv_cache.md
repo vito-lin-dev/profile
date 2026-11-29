@@ -6,6 +6,7 @@ linkedin:
 series: "vLLM memory accounting"
 series_part: 1
 featured: true
+area: serving
 ---
 
 Boot vLLM twice with exactly the same flags, and the first boot gets 0.25 GiB less KV cache than the second. This is how I traced that gap to one line of PyTorch configuration.

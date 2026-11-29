@@ -23,6 +23,8 @@ draft: true
                node scripts/linkedin-meta.mjs "<url>" posts/this-file.md
   series       Series name. series_part is its 1-based position.
   featured     true to list it under "Selected writing" on the homepage.
+  area         serving | routing | platform | systems: listed as evidence under
+               that area on the About page (ids in data/profile.json).
   updated      YYYY-MM-DD of a substantive revision (search engines see it).
 -->
 

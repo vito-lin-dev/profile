@@ -6,17 +6,50 @@
   "baseurl": "/profile/",
   "lang": "en",
   "description": "Vito Lin (vito-lin-dev) is an AI infrastructure engineer in Taipei. He runs LLM serving on GPUs with vLLM and Kubernetes, reads the papers behind the systems, and sends the fixes upstream.",
-  "hero": "Rust close to the metal. CUDA close to the silicon.",
-  "intro": [
-    "Most of what I know came from reading other people's compilers and GPU runtimes, then breaking them on purpose. When something is undocumented or broken in a project I depend on, I fix it there rather than working around it locally.",
-    "Based in Taipei, currently deep in Rust-to-PTX toolchains."
-  ],
-  "about": [
-    "I'm Vito Lin (vito-lin-dev), an AI infrastructure engineer based in Taipei, Taiwan. I build and operate on-prem GPU platforms for LLM inference on Kubernetes, and I contribute upstream to the serving stack I run: vLLM, llm-d and NVSentinel.",
-    "I work at the layer where a program meets the machine: memory layout, kernel launches, toolchain plumbing. Rust on the host side, CUDA on the device side, and a great deal of time spent reading other people's build systems.",
-    "The pattern in my work is small and consistent. When a dependency is broken or its documentation is wrong, I patch it upstream. That is slower than a local workaround, and it is the only version that helps the next person who hits the same wall.",
-    "I write here about the problems that cost me a day and should have cost an hour. If something is wrong, tell me -- I would rather be corrected than quoted."
-  ],
+  "about": {
+    "_readme": "intro: opening paragraphs. areas: what I understand, with evidence. Evidence is filled in by the build: merged PRs first (from each area's repos), then posts whose front matter has area: <id>, then PRs in review. Nothing here lists individual PRs or posts.",
+    "intro": [
+      "I'm Vito Lin (vito-lin-dev), an AI infrastructure engineer in Taipei. I build and run on-prem GPU platforms for LLM inference on Kubernetes. When something in the serving stack I run is wrong, I fix it upstream: vLLM, llm-d and NVSentinel.",
+      "I write here about problems I traced to the root: what the logs said, what was actually happening, and the patch. If something is wrong, tell me -- I would rather be corrected than quoted."
+    ],
+    "areas": [
+      {
+        "id": "serving",
+        "title": "LLM serving internals",
+        "knows": "How vLLM budgets GPU memory at startup: model weights, the activation peak from the profiling run, the CUDA graph estimate, and what is left for the KV cache. How the Rust frontend maps OpenAI requests onto the engine, and what happens to in-flight requests when the engine drains on shutdown.",
+        "repos": [
+          "vllm-project/vllm",
+          "flashinfer-ai/flashinfer",
+          "huggingface/transformers"
+        ]
+      },
+      {
+        "id": "routing",
+        "title": "Inference routing",
+        "knows": "How the llm-d Endpoint Picker chooses a model server: scorers fed by KV-cache events and scraped load metrics, latency prediction against SLOs, and what each scorer should do for an endpoint that has no metrics yet. How the picker sits behind Envoy Gateway through an InferencePool.",
+        "repos": [
+          "llm-d/llm-d-router",
+          "theagentrouter/agent-router"
+        ]
+      },
+      {
+        "id": "platform",
+        "title": "GPU platforms on Kubernetes",
+        "knows": "Running LLM inference on on-prem GPU nodes under Kubernetes, and how NVSentinel detects GPU faults on those nodes and drives remediation, exercised end to end through its fault-injection demos.",
+        "repos": [
+          "NVIDIA/NVSentinel"
+        ]
+      },
+      {
+        "id": "systems",
+        "title": "CUDA and Rust",
+        "knows": "The CUDA execution and memory model from the kernel up: warps and occupancy, the memory hierarchy, shared-memory and register tiling for GEMM, wave quantization, and the nvcc to PTX to SASS pipeline. Rust on both sides of it, from the vLLM frontend to the Rust-to-PTX toolchain.",
+        "repos": [
+          "NVIDIA/cuda-rust"
+        ]
+      }
+    ]
+  },
   "github": "https://github.com/vito-lin-dev",
   "linkedin": "https://www.linkedin.com/in/vito-lin-dev",
   "sourceurl": "https://github.com/vito-lin-dev/profile",
@@ -37,20 +70,8 @@
       "note": "subscribe without an algorithm"
     }
   ],
-  "hidden": [
-    "profile",
-    "leetgpu"
-  ],
-  "tagline": "I'm Vito Lin, an AI infrastructure engineer in Taipei. I run LLM serving on real GPUs, read the papers behind the systems, and send the fixes upstream.",
   "lede": "I build and run Kubernetes GPU platforms for LLM inference, and fix what I find upstream in vLLM, llm-d and NVSentinel.",
-  "stack": [
-    "rust",
-    "cuda",
-    "k8s",
-    "vllm"
-  ],
   "focus": "LLM serving infrastructure",
-  "location": "taipei · utc+8",
   "locality": "Taipei",
   "country": "TW",
   "knowsAbout": [

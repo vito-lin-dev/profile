@@ -241,6 +241,7 @@ async function loadPosts() {
       series: meta.series || "",
       seriesPart: Number(meta.series_part) || 0,
       featured: meta.featured === true,
+      area: meta.area || "",
       draft: Boolean(meta.draft),
       url: `writing/${slug}/`,
       html: markdown(body),
@@ -690,7 +691,64 @@ ${groups.map(([label, list]) => `    <section class="group">\n      <h2 class="l
   });
 }
 
-function aboutPage() {
+/* ---------- about ---------- */
+
+/** How many items of each kind of evidence an area shows before deferring to /oss/ and /writing/. */
+const EVIDENCE_LIMITS = { merged: 5, posts: 4, review: 2 };
+
+/**
+ * Evidence for one area of the About page, strongest first: merged pull
+ * requests in the area's repos, then posts tagged `area: <id>`, then pull
+ * requests still in review. All of it comes from data, so a new merge or a
+ * new tagged post shows up here without editing the page.
+ */
+function areaEvidence(area, posts) {
+  const repos = new Set((area.repos || []).map((r) => r.toLowerCase()));
+  const projects = contributions.filter((x) => repos.has(x.repo.toLowerCase()));
+  const byDate = (key) => (a, b) => String(b[key]).localeCompare(String(a[key]));
+  const merged = projects.flatMap((x) => x.merged).sort(byDate("merged_at"));
+  const review = projects.flatMap((x) => x.inReview).sort(byDate("created_at"));
+  const tagged = posts.filter((x) => x.area === area.id);
+
+  const pr = (kind, x) =>
+    `<li><span class="kind">${kind}</span><span><a href="${x.url}" rel="noopener">${escapeHtml(x.title)}</a> <span class="num">${escapeHtml(x.repo.split("/")[1])}#${x.number}</span></span></li>`;
+  const post = (x) => `<li><span class="kind">post</span><span><a href="${ROOT_PATH}${x.url}">${escapeHtml(x.title)}</a></span></li>`;
+
+  const items = [
+    ...merged.slice(0, EVIDENCE_LIMITS.merged).map((x) => pr("merged", x)),
+    ...tagged.slice(0, EVIDENCE_LIMITS.posts).map(post),
+    ...review.slice(0, EVIDENCE_LIMITS.review).map((x) => pr("review", x)),
+  ];
+
+  const more = [];
+  if (merged.length > EVIDENCE_LIMITS.merged || review.length > EVIDENCE_LIMITS.review) {
+    more.push(`<a href="${ROOT_PATH}oss/">all pull requests</a>`);
+  }
+  if (tagged.length > EVIDENCE_LIMITS.posts) more.push(`<a href="${ROOT_PATH}writing/">${tagged.length - EVIDENCE_LIMITS.posts} more posts</a>`);
+  if (more.length) items.push(`<li><span class="kind"></span><span>See ${more.join(" and ")}.</span></li>`);
+
+  return items.length ? `<ul class="evidence">\n          ${items.join("\n          ")}\n        </ul>` : "";
+}
+
+function aboutPage(posts) {
+  const about = site.about || {};
+  const areas = (about.areas || [])
+    .map(
+      (area) => `      <section class="area" id="${area.id}">
+        <h3>${escapeHtml(area.title)}</h3>
+        <p class="knows">${escapeHtml(area.knows)}</p>
+        ${areaEvidence(area, posts)}
+      </section>`,
+    )
+    .join("\n");
+
+  const totalMerged = contributions.reduce((n, x) => n + x.merged.length, 0);
+  const totalReview = contributions.reduce((n, x) => n + x.inReview.length, 0);
+  const upstream = contributions
+    .filter((x) => x.merged.length)
+    .map((x) => `      <li><a href="${ROOT_PATH}oss/#${x.anchor}">${escapeHtml(x.repo)}</a><span class="sep">—</span>${x.merged.length} merged${x.inReview.length ? `, ${x.inReview.length} in review` : ""}</li>`)
+    .join("\n");
+
   const links = (site.links || [])
     .map((l) => `      <li><a href="${l.url}" rel="me noopener">${escapeHtml(l.label)}</a><span class="sep">—</span>${escapeHtml(l.note || "")}</li>`)
     .join("\n");
@@ -698,8 +756,23 @@ function aboutPage() {
   const body = `    <div class="narrow">
     <h1 class="page-title">About</h1>
     <div class="prose">
-      ${(site.about || []).map((t) => `<p>${inline(escapeHtml(t))}</p>`).join("\n      ")}
+      ${(about.intro || []).map((t) => `<p>${inline(escapeHtml(t))}</p>`).join("\n      ")}
     </div>
+
+    <section>
+    <h2 class="label">What I work on</h2>
+    <div class="about-areas">
+${areas}
+    </div>
+    </section>
+
+    <section>
+    <h2 class="label"><a href="${ROOT_PATH}oss/">Upstream contributions</a></h2>
+    <p class="intro">${plural(totalMerged, "merged pull request")} and ${totalReview} in review across ${plural(contributions.length, "project")}.</p>
+    <ul class="plain-list">
+${upstream}
+    </ul>
+    </section>
 
     <section>
     <h2 class="label">Elsewhere</h2>
@@ -771,7 +844,7 @@ for (const entry of STATIC_ENTRIES) {
 
 await writeFile(out("index.html"), homePage(posts));
 await writeFile(out("writing", "index.html"), writingIndexPage(posts));
-await writeFile(out("about", "index.html"), aboutPage());
+await writeFile(out("about", "index.html"), aboutPage(posts));
 await writeFile(out("oss", "index.html"), ossPage());
 await writeFile(out("404.html"), notFoundPage());
 await writeFile(out("feed.xml"), feed(posts));

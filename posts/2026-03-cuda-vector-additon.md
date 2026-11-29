@@ -3,6 +3,7 @@ title: "First CUDA program: vector addition"
 date: 2026-03-22
 summary: "The host/device split and the six-step memory dance every CUDA program follows — allocate, copy to GPU, execute, copy back, free — starting from the simplest possible kernel."
 linkedin: https://www.linkedin.com/feed/update/urn:li:activity:7441457904911630336/
+area: systems
 ---
 
 Today I implemented a CUDA program — vector addition on GPU.

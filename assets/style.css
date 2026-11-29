@@ -254,12 +254,15 @@ section + section, .narrow > section { margin-top: 2.75rem; }
 .group > .label { margin-bottom: 0; }
 
 /* ---------- about ---------- */
-.about-areas { margin-top: 1rem; }
+.about-areas { margin-top: 0; }
 .area { padding: 1.1rem 0; border-bottom: 1px solid var(--ui); }
+.area:first-child { padding-top: 0; }
+.area + .area { margin-top: 0; }
 .area h3 { margin: 0; font-size: 1.08rem; }
 .area .knows { margin: .4rem 0 0; }
 .area .evidence { list-style: none; margin: .6rem 0 0; padding: 0; font-size: .9rem; }
 .area .evidence li { display: flex; gap: .8rem; padding: .15rem 0; }
+.area .evidence .num { font-family: var(--mono); font-size: .75rem; color: var(--tx-2); }
 .area .evidence .kind { flex: none; width: 4.6rem; padding-top: .12rem; font-family: var(--mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: var(--tx-2); }
 .plain-list { list-style: none; margin: 0; padding: 0; }
 .plain-list li { padding: .2rem 0; color: var(--tx-2); }

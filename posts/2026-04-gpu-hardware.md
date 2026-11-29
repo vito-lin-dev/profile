@@ -3,6 +3,7 @@ title: "What GPU hardware really taught me"
 date: 2026-04-13
 summary: "SMs, warps, and SIMT execution — why GPU performance is about latency hiding and occupancy rather than raw thread count, and why memory, not compute, is usually the real bottleneck."
 linkedin: https://www.linkedin.com/feed/update/urn:li:activity:7449426276358049792/
+area: systems
 ---
 
 When I started learning CUDA, I always thought more threads lead to more performance. I was completely wrong.

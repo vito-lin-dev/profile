@@ -4,6 +4,7 @@ date: 2026-04-20
 summary: "Wave quantization: why grid sizes that don't divide evenly across SMs leave a nearly-idle last wave, why persistent kernels only half-fix it, and how Stream-K splits the remainder across SMs instead."
 linkedin: https://www.linkedin.com/feed/update/urn:li:activity:7451721286742966272/
 featured: true
+area: systems
 ---
 
 Most people optimizing CUDA miss this. It's called **wave quantization**, and it's a critical bottleneck that prevents hardware from reaching its peak theoretical throughput.

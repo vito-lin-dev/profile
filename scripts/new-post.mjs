@@ -10,6 +10,9 @@
  *
  * --series adds the post to a series and numbers it after the posts already in
  * that series. Series posts get a contents box and previous / next links.
+ *
+ * --area serving|routing|platform|systems lists the post as evidence under that
+ * area on the About page (the ids are in data/profile.json, about.areas).
  */
 
 import { readFile, writeFile, readdir } from "node:fs/promises";
@@ -28,10 +31,11 @@ function option(name) {
 
 const title = process.argv[2];
 if (!title || title.startsWith("--")) {
-  console.error('Usage: node scripts/new-post.mjs "Post title" [--series "Series name"]');
+  console.error('Usage: node scripts/new-post.mjs "Post title" [--series "Series name"] [--area id]');
   process.exit(1);
 }
 const series = option("series");
+const area = option("area");
 
 /** "Why a cold vLLM boot gets 256 MiB less KV cache" → "why-a-cold-vllm-boot-gets-256-mib-less-kv-cache" */
 function slugify(text) {
@@ -69,7 +73,15 @@ async function nextSeriesPart(name) {
 const template = await readFile(path.join(ROOT, "templates", "post-template.md"), "utf8");
 const { body } = parseFrontMatter(template);
 
+const profile = JSON.parse(await readFile(path.join(ROOT, "data", "profile.json"), "utf8"));
+const areaIds = (profile.about?.areas || []).map((a) => a.id);
+if (area && !areaIds.includes(area)) {
+  console.error(`Unknown --area "${area}". Use one of: ${areaIds.join(", ")}`);
+  process.exit(1);
+}
+
 const fields = { title, date: today, summary: "" };
+if (area) fields.area = area;
 if (series) {
   fields.series = series;
   fields.series_part = await nextSeriesPart(series);
