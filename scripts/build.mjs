@@ -126,6 +126,11 @@ function markdown(src) {
     return `\u0000FENCE${fences.length - 1}\u0000`;
   });
 
+  // HTML comments are notes to self (TODOs, image placeholders). Drop them so
+  // they never ship in the page source. Fenced code is already set aside, so
+  // a comment shown inside a code sample survives.
+  text = text.replace(/<!--[\s\S]*?-->/g, "");
+
   const html = text
     .split(/\n{2,}/)
     .map((raw) => {

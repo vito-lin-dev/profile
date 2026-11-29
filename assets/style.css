@@ -165,8 +165,13 @@ hr.divider {
 .article .meta a:hover { color: var(--link); text-decoration-color: currentColor; }
 
 .prose { margin-top: 1.75rem; }
+/* Vertical rhythm: every block starts with no margin, then each block after
+   the first gets the same gap. Keep these two rules in this order and do not
+   set margin on p, ul, ol or blockquote below — a more specific `margin: 0`
+   there would cancel the gap (it did, for every paragraph, until 2026-11). */
+.prose > * { margin: 0; }
 .prose > * + * { margin-top: 1.15rem; }
-.prose p { margin: 0; text-wrap: pretty; }
+.prose p { text-wrap: pretty; }
 .prose h2 { margin: 2.25rem 0 0; font-size: 1.3rem; font-weight: 700; line-height: 1.35; letter-spacing: -.01em; }
 /* A short rule hung in the gutter, so the heading text stays on the column edge. */
 .prose h2 { position: relative; }
@@ -178,12 +183,12 @@ hr.divider {
   background: var(--accent);
 }
 .prose h3 { margin: 1.9rem 0 0; font-size: 1.08rem; font-weight: 600; }
-.prose ul, .prose ol { margin: 0; padding-left: 1.4rem; }
+.prose ul, .prose ol { padding-left: 1.4rem; }
 .prose li + li { margin-top: .35rem; }
 .prose li::marker { color: var(--tx-3); }
 .prose strong { font-weight: 700; }
 .prose blockquote {
-  margin: 0; padding-left: 1rem;
+  padding-left: 1rem;
   border-left: 3px solid var(--accent);
   color: var(--tx-2);
 }
