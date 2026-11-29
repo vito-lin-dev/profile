@@ -4,7 +4,7 @@
  *
  *   node scripts/fetch-github.mjs
  *
- * CI runs this on every push and once a day, so new pull requests and merges
+ * CI runs this on every push and every 6 hours, so new pull requests and merges
  * show up on the site without anyone editing a file. GITHUB_TOKEN, when set,
  * raises the rate limit from 60 to 1,000 requests an hour.
  *
@@ -20,7 +20,9 @@
  * "commit"). A PR closed by a person, with no commit, stays closed.
  */
 
-import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { readFile, writeFile, mkdir, readdir } from "node:fs/promises";
+import { parseFrontMatter } from "./lib/front-matter.mjs";
+import { PR_URL, prUrlsOf } from "./lib/contributions.mjs";
 
 const USER = process.env.GH_USER || "vito-lin-dev";
 const TOKEN = process.env.GITHUB_TOKEN || "";
@@ -236,6 +238,63 @@ async function saveAvatars(pulls) {
   }
 }
 
+/* ---------- pull requests that posts point at ---------- */
+
+async function prUrlsInPosts() {
+  const dir = new URL("../posts/", import.meta.url);
+  const urls = new Set();
+  for (const file of (await readdir(dir)).filter((f) => f.endsWith(".md"))) {
+    const { meta } = parseFrontMatter(await readFile(new URL(file, dir), "utf8"));
+    const { urls: found, invalid } = prUrlsOf(meta.prs);
+    found.forEach((url) => urls.add(url));
+    invalid.forEach((x) => console.warn(`posts/${file}: "${x}" is not a GitHub pull request URL`));
+  }
+  return urls;
+}
+
+/**
+ * Posts can list pull requests they discuss (`prs:`), including other
+ * people's. Your own are already in `pulls`; the rest are read here so the
+ * post can show their title, author and status. A merged or closed PR never
+ * changes, so it is reused from the previous run.
+ */
+async function getReferencedPulls(ownPulls, previous) {
+  const own = new Set(ownPulls.map((x) => x.url));
+  const before = new Map((previous?.referenced_pulls || []).map((x) => [x.url, x]));
+  const result = [];
+
+  for (const url of await prUrlsInPosts()) {
+    if (own.has(url)) continue;
+    const cached = before.get(url);
+    if (cached && cached.state !== "open") {
+      result.push(cached);
+      continue;
+    }
+    const [, repo, number] = url.match(PR_URL);
+    try {
+      const pr = await api(`/repos/${repo}/pulls/${number}`);
+      result.push({
+        repo,
+        number: Number(number),
+        url,
+        title: pr.title.trim(),
+        author: pr.user?.login || "",
+        state: pr.merged_at ? "merged" : pr.state,
+        draft: Boolean(pr.draft),
+        created_at: pr.created_at,
+        merged_at: pr.merged_at,
+        additions: pr.additions,
+        deletions: pr.deletions,
+        changed_files: pr.changed_files,
+      });
+    } catch (err) {
+      console.warn(`could not read ${url}: ${err.message}`);
+      if (cached) result.push(cached);
+    }
+  }
+  return result;
+}
+
 /* ---------- run ---------- */
 
 const previous = await readPrevious();
@@ -244,6 +303,7 @@ try {
   const [repos, pulls, profile] = await Promise.all([getOwnRepos(), searchPullRequests(), api(`/users/${USER}`)]);
   await resolveClosedPulls(pulls, previous);
   await addDiffStats(pulls, previous);
+  const referencedPulls = await getReferencedPulls(pulls, previous);
   const upstreamRepos = await getUpstreamRepoInfo(pulls, previous);
   await saveAvatars(pulls);
 
@@ -260,6 +320,7 @@ try {
     },
     repos,
     upstream_repos: upstreamRepos,
+    referenced_pulls: referencedPulls,
     pulls,
   };
 

@@ -13,6 +13,9 @@
  *
  * --area serving|routing|platform|systems lists the post as evidence under that
  * area on the About page (the ids are in data/profile.json, about.areas).
+ *
+ * --note files the post under Notes (paper and learning notes) instead of
+ * Investigations on the writing page.
  */
 
 import { readFile, writeFile, readdir } from "node:fs/promises";
@@ -31,11 +34,12 @@ function option(name) {
 
 const title = process.argv[2];
 if (!title || title.startsWith("--")) {
-  console.error('Usage: node scripts/new-post.mjs "Post title" [--series "Series name"] [--area id]');
+  console.error('Usage: node scripts/new-post.mjs "Post title" [--series "Series name"] [--area id] [--note]');
   process.exit(1);
 }
 const series = option("series");
 const area = option("area");
+const isNote = process.argv.includes("--note");
 
 /** "Why a cold vLLM boot gets 256 MiB less KV cache" → "why-a-cold-vllm-boot-gets-256-mib-less-kv-cache" */
 function slugify(text) {
@@ -82,6 +86,7 @@ if (area && !areaIds.includes(area)) {
 
 const fields = { title, date: today, summary: "" };
 if (area) fields.area = area;
+if (isNote) fields.kind = "note";
 if (series) {
   fields.series = series;
   fields.series_part = await nextSeriesPart(series);

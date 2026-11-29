@@ -46,7 +46,10 @@ export function parseFrontMatter(raw) {
 function formatValue(value) {
   if (typeof value === "boolean" || typeof value === "number") return String(value);
   const s = String(value);
-  if (s === "" || /^\d{4}-\d{2}-\d{2}$/.test(s) || /^https?:\/\/\S+$/.test(s)) return s === "" ? '""' : s;
+  if (s === "") return '""';
+  // Dates, URLs and single words (kind: note, area: serving) read fine bare.
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s) || /^https?:\/\/\S+$/.test(s)) return s;
+  if (/^[A-Za-z][\w-]*$/.test(s) && s !== "true" && s !== "false") return s;
   return JSON.stringify(s);
 }
 

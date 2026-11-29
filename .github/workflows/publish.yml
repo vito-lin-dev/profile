@@ -4,7 +4,11 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "17 21 * * *"   # 05:17 Taipei — refreshes the GitHub data
+    # Every 6 hours (03:17, 09:17, 15:17, 21:17 UTC; 05:17 Taipei is one of
+    # them) so a merged PR shows up within 6 hours. GitHub pauses scheduled
+    # runs on a public repo after 60 days without a commit; re-enable them on
+    # the Actions page if the PR numbers on the site stop moving.
+    - cron: "17 */6 * * *"
   workflow_dispatch:
 
 # Build output is deployed as a Pages artifact, never committed back to the repo.

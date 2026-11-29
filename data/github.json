@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-29T15:16:32.029Z",
+  "generated_at": "2026-11-29T16:16:41.747Z",
   "user": {
     "login": "vito-lin-dev",
     "name": "Vito Lin",
@@ -15,11 +15,11 @@
       "url": "https://github.com/vito-lin-dev/profile",
       "homepage": "https://vito-lin-dev.github.io/profile/",
       "description": "",
-      "language": "HTML",
+      "language": "JavaScript",
       "topics": [],
       "stars": 0,
       "forks": 0,
-      "pushed_at": "2026-11-29T14:49:35Z",
+      "pushed_at": "2026-11-29T15:25:13Z",
       "created_at": "2026-08-10T14:20:09Z"
     },
     {
@@ -40,7 +40,7 @@
       "repo": "vllm-project/vllm",
       "url": "https://github.com/vllm-project/vllm",
       "description": "A high-throughput and memory-efficient inference and serving engine for LLMs",
-      "stars": 97816,
+      "stars": 97819,
       "archived": false
     },
     {
@@ -54,14 +54,14 @@
       "repo": "huggingface/transformers",
       "url": "https://github.com/huggingface/transformers",
       "description": "🤗 Transformers: the model-definition framework for state-of-the-art machine learning models in text, vision, audio, and multimodal models, for both inference and training. ",
-      "stars": 169371,
+      "stars": 169375,
       "archived": false
     },
     {
       "repo": "theagentrouter/agent-router",
       "url": "https://github.com/theagentrouter/agent-router",
       "description": "Manages Unified Access to Generative AI Services built on Envoy Gateway",
-      "stars": 2460,
+      "stars": 2461,
       "archived": false
     },
     {
@@ -82,7 +82,7 @@
       "repo": "apache/spark",
       "url": "https://github.com/apache/spark",
       "description": "Apache Spark - A unified analytics engine for large-scale data processing",
-      "stars": 44674,
+      "stars": 44675,
       "archived": false
     },
     {
@@ -96,7 +96,7 @@
       "repo": "NVIDIA/cuda-rust",
       "url": "https://github.com/NVIDIA/cuda-rust",
       "description": "NVIDIA's CUDA platform for Rust. Host runtime crates plus Tile (cutile-rs) and SIMT (cuda-oxide) kernel programming models in idiomatic Rust.",
-      "stars": 4119,
+      "stars": 4118,
       "archived": false
     },
     {
@@ -119,6 +119,50 @@
       "description": "This is a repository that allows you to integrate ChatGPT into Line.",
       "stars": 1685,
       "archived": false
+    }
+  ],
+  "referenced_pulls": [
+    {
+      "repo": "vllm-project/vllm",
+      "number": 54479,
+      "url": "https://github.com/vllm-project/vllm/pull/54479",
+      "title": "[V1] Fix KV cache capacity discrepancy between cold and warm starts under torch.compile (#54383)",
+      "author": "bandham-manikanta",
+      "state": "closed",
+      "draft": false,
+      "created_at": "2026-08-31T01:45:20Z",
+      "merged_at": null,
+      "additions": 116,
+      "deletions": 2,
+      "changed_files": 2
+    },
+    {
+      "repo": "vllm-project/vllm",
+      "number": 54209,
+      "url": "https://github.com/vllm-project/vllm/pull/54209",
+      "title": "[Bugfix] Exclude the compilation peak from memory profiling",
+      "author": "almogtavor",
+      "state": "open",
+      "draft": false,
+      "created_at": "2026-08-28T12:58:29Z",
+      "merged_at": null,
+      "additions": 106,
+      "deletions": 1,
+      "changed_files": 4
+    },
+    {
+      "repo": "vllm-project/vllm",
+      "number": 59368,
+      "url": "https://github.com/vllm-project/vllm/pull/59368",
+      "title": "[Bugfix][MRV2] Flush warmup cache before sampling FULL graph memory",
+      "author": "drakosha",
+      "state": "open",
+      "draft": false,
+      "created_at": "2026-09-30T04:17:16Z",
+      "merged_at": null,
+      "additions": 66,
+      "deletions": 0,
+      "changed_files": 2
     }
   ],
   "pulls": [

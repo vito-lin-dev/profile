@@ -7,7 +7,7 @@ uses only Node's standard library turns them into static HTML.
 ```
 posts/*.md            ← you write here
 data/profile.json     ← identity, short bio, links
-data/github.json      ← generated: repos, pull requests, diff sizes (CI refreshes daily)
+data/github.json      ← generated: repos, pull requests, diff sizes (CI refreshes every 6 hours)
 data/avatars/         ← generated: project logos (GitHub org avatars)
 data/projects.json    ← your one-line descriptions of the projects you contribute to
 templates/base.html   page shell
@@ -51,7 +51,9 @@ node scripts/linkedin-meta.mjs "<linkedin url>" posts/YYYY-MM-<slug>.md   # afte
 
 Front matter: `title` and `date` are required. `summary` is what people read in the
 list, the RSS feed, Google results and the social card text — write it for a stranger.
-Optional: `linkedin`, `series` + `series_part`, `featured: true`, `updated`, `draft: true`.
+Optional: `linkedin`, `series` + `series_part`, `featured: true`, `updated`, `area`,
+`kind: note` (filed under Notes instead of Investigations), `prs` (PR URLs shown at the
+top of the post with live status), `draft: true`.
 
 Markdown subset: `##`/`###` headings, paragraphs, **bold**, *italic*, `code`, links,
 bullet and numbered lists (not nested), blockquotes, images, fenced code, GFM pipe

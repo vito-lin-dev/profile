@@ -4,6 +4,7 @@ date: 2026-05-26
 summary: "Shared memory isn't the end of the optimization pipeline — how loading tile fragments into registers gets 2.5x–3x more throughput than shared memory alone, and why register pressure is the tradeoff that limits it."
 linkedin: https://www.linkedin.com/feed/update/urn:li:activity:7465038655775031296/
 area: systems
+kind: note
 ---
 
 Register tiling is the foundation of high-performance CUDA GEMM.

@@ -15,7 +15,7 @@ import { readFile, writeFile, readdir, mkdir, rm, cp } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { buildContributions } from "./lib/contributions.mjs";
+import { buildContributions, prUrlsOf } from "./lib/contributions.mjs";
 import { parseFrontMatter } from "./lib/front-matter.mjs";
 import { parseLinkedInUrl } from "./lib/linkedin.mjs";
 import { icon } from "./lib/icons.mjs";
@@ -206,6 +206,13 @@ function humanDate(iso) {
   return `${d} ${MONTHS[m - 1]} ${y}`;
 }
 
+/** The `prs:` front matter as a list of URLs; anything else is reported and dropped. */
+function postPrs(value, file) {
+  const { urls, invalid } = prUrlsOf(value);
+  invalid.forEach((x) => console.warn(`posts/${file}: "${x}" in prs is not a GitHub pull request URL`));
+  return urls;
+}
+
 async function loadPosts() {
   let files = [];
   try {
@@ -243,6 +250,9 @@ async function loadPosts() {
       series: meta.series || "",
       seriesPart: Number(meta.series_part) || 0,
       featured: meta.featured === true,
+      // Original investigations are the default; paper and learning notes say kind: note.
+      kind: meta.kind === "note" ? "note" : "investigation",
+      prs: postPrs(meta.prs, file),
       area: meta.area || "",
       draft: Boolean(meta.draft),
       url: `writing/${slug}/`,
@@ -267,6 +277,12 @@ try {
 
 const projectConfig = JSON.parse(await readFile(p("data", "projects.json"), "utf8"));
 const contributions = buildContributions(gh, projectConfig);
+
+/** Every pull request we have data for, by URL: mine, plus others' that posts discuss. */
+const PULLS_BY_URL = new Map([
+  ...(gh.pulls || []).map((x) => [x.url, { ...x, mine: true }]),
+  ...(gh.referenced_pulls || []).map((x) => [x.url, { ...x, mine: false }]),
+]);
 
 /** Org logos downloaded by fetch-github.mjs; projects without one get a letter badge. */
 const AVATARS = new Set(await readdir(p("data", "avatars")).catch(() => []));
@@ -550,12 +566,13 @@ ${selected.map(postCard).join("\n")}
 
 /* ---------- writing ---------- */
 
-function archiveList(posts) {
+/** Posts as rows. `summaries: false` gives the compact list used for Notes. */
+function archiveList(posts, { summaries = true } = {}) {
   const items = posts
     .map(
       (post) => `      <li><a href="${ROOT_PATH}${post.url}">
         <span class="title">${escapeHtml(post.title)}${post.draft ? " (draft)" : ""}</span>
-        ${post.summary ? `<span class="sum">${escapeHtml(post.summary)}</span>` : ""}
+        ${summaries && post.summary ? `<span class="sum">${escapeHtml(post.summary)}</span>` : ""}
         <span class="meta">${postMetaLine(post)}</span>
       </a></li>`,
     )
@@ -564,22 +581,30 @@ function archiveList(posts) {
 }
 
 function writingIndexPage(posts) {
-  const years = [...new Set(posts.map((x) => String(x.date).slice(0, 4)))];
-  const sections = years
-    .map(
-      (year) => `  <section class="panel">
-    <div class="panel-head"><h2>${year}</h2></div>
-${archiveList(posts.filter((x) => String(x.date).startsWith(year)))}
-  </section>`,
-    )
-    .join("\n\n");
+  const investigations = posts.filter((x) => x.kind === "investigation");
+  const notes = posts.filter((x) => x.kind === "note");
+
+  // Notes are many and short, so they are grouped by year inside their panel.
+  const notesByYear = [...new Set(notes.map((x) => String(x.date).slice(0, 4)))]
+    .map((year) => `    <p class="label year">${year}</p>\n${archiveList(notes.filter((x) => String(x.date).startsWith(year)), { summaries: false })}`)
+    .join("\n");
+
+  const panel = (title, note, inner) => `  <section class="panel">
+    <div class="panel-head"><h2>${title}</h2><span class="panel-note">${note}</span></div>
+${inner}
+  </section>`;
+
+  const sections = [
+    investigations.length ? panel("Investigations", "Problems I traced to the root, with measurements and the upstream fix.", archiveList(investigations)) : "",
+    notes.length ? panel("Notes", "Paper notes and what I learned along the way.", notesByYear) : "",
+  ].filter(Boolean);
 
   const body = `  <div class="page-head">
     <h1>Writing</h1>
     <p class="intro">Investigations into LLM serving, GPU platforms and the systems underneath, and notes on the papers behind them.</p>
   </div>
 
-${sections || `  <p class="empty">No posts yet.</p>`}`;
+${sections.join("\n\n") || `  <p class="empty">No posts yet.</p>`}`;
 
   return page({
     title: `Writing — ${site.name}`,
@@ -628,6 +653,35 @@ function seriesPager(post, parts) {
       </nav>`;
 }
 
+/**
+ * "Pull requests in this post": each PR the post lists in `prs:`, with its
+ * live status and size from data/github.json. Other people's PRs show their
+ * author, so it is always clear which work is mine.
+ */
+function relatedPulls(post) {
+  if (!post.prs.length) return "";
+  const rows = post.prs.map((url) => {
+    const pr = PULLS_BY_URL.get(url);
+    const [, repo, number] = url.match(/github\.com\/([^/]+\/[^/]+)\/pull\/(\d+)/);
+    if (!pr) {
+      // fetch-github.mjs has not run since the URL was added; CI fills this in.
+      return `<li><span class="state">${icon("pullRequest")}</span><div class="body"><a class="title" href="${url}" rel="noopener">${escapeHtml(repo)}#${number}</a></div></li>`;
+    }
+    const state = pr.state === "merged" ? "merged" : pr.state === "open" ? "open" : "closed";
+    const stateIcon = { merged: icon("merge", "Merged"), open: icon("pullRequest", "Open"), closed: icon("pullRequestClosed", "Closed") }[state];
+    const who = pr.mine ? "mine" : pr.author ? `by ${escapeHtml(pr.author)}` : "";
+    const meta = [`<span>${escapeHtml(repo.split("/")[1])}#${number}</span>`, `<span>${state === "open" && pr.draft ? "draft" : state}</span>`];
+    if (who) meta.push(`<span>${who}</span>`);
+    const diff = diffStat(pr.additions || 0, pr.deletions || 0);
+    if (diff) meta.push(diff);
+    return `<li><span class="state ${state}">${stateIcon}</span><div class="body"><a class="title" href="${url}" rel="noopener">${escapeHtml(pr.title)}</a><div class="meta">${meta.join("")}</div></div></li>`;
+  });
+  return `<aside class="related-prs" aria-label="Pull requests in this post">
+        <p class="label">Pull requests in this post</p>
+        <ul class="pr-list compact">${rows.join("")}</ul>
+      </aside>`;
+}
+
 /** Contents built from the post's h2 headings. Short posts get none. */
 function tableOfContents(post) {
   const headings = [...post.html.matchAll(/<h2 id="([^"]+)">([\s\S]*?)<\/h2>/g)];
@@ -646,6 +700,7 @@ function postPage(post, posts) {
       <h1>${escapeHtml(post.title)}</h1>
       <p class="meta">${meta.join("")}</p>
       ${seriesBox(post, parts)}
+      ${relatedPulls(post)}
       ${toc ? `<details class="toc-inline"><summary>Contents</summary>${toc}</details>` : ""}
       <div class="prose">
 ${post.html}
@@ -685,7 +740,7 @@ function ossPage() {
 
   const body = `  <div class="page-head">
     <h1>Open source</h1>
-    <p class="intro">Pull requests I have opened on projects I don't maintain. Pick a project to see each pull request, its size and its status. Updated daily from GitHub; closed pull requests that were not merged are left out.</p>
+    <p class="intro">Pull requests I have opened on projects I don't maintain. Pick a project to see each pull request, its size and its status. Updated from GitHub every few hours; closed pull requests that were not merged are left out.</p>
   </div>
 
   <section class="panel" aria-label="Totals">

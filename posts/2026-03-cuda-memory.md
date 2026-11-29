@@ -4,6 +4,7 @@ date: 2026-03-29
 summary: "Registers, shared memory, global memory, constant memory, texture memory — where each one sits on-chip or off-chip, and why most CUDA performance issues trace back to global memory."
 linkedin: https://www.linkedin.com/feed/update/urn:li:activity:7444006890608521216/
 area: systems
+kind: note
 ---
 
 When I started learning CUDA, I thought performance was about parallelism. I was wrong — memory is the real bottleneck.

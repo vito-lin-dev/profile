@@ -7,6 +7,7 @@ series: "vLLM memory accounting"
 series_part: 2
 featured: true
 area: serving
+prs: https://github.com/vllm-project/vllm/pull/59368
 ---
 
 vLLM's startup log told me its CUDA graph memory estimate was 2150% too high, and an experiment seemed to prove it. That conclusion was wrong. This post is mostly about how I found out.

@@ -26,6 +26,8 @@ node scripts/build.mjs --drafts && node scripts/serve.mjs
 - 填 `summary`：一到兩句，寫給不認識你的人。它同時是列表摘要、RSS、Google 搜尋摘要和 LinkedIn 草稿的內容。
 - 刪掉 `draft: true`。
 - 想放在首頁「Selected writing」就加 `featured: true`。
+- 論文筆記或學習筆記加 `kind: note`（或建立時用 `--note`），會放在 Writing 頁的「Notes」區；不加就是「Investigations」，給原創的追查文章。
+- 文章有討論到 PR（自己的或別人的），加 `prs:` 列出網址，逗號分隔。文章開頭會顯示這些 PR 的狀態和行數，並且自動更新；別人的 PR 會標出作者。
 - 檢查：
 
 ```bash
@@ -56,7 +58,7 @@ node scripts/linkedin-meta.mjs "<複製的網址>" posts/YYYY-MM-<slug>.md
 
 ## 不需要手動處理的事
 
-- **新的 PR、PR 被合併**：CI 每天和每次 push 都會從 GitHub 抓。merged / in review 的數量、每個 PR 改了幾個檔案和幾行、/oss/ 與各專案頁面的清單都會自動更新。用 merge script 合併再關閉的 PR（例如 Apache Spark）也會自動算成 merged。
+- **新的 PR、PR 被合併**：CI 每 6 小時和每次 push 都會從 GitHub 抓。merged / in review 的數量、每個 PR 改了幾個檔案和幾行、/oss/ 與各專案頁面的清單都會自動更新。用 merge script 合併再關閉的 PR（例如 Apache Spark）也會自動算成 merged。
 - **第一次貢獻新的專案**：只要有 merged 或 open 的 PR，就會自動出現在首頁的「Also」和 /oss/ 的「Other contributions」，並產生自己的專案頁 `/oss/<owner>-<repo>/`，logo 也會自動下載。
 - **sitemap、RSS、社群預覽圖**：建置時產生。
 

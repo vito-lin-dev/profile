@@ -25,6 +25,12 @@ draft: true
   featured     true to list it under "Selected writing" on the homepage.
   area         serving | routing | platform | systems: listed as evidence under
                that area on the About page (ids in data/profile.json).
+  kind         note: listed under Notes instead of Investigations. Leave it out
+               for an original investigation.
+  prs          PR URLs this post discusses, comma-separated. Shown at the top of
+               the post with live status and size; other people's show their
+               author. Example:
+               prs: https://github.com/llm-d/llm-d-router/pull/4433, https://github.com/vllm-project/vllm/pull/59368
   updated      YYYY-MM-DD of a substantive revision (search engines see it).
 -->
 

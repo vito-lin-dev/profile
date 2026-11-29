@@ -83,3 +83,15 @@ export function buildContributions(github, config) {
       b.latest.localeCompare(a.latest),
   );
 }
+
+/** A GitHub pull request URL: https://github.com/<owner>/<repo>/pull/<n> */
+export const PR_URL = /^https:\/\/github\.com\/([^/\s]+\/[^/\s]+)\/pull\/(\d+)$/;
+
+/**
+ * The `prs:` front matter of a post: PR URLs separated by commas or spaces.
+ * @returns {{ urls: string[], invalid: string[] }}
+ */
+export function prUrlsOf(value) {
+  const items = String(value || "").split(/[\s,]+/).filter(Boolean);
+  return { urls: items.filter((x) => PR_URL.test(x)), invalid: items.filter((x) => !PR_URL.test(x)) };
+}

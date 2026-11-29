@@ -4,6 +4,7 @@ date: 2026-07-30
 summary: "PagedAttention as virtual memory, copy-on-write prefix sharing, and all-or-nothing preemption — reading the vLLM paper as a catalogue of OS techniques applied to the KV cache."
 linkedin: https://www.linkedin.com/feed/update/urn:li:share:7488609697684717568/
 area: serving
+kind: note
 ---
 
 <!--
