@@ -6,15 +6,27 @@
  *   node scripts/build.mjs --drafts   include posts marked draft: true
  *
  * Reads:  posts/*.md, data/profile.json, data/github.json, templates/base.html
- * Writes: index.html, writing/, about/, 404.html, feed.xml, sitemap.xml
+ * Writes: _site/ — the complete deployable site. Nothing is written outside it,
+ *         so a local build never dirties the git working tree.
  */
 
-import { readFile, writeFile, readdir, mkdir, rm } from "node:fs/promises";
+import { readFile, writeFile, readdir, mkdir, rm, cp } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const p = (...s) => path.join(ROOT, ...s);
+
+/** Everything the build produces lands here, and CI uploads this directory as-is. */
+const OUT = p("_site");
+const out = (...s) => path.join(OUT, ...s);
+
+/**
+ * Hand-written files copied verbatim into _site. If you add a file that must be
+ * served from the site root, add it here — this list is the deploy list.
+ * The Search Console verification file must stay: removing it unverifies the site.
+ */
+const STATIC_ENTRIES = ["assets", ".nojekyll", "google6271d8b080d938f5.html"];
 const INCLUDE_DRAFTS = process.argv.includes("--drafts");
 
 /* ============================ markdown ============================ */
@@ -497,19 +509,23 @@ ${items}
 
 const posts = await loadPosts();
 
-await rm(p("writing"), { recursive: true, force: true });
-await mkdir(p("writing"), { recursive: true });
-await mkdir(p("about"), { recursive: true });
+await rm(OUT, { recursive: true, force: true });
+await mkdir(out("writing"), { recursive: true });
+await mkdir(out("about"), { recursive: true });
 
-await writeFile(p("index.html"), homePage(posts));
-await writeFile(p("writing", "index.html"), writingIndexPage(posts));
-await writeFile(p("about", "index.html"), aboutPage());
-await writeFile(p("404.html"), notFoundPage());
-await writeFile(p("feed.xml"), feed(posts));
+for (const entry of STATIC_ENTRIES) {
+  await cp(p(entry), out(entry), { recursive: true });
+}
+
+await writeFile(out("index.html"), homePage(posts));
+await writeFile(out("writing", "index.html"), writingIndexPage(posts));
+await writeFile(out("about", "index.html"), aboutPage());
+await writeFile(out("404.html"), notFoundPage());
+await writeFile(out("feed.xml"), feed(posts));
 
 for (const post of posts) {
-  await mkdir(p("writing", post.slug), { recursive: true });
-  await writeFile(p("writing", post.slug, "index.html"), postPage(post));
+  await mkdir(out("writing", post.slug), { recursive: true });
+  await writeFile(out("writing", post.slug, "index.html"), postPage(post));
 }
 
 // <lastmod> tells crawlers which pages changed. Posts use their own date;
@@ -528,7 +544,7 @@ const sitemap = sitemapEntries
   })
   .join("\n");
 await writeFile(
-  p("sitemap.xml"),
+  out("sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemap}\n</urlset>\n`,
 );
 

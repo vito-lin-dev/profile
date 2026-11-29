@@ -1,0 +1,25 @@
+# URLs already submitted to Google Search Console and Bing. They must keep working.
+# check-site.mjs fails the deploy if any of these is missing from _site/.
+# New posts do not need to be added here: CI also checks the live sitemap.
+https://vito-lin-dev.github.io/profile/
+https://vito-lin-dev.github.io/profile/writing/
+https://vito-lin-dev.github.io/profile/about/
+https://vito-lin-dev.github.io/profile/writing/2026-10-vllm_cudagraph_estimate_log/
+https://vito-lin-dev.github.io/profile/writing/2026-10-vllm_cold_start_kv_cache/
+https://vito-lin-dev.github.io/profile/writing/2026-08-pretraining_and_fine-tuning_nanoGPT-124m_from_scratch/
+https://vito-lin-dev.github.io/profile/writing/2026-08-llama-3-training-infrastructure/
+https://vito-lin-dev.github.io/profile/writing/2026-07-vllm-paged-attention/
+https://vito-lin-dev.github.io/profile/writing/2026-07-mooncake-serving-architecture/
+https://vito-lin-dev.github.io/profile/writing/2026-07-ai-infra-resource/
+https://vito-lin-dev.github.io/profile/writing/2026-05-high_performance_gemm/
+https://vito-lin-dev.github.io/profile/writing/2026-05-cuda-oxide/
+https://vito-lin-dev.github.io/profile/writing/2026-05-cuda-compile/
+https://vito-lin-dev.github.io/profile/writing/2026-04-wave-quantization/
+https://vito-lin-dev.github.io/profile/writing/2026-04-gpu-hardware/
+https://vito-lin-dev.github.io/profile/writing/2026-04-cuda-practice/
+https://vito-lin-dev.github.io/profile/writing/2026-04-vector-multiplication/
+https://vito-lin-dev.github.io/profile/writing/2026-03-cuda-memory/
+https://vito-lin-dev.github.io/profile/writing/2026-03-execution-model/
+https://vito-lin-dev.github.io/profile/writing/2026-03-cuda-vector-additon/
+https://vito-lin-dev.github.io/profile/feed.xml
+https://vito-lin-dev.github.io/profile/sitemap.xml

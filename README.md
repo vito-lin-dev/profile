@@ -13,7 +13,9 @@ assets/style.css      the whole design
 scripts/build.mjs     Markdown → HTML, plus RSS and sitemap
 scripts/fetch-github.mjs      GitHub API → data/github.json
 scripts/import-linkedin.mjs   Shares.csv → posts/*.md drafts
-index.html writing/ about/ 404.html feed.xml sitemap.xml   ← generated, do not hand-edit
+scripts/check-site.mjs        pre-deploy checks (URLs, JSON-LD, verification file)
+scripts/serve.mjs             local preview at /profile/
+_site/                ← generated, gitignored, deployed by CI
 ```
 
 ## Replace the old site
@@ -41,13 +43,14 @@ Then check **Settings → Pages** is on `main` / `/ (root)`, and
 ## Daily use
 
 ```bash
-node scripts/build.mjs            # build published posts
+node scripts/build.mjs            # build published posts into _site/
 node scripts/build.mjs --drafts   # include draft: true, for previewing
-python3 -m http.server 8000       # preview at http://localhost:8000
+node scripts/check-site.mjs       # the same checks CI runs before deploying
+node scripts/serve.mjs            # preview at http://localhost:8000/profile/
 ```
 
-Push to `main` and the workflow refreshes the GitHub data, rebuilds, and commits the
-output. You never edit generated HTML by hand.
+Push to `main` and the workflow refreshes the GitHub data, rebuilds, checks and
+deploys `_site/` as a Pages artifact. Build output is never committed.
 
 ## Writing a post
 

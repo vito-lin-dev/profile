@@ -25,7 +25,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
 
       - name: Refresh GitHub data
         env:
@@ -33,13 +33,22 @@ jobs:
           GH_USER: ${{ github.repository_owner }}
         run: node scripts/fetch-github.mjs
 
+      # build.mjs writes the whole deployable site into _site/, including the
+      # static files listed in STATIC_ENTRIES (assets, .nojekyll and the
+      # Search Console verification file).
       - name: Build site
         run: node scripts/build.mjs
 
-      - name: Collect publishable files into _site
-        run: |
-          mkdir _site
-          cp -r index.html 404.html feed.xml sitemap.xml .nojekyll google6271d8b080d938f5.html writing about assets _site/
+      # Refuses to deploy if a published URL would disappear, an identity
+      # signal (title, H1, Person / BlogPosting JSON-LD) is broken, or a
+      # required file is missing.
+      - name: Check site
+        run: node scripts/check-site.mjs --live
+
+      # Named explicitly so the verification file can never silently drop out
+      # of the deploy: Search Console unverifies the site without it.
+      - name: Confirm Search Console verification file is deployed
+        run: test -f _site/google6271d8b080d938f5.html
 
       - uses: actions/upload-pages-artifact@v3
         with:
