@@ -12,6 +12,7 @@
  *      JSON-LD on home and About, and the BlogPosting author on every post.
  *   3. Every JSON-LD block parses, and every page has a canonical URL.
  *   4. The Search Console verification file is deployed.
+ *   5. Every og:image a page points at exists (run og-images.mjs before this).
  */
 
 import { readFile, readdir, stat } from "node:fs/promises";
@@ -135,6 +136,10 @@ for (const file of pages) {
   if (!canonical) fail(`${rel}: no canonical link`);
 
   const blocks = jsonLdBlocks(html, rel);
+
+  const ogImage = html.match(/<meta property="og:image" content="([^"]+)">/)?.[1];
+  const ogFile = ogImage && fileForUrl(ogImage);
+  if (!ogFile || !(await exists(ogFile))) fail(`${rel}: og:image ${ogImage} does not exist`);
 
   if (rel === "index.html") {
     const expectedTitle = `${site.name} (${site.handle}) — ${site.role}`;

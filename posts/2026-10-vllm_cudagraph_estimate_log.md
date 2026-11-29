@@ -3,6 +3,9 @@ title: "vLLM's CUDA graph estimate isn't 2150% off. Tracing the log."
 date: 2026-10-25
 summary: "A startup log says vLLM reserves twenty times more memory for CUDA graphs than it uses. Turning the estimate off seemed to prove it. Taking the 630 MiB apart showed the estimate was within 3%, and that fixing it would have pushed the engine over its budget."
 linkedin:
+series: "vLLM memory accounting"
+series_part: 2
+featured: true
 ---
 
 vLLM's startup log told me its CUDA graph memory estimate was 2150% too high, and an experiment seemed to prove it. That conclusion was wrong. This post is mostly about how I found out.

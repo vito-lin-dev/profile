@@ -1,25 +1,29 @@
 ---
 title: ""
-date: 2026-08-11
+date: 2026-01-01
 summary: ""
-linkedin:
 draft: true
 ---
 
 <!--
-  Copy this file into posts/ and rename it. The filename becomes the URL.
-  Delete these comment blocks as you fill each part in.
+  Created by: node scripts/new-post.mjs "Title" [--series "Series name"]
+  HTML comments like this one are removed at build time, so they never ship.
 
-  title    State the finding, not the topic. Someone searching has a symptom,
-           not a curiosity: "Why cuTile's tutorial imports fail" beats
-           "Notes on cuTile". Under about 70 characters.
-  date     The original LinkedIn publish date, YYYY-MM-DD. Shown in the list
-           and used for ordering.
-  summary  One or two sentences for a stranger deciding whether to read. This
-           is also the RSS description and the text Google shows.
-  linkedin The URL of the LinkedIn post, if there is one. The article header
-           then links to it as "Discussion on LinkedIn".
-  draft    Remove this line to publish.
+  title        State the finding, not the topic. Someone searching has a symptom,
+               not a curiosity: "Why cuTile's tutorial imports fail" beats
+               "Notes on cuTile". Under about 70 characters.
+  date         Publish date, YYYY-MM-DD. Shown in the list and used for ordering.
+  summary      One or two sentences for a stranger deciding whether to read. Also
+               the RSS description, the Google snippet, the social card text and
+               the LinkedIn draft.
+  draft        Remove this line to publish.
+
+  Optional:
+  linkedin     Added after you post on LinkedIn:
+               node scripts/linkedin-meta.mjs "<url>" posts/this-file.md
+  series       Series name. series_part is its 1-based position.
+  featured     true to list it under "Selected writing" on the homepage.
+  updated      YYYY-MM-DD of a substantive revision (search engines see it).
 -->
 
 Open with the problem as the reader met it, in one or two sentences. What you were

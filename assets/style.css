@@ -272,3 +272,13 @@ hr.divider {
 .pr-list li { display: flex; gap: 1rem; padding: .2rem 0; }
 .pr-list .when { flex: none; width: 4.6rem; color: var(--accent); font-variant-numeric: tabular-nums; font-size: .95rem; }
 .pr-list .num, .pr-list .via { color: var(--tx-2); font-size: .9rem; }
+
+/* ---------- series ---------- */
+.series { margin: 1.25rem 0 0; padding: .6rem 1rem; border-left: 3px solid var(--accent); font-size: .95rem; }
+.series-name { margin: 0; color: var(--tx-2); font-weight: 600; }
+.series ol { margin: .35rem 0 0; padding-left: 1.3rem; }
+.series li[aria-current] { font-weight: 600; }
+.series-pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--ui); }
+.series-pager a { display: flex; flex-direction: column; max-width: 48%; }
+.series-pager .next { text-align: right; margin-left: auto; }
+.series-pager a span { color: var(--tx-2); font-size: .85rem; }

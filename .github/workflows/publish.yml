@@ -39,6 +39,11 @@ jobs:
       - name: Build site
         run: node scripts/build.mjs
 
+      # One 1200x630 social card per post, rendered with the runner's
+      # preinstalled Chrome. Falls back to the site-wide image on failure.
+      - name: Render social cards
+        run: node scripts/og-images.mjs
+
       # Refuses to deploy if a published URL would disappear, an identity
       # signal (title, H1, Person / BlogPosting JSON-LD) is broken, or a
       # required file is missing.

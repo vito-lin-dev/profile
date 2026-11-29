@@ -15,6 +15,8 @@ import { readFile, writeFile, readdir, mkdir, rm, cp } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { buildContributions } from "./lib/contributions.mjs";
+import { parseFrontMatter } from "./lib/front-matter.mjs";
+import { parseLinkedInUrl } from "./lib/linkedin.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const p = (...s) => path.join(ROOT, ...s);
@@ -178,21 +180,6 @@ function markdown(src) {
 
 /* ============================ posts ============================ */
 
-function parseFrontMatter(raw) {
-  const match = raw.match(/^---\n([\s\S]*?)\n---\n?/);
-  if (!match) return { meta: {}, body: raw };
-  const meta = {};
-  for (const line of match[1].split("\n")) {
-    const kv = line.match(/^([A-Za-z_][\w-]*):\s*(.*)$/);
-    if (!kv) continue;
-    let value = kv[2].trim().replace(/^["'](.*)["']$/, "$1");
-    if (value === "true") value = true;
-    else if (value === "false") value = false;
-    meta[kv[1]] = value;
-  }
-  return { meta, body: raw.slice(match[0].length) };
-}
-
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function humanDate(iso) {
   const [y, m, d] = String(iso).split("-").map(Number);
@@ -218,12 +205,25 @@ async function loadPosts() {
       continue;
     }
     const slug = meta.slug || file.replace(/\.md$/, "");
+
+    // Any LinkedIn URL shape is accepted and normalized to the feed/update permalink.
+    let linkedin = "";
+    if (meta.linkedin) {
+      const parsed = parseLinkedInUrl(meta.linkedin);
+      if (parsed) linkedin = parsed.permalink;
+      else console.warn(`posts/${file}: linkedin is not a LinkedIn post URL, ignored`);
+    }
+
     posts.push({
       slug,
       title: meta.title,
       date: meta.date || "1970-01-01",
+      updated: meta.updated || "",
       summary: meta.summary || "",
-      linkedin: meta.linkedin || "",
+      linkedin,
+      series: meta.series || "",
+      seriesPart: Number(meta.series_part) || 0,
+      featured: meta.featured === true,
       draft: Boolean(meta.draft),
       url: `writing/${slug}/`,
       html: markdown(body),
@@ -290,11 +290,56 @@ function postSchema(post) {
     headline: post.title,
     description: post.summary || post.title,
     datePublished: `${post.date}T00:00:00+08:00`,
-    image: linkOf("assets/og-image.png"),
+    dateModified: `${post.updated || post.date}T00:00:00+08:00`,
+    image: linkOf(ogImageOf(post)),
     url: linkOf(post.url),
     mainEntityOfPage: linkOf(post.url),
     author: { "@type": "Person", "@id": PERSON_ID, name: site.name, url: `${SITE_URL}/` },
   };
+}
+
+/* ---------- social cards ---------- */
+
+/** Each post gets its own 1200×630 card, rendered by scripts/og-images.mjs. */
+const ogImageOf = (post) => `og/${post.slug}.png`;
+const OG_CARD_DIR = p(".cache", "og-cards");
+
+/** The HTML that og-images.mjs screenshots. Self-contained: no fonts or files to load. */
+function ogCard(post) {
+  const series = post.series ? `${escapeHtml(post.series)} · Part ${post.seriesPart}` : "";
+  return `<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body { box-sizing: border-box; padding: 72px 80px; background: #FBFBFA; color: #18181A;
+         font-family: -apple-system, "Segoe UI", "Helvetica Neue", "Liberation Sans", Arial, sans-serif;
+         display: flex; flex-direction: column; border-left: 14px solid #1F5FBF; }
+  .top { font-family: ui-monospace, "SF Mono", Menlo, "DejaVu Sans Mono", monospace; font-size: 24px; color: #5E5E66; letter-spacing: .02em; }
+  h1 { margin: auto 0; font-size: ${post.title.length > 60 ? 54 : 64}px; line-height: 1.12; letter-spacing: -.02em; font-weight: 700; }
+  .bottom { display: flex; justify-content: space-between; font-size: 26px; color: #5E5E66; }
+  .bottom b { color: #18181A; }
+</style></head><body>
+  <div class="top">${series || "vito-lin-dev.github.io/profile"}</div>
+  <h1>${escapeHtml(post.title)}</h1>
+  <div class="bottom"><span><b>${escapeHtml(site.name)}</b> · ${escapeHtml(site.role)}</span><span>${humanDate(post.date)}</span></div>
+</body></html>
+`;
+}
+
+/* ---------- LinkedIn drafts ---------- */
+
+/** Drafts are written here, outside _site/, so they are never deployed. */
+const LINKEDIN_DRAFT_DIR = p("_linkedin");
+
+/**
+ * A starting point for the LinkedIn post, written for every published post that
+ * has no `linkedin:` yet. Edit it before posting: the feed rewards a post that
+ * stands on its own without the click.
+ */
+function linkedinDraft(post) {
+  const lines = [post.title, "", post.summary || "(write the summary in the post's front matter)", ""];
+  if (post.series) lines.push(`Part ${post.seriesPart} of my series "${post.series}".`, "");
+  lines.push(`Full write-up: ${linkOf(post.url)}`);
+  return lines.join("\n") + "\n";
 }
 
 /** Wraps a schema object in its <script> tag. `<` is escaped so the JSON can never close the tag early. */
@@ -304,7 +349,7 @@ function jsonLdTag(schema) {
   return `<script type="application/ld+json">\n${json}\n</script>`;
 }
 
-function page({ title, description, body, canonical, ogtype = "website", current = "", schema = null }) {
+function page({ title, description, body, canonical, ogtype = "website", current = "", schema = null, ogimage = "assets/og-image.png" }) {
   return base
     .replace(/\{\{lang\}\}/g, site.lang || "en")
     .replace(/\{\{title\}\}/g, escapeHtml(title))
@@ -312,7 +357,9 @@ function page({ title, description, body, canonical, ogtype = "website", current
     .replace(/\{\{description\}\}/g, escapeHtml(description))
     .replace(/\{\{canonical\}\}/g, canonical)
     .replace(/\{\{ogtype\}\}/g, ogtype)
-    .replace(/\{\{ogimage\}\}/g, linkOf("assets/og-image.png"))
+    .replace(/\{\{ogimage\}\}/g, linkOf(ogimage))
+    // A post's own card is a wide image; the site-wide fallback is not.
+    .replace(/\{\{twittercard\}\}/g, ogimage.startsWith("og/") ? "summary_large_image" : "summary")
     .replace(/\{\{sitename\}\}/g, escapeHtml(site.name))
     .replace(/\{\{name\}\}/g, escapeHtml(site.name))
     .replace(/\{\{root\}\}/g, ROOT_PATH)
@@ -455,19 +502,57 @@ ${entryList(posts)}`;
   });
 }
 
-function postPage(post) {
+/** The posts of one series, in reading order. */
+function seriesOf(post, posts) {
+  if (!post.series) return [];
+  return posts.filter((x) => x.series === post.series).sort((a, b) => a.seriesPart - b.seriesPart);
+}
+
+/** Contents box shown at the top of every post in a series. */
+function seriesBox(post, parts) {
+  if (!parts.length) return "";
+  const items = parts
+    .map((x) =>
+      x === post
+        ? `<li aria-current="page">${escapeHtml(x.title)}</li>`
+        : `<li><a href="${ROOT_PATH}${x.url}">${escapeHtml(x.title)}</a></li>`,
+    )
+    .join("");
+  return `<nav class="series" aria-label="Series">
+        <p class="series-name">Series · ${escapeHtml(post.series)} · part ${post.seriesPart} of ${parts.length}</p>
+        <ol>${items}</ol>
+      </nav>`;
+}
+
+/** Previous / next links at the end of a series post. */
+function seriesPager(post, parts) {
+  const i = parts.indexOf(post);
+  if (i < 0) return "";
+  const prev = parts[i - 1];
+  const next = parts[i + 1];
+  if (!prev && !next) return "";
+  return `<nav class="series-pager" aria-label="Series navigation">
+        ${prev ? `<a class="prev" href="${ROOT_PATH}${prev.url}"><span>Previous</span>${escapeHtml(prev.title)}</a>` : "<span></span>"}
+        ${next ? `<a class="next" href="${ROOT_PATH}${next.url}"><span>Next</span>${escapeHtml(next.title)}</a>` : "<span></span>"}
+      </nav>`;
+}
+
+function postPage(post, posts) {
   const meta = [
     `<time datetime="${post.date}">${humanDate(post.date)}</time>`,
     `${Math.max(1, Math.round(post.words / 220))} minute read`,
   ];
   if (post.linkedin) meta.push(`<a href="${post.linkedin}" rel="noopener">Discussion on LinkedIn</a>`);
+  const parts = seriesOf(post, posts);
 
   const body = `    <article class="article">
       <h1>${escapeHtml(post.title)}</h1>
       <p class="meta">${meta.join(" · ")}</p>
+      ${seriesBox(post, parts)}
       <div class="prose">
 ${post.html}
       </div>
+      ${seriesPager(post, parts)}
       <p class="backlink"><a href="${ROOT_PATH}">&larr; Home</a></p>
     </article>`;
 
@@ -476,6 +561,7 @@ ${post.html}
     description: post.summary || `${post.title} by ${site.name}.`,
     canonical: linkOf(post.url),
     ogtype: "article",
+    ogimage: ogImageOf(post),
     current: "writing",
     schema: postSchema(post),
     body,
@@ -593,9 +679,21 @@ await writeFile(out("oss", "index.html"), ossPage());
 await writeFile(out("404.html"), notFoundPage());
 await writeFile(out("feed.xml"), feed(posts));
 
+await rm(OG_CARD_DIR, { recursive: true, force: true });
+await mkdir(OG_CARD_DIR, { recursive: true });
+await rm(LINKEDIN_DRAFT_DIR, { recursive: true, force: true });
+const pendingLinkedIn = [];
+
 for (const post of posts) {
   await mkdir(out("writing", post.slug), { recursive: true });
-  await writeFile(out("writing", post.slug, "index.html"), postPage(post));
+  await writeFile(out("writing", post.slug, "index.html"), postPage(post, posts));
+  await writeFile(path.join(OG_CARD_DIR, `${post.slug}.html`), ogCard(post));
+
+  if (!post.linkedin && !post.draft) {
+    await mkdir(LINKEDIN_DRAFT_DIR, { recursive: true });
+    await writeFile(path.join(LINKEDIN_DRAFT_DIR, `${post.slug}.txt`), linkedinDraft(post));
+    pendingLinkedIn.push(post.slug);
+  }
 }
 
 // <lastmod> tells crawlers which pages changed. Posts use their own date;
@@ -607,7 +705,7 @@ const sitemapEntries = [
   { url: linkOf("about/"), lastmod: "" },
   // The open-source page changes whenever a pull request is merged or opened.
   { url: linkOf("oss/"), lastmod: contributions.map((x) => x.latest).sort().at(-1)?.slice(0, 10) || "" },
-  ...posts.map((post) => ({ url: linkOf(post.url), lastmod: post.date })),
+  ...posts.map((post) => ({ url: linkOf(post.url), lastmod: post.updated || post.date })),
 ];
 const sitemap = sitemapEntries
   .map(({ url, lastmod }) => {
@@ -626,3 +724,7 @@ console.log(
     `${contributions.reduce((n, x) => n + x.merged.length, 0)} merged and ` +
     `${contributions.reduce((n, x) => n + x.inReview.length, 0)} in-review pull requests.`,
 );
+if (pendingLinkedIn.length) {
+  console.log(`LinkedIn drafts for posts not yet shared: ${pendingLinkedIn.map((slug) => `_linkedin/${slug}.txt`).join(", ")}`);
+}
+console.log("Social cards: run node scripts/og-images.mjs to render them into _site/og/.");

@@ -1,0 +1,84 @@
+/**
+ * Starts a new post.
+ *
+ *   node scripts/new-post.mjs "How the Endpoint Picker scores a pod"
+ *   node scripts/new-post.mjs "How the Endpoint Picker scores a pod" --series "Inside the llm-d Endpoint Picker"
+ *
+ * Creates posts/YYYY-MM-<slug>.md with today's date (Taipei), draft: true, and
+ * the writing prompts from templates/post-template.md. The file name becomes
+ * the URL (/writing/YYYY-MM-<slug>/), so it never changes after publishing.
+ *
+ * --series adds the post to a series and numbers it after the posts already in
+ * that series. Series posts get a contents box and previous / next links.
+ */
+
+import { readFile, writeFile, readdir } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+import { parseFrontMatter, setFrontMatter } from "./lib/front-matter.mjs";
+import { taipeiDate } from "./lib/linkedin.mjs";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+function option(name) {
+  const i = process.argv.indexOf(`--${name}`);
+  return i >= 0 ? process.argv[i + 1] : undefined;
+}
+
+const title = process.argv[2];
+if (!title || title.startsWith("--")) {
+  console.error('Usage: node scripts/new-post.mjs "Post title" [--series "Series name"]');
+  process.exit(1);
+}
+const series = option("series");
+
+/** "Why a cold vLLM boot gets 256 MiB less KV cache" → "why-a-cold-vllm-boot-gets-256-mib-less-kv-cache" */
+function slugify(text) {
+  return text
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/['’]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .split("-")
+    .slice(0, 8)
+    .join("-");
+}
+
+const today = taipeiDate(Date.now());
+const slug = `${today.slice(0, 7)}-${slugify(title)}`;
+const file = path.join(ROOT, "posts", `${slug}.md`);
+if (existsSync(file)) {
+  console.error(`posts/${slug}.md already exists. Pick a different title.`);
+  process.exit(1);
+}
+
+/** The next part number in a series: one more than the highest so far. */
+async function nextSeriesPart(name) {
+  let highest = 0;
+  for (const f of await readdir(path.join(ROOT, "posts"))) {
+    if (!f.endsWith(".md")) continue;
+    const { meta } = parseFrontMatter(await readFile(path.join(ROOT, "posts", f), "utf8"));
+    if (meta.series === name) highest = Math.max(highest, Number(meta.series_part) || 0);
+  }
+  return highest + 1;
+}
+
+const template = await readFile(path.join(ROOT, "templates", "post-template.md"), "utf8");
+const { body } = parseFrontMatter(template);
+
+const fields = { title, date: today, summary: "" };
+if (series) {
+  fields.series = series;
+  fields.series_part = await nextSeriesPart(series);
+}
+fields.draft = true;
+
+await writeFile(file, setFrontMatter(body, fields));
+
+console.log(`Created posts/${slug}.md`);
+console.log(`It will be published at /writing/${slug}/ once you remove draft: true.`);
+if (series) console.log(`Series "${series}", part ${fields.series_part}.`);
+console.log("Preview with: node scripts/build.mjs --drafts && node scripts/serve.mjs");

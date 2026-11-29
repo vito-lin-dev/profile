@@ -1,4 +1,4 @@
-# vito-lin-dev.github.io
+# vito-lin-dev.github.io/profile
 
 Personal site for Vito Lin. Hand-written HTML and CSS, one typeface, no JavaScript
 on the page and no npm packages anywhere. Posts are Markdown; a build script that
@@ -14,33 +14,16 @@ assets/style.css      the whole design
 scripts/build.mjs     Markdown → HTML, plus RSS and sitemap
 scripts/fetch-github.mjs      GitHub API → data/github.json
 scripts/lib/contributions.mjs merged / in-review rules for the open-source section
+scripts/new-post.mjs          start a post: slug, date, front matter
+scripts/linkedin-meta.mjs     LinkedIn URL → normalized `linkedin:` (and date)
+scripts/og-images.mjs         per-post social cards via headless Chrome
 scripts/import-linkedin.mjs   Shares.csv → posts/*.md drafts
 scripts/check-site.mjs        pre-deploy checks (URLs, JSON-LD, verification file)
 scripts/serve.mjs             local preview at /profile/
+docs/publishing.md    step-by-step: from new post to LinkedIn
 _site/                ← generated, gitignored, deployed by CI
+_linkedin/            ← generated LinkedIn drafts, gitignored, never deployed
 ```
-
-## Replace the old site
-
-```bash
-cd ~/Desktop
-mv vito-lin-dev.github.io vito-lin-dev.github.io.old
-# unzip the new archive here, so that ~/Desktop/vito-lin-dev.github.io/index.html exists
-```
-
-If you already pushed the old version, keep the same repo and force the new tree in:
-
-```bash
-cd ~/Desktop/vito-lin-dev.github.io
-git init -b main
-git add .
-git commit -m "feat: rebuild site, refined minimal"
-git remote add origin https://github.com/vito-lin-dev/vito-lin-dev.github.io.git
-git push -u origin main --force
-```
-
-Then check **Settings → Pages** is on `main` / `/ (root)`, and
-**Settings → Actions → General → Workflow permissions** is *Read and write*.
 
 ## Daily use
 
@@ -56,24 +39,24 @@ deploys `_site/` as a Pages artifact. Build output is never committed.
 
 ## Writing a post
 
-Create `posts/my-slug.md`. The filename becomes the URL: `/writing/my-slug/`.
+The full checklist is in [docs/publishing.md](docs/publishing.md). In short:
 
-```markdown
----
-title: "Why cuTile's tutorial imports are broken"
-date: 2026-08-11
-summary: "A stale import path in the official examples, the compile error it produces, and the two lines that fix it."
-linkedin: https://www.linkedin.com/feed/update/urn:li:activity:7441457904911630336/
----
-
-Body starts here. Markdown subset: `##`/`###` headings, paragraphs, **bold**,
-*italic*, `code`, [links](https://example.com), bullet and numbered lists,
-blockquotes, images, fenced code blocks. Lists do not nest.
+```bash
+node scripts/new-post.mjs "Why a cold vLLM boot gets 256 MiB less KV cache"
+# write posts/YYYY-MM-<slug>.md, remove draft: true, push
+node scripts/linkedin-meta.mjs "<linkedin url>" posts/YYYY-MM-<slug>.md   # after posting on LinkedIn
 ```
 
-Only `title` and `date` are required. `summary` is what people read in the list, the
-RSS feed and Google results — write it for a stranger. `draft: true` keeps a post out
-of the build.
+Front matter: `title` and `date` are required. `summary` is what people read in the
+list, the RSS feed, Google results and the social card text — write it for a stranger.
+Optional: `linkedin`, `series` + `series_part`, `featured: true`, `updated`, `draft: true`.
+
+Markdown subset: `##`/`###` headings, paragraphs, **bold**, *italic*, `code`, links,
+bullet and numbered lists (not nested), blockquotes, images, fenced code, GFM pipe
+tables. HTML comments are stripped from the output.
+
+Pull requests need no editing at all: CI fetches them every day. To describe a project
+or feature it on the homepage, edit `data/projects.json`.
 
 ## Moving your existing LinkedIn posts across
 
@@ -123,13 +106,13 @@ Your site is the canonical version. LinkedIn gets a shorter, self-contained vers
 not a copy, and not a teaser.
 
 1. Write the full piece in `posts/`, push, confirm it is live.
-2. Write a LinkedIn post that delivers the insight on its own, so that someone who
+2. Start from the draft the build wrote to `_linkedin/<slug>.txt`, and write a LinkedIn post that delivers the insight on its own, so that someone who
    never clicks still got something. Around 150–250 words. First two lines carry it:
    the feed truncates the rest behind *see more*.
 3. Do not paste the URL in the post body. Say "full writeup on my site" instead, and
    keep the actual link in your **profile's Featured section, website field and About
    section** — those are not feed content, so no reach cost.
-4. Paste the LinkedIn post URL into the post's `linkedin:` front matter and rebuild.
+4. Run `node scripts/linkedin-meta.mjs "<linkedin url>" posts/<file>.md` and push.
    The article header then links back as *Discussion on LinkedIn*, closing the loop.
 
 **On the reach penalty, the evidence conflicts and you should know that.** Several 2026

@@ -3,6 +3,9 @@ title: "Why a cold vLLM boot gets 256 MiB less KV cache"
 date: 2026-10-24
 summary: "Same flags, two boots, two KV cache sizes. Tracing the missing 256 MiB to a 296 MiB example input that PyTorch's standalone_compile allocates inside vLLM's memory-profiling window, and comparing the two upstream fixes on the same machine."
 linkedin:
+series: "vLLM memory accounting"
+series_part: 1
+featured: true
 ---
 
 Boot vLLM twice with exactly the same flags, and the first boot gets 0.25 GiB less KV cache than the second. This is how I traced that gap to one line of PyTorch configuration.
