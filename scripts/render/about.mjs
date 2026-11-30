@@ -6,7 +6,7 @@ import { site, contributions, ROOT_PATH, linkOf } from "./context.mjs";
 import { page, personSchema } from "./layout.mjs";
 import { projectUrl, plural } from "./components.mjs";
 
-/** How many items of each kind of evidence an area shows before deferring to /oss/ and /writing/. */
+/** How many items of each kind of evidence an area shows before deferring to /oss/ and /articles/. */
 const EVIDENCE_LIMITS = { merged: 3, posts: 2, review: 1 };
 
 /**
@@ -37,7 +37,7 @@ function areaEvidence(area, posts) {
   if (projects.length && (merged.length > EVIDENCE_LIMITS.merged || review.length > EVIDENCE_LIMITS.review)) {
     more.push(...projects.slice(0, 2).map((x) => `<a href="${projectUrl(x)}">all ${escapeHtml(x.repo.split("/")[1])} pull requests</a>`));
   }
-  if (tagged.length > EVIDENCE_LIMITS.posts) more.push(`<a href="${ROOT_PATH}writing/">${plural(tagged.length - EVIDENCE_LIMITS.posts, "more post")}</a>`);
+  if (tagged.length > EVIDENCE_LIMITS.posts) more.push(`<a href="${ROOT_PATH}articles/">${plural(tagged.length - EVIDENCE_LIMITS.posts, "more article")}</a>`);
   if (more.length) items.push(`<li><span class="kind">${icon("arrowRight")}</span><span class="see">See ${more.join(", ")}.</span></li>`);
 
   return items.length ? `<ul class="evidence">\n          ${items.join("\n          ")}\n        </ul>` : "";

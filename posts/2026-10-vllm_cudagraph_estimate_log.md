@@ -8,6 +8,8 @@ series_part: 2
 featured: true
 area: serving
 prs: https://github.com/vllm-project/vllm/pull/59368
+slug: vllm-cuda-graph-memory-estimate
+tags: "vllm, llm-serving, gpu-memory, kv-cache"
 ---
 
 vLLM's startup log told me its CUDA graph memory estimate was 2150% too high, and an experiment seemed to prove it. That conclusion was wrong. This post is mostly about how I found out.
@@ -20,7 +22,7 @@ At a glance:
 - The risk: treating it as an overestimate and turning it off pushes the engine about 0.6 GiB over its budget.
 - Upstream: [#59368](https://github.com/vllm-project/vllm/pull/59368) fixes the accounting and the log. I validated it on my machine.
 
-This is the second of two posts. [The first one](../2026-10-vllm_cold_start_kv_cache/) traced a cold-start KV cache gap and ended with one number it could not explain: a constant 635 MiB between my memory recorder and vLLM's reported peak activation. That number is where this one starts.
+This is the second of two posts. [The first one](../vllm-cold-start-kv-cache-memory/) traced a cold-start KV cache gap and ended with one number it could not explain: a constant 635 MiB between my memory recorder and vLLM's reported peak activation. That number is where this one starts.
 
 Same setup as before: RTX 5060 Ti 16 GB (sm_120), vLLM v0.32.0, Qwen3-Embedding-0.6B as a pooling model, FlashInfer, `--gpu-memory-utilization 0.5`. A pooling model only captures PIECEWISE CUDA graphs.
 
@@ -205,3 +207,9 @@ One caveat for newer builds: v0.32.0 does not include [#61044](https://github.co
 - Not failing is not the same as being correct. Check memory against the budget, not against whether the server stays up.
 - Measure what stays, not just what was allocated. The post-teardown measurement turned "overestimate" into "accurate within 3%".
 - The same symptom can call for opposite fixes. Find the cause before deciding what to change.
+
+## References
+
+- [CUDA Graphs](https://docs.vllm.ai/en/v0.32.0/design/cuda_graphs/) — vLLM v0.32.0 design document, on PIECEWISE and FULL capture
+- [PyTorch CUDA Graphs](https://docs.nvidia.com/dl-cuda-graph/latest/torch-cuda-graph/introduction.html) — NVIDIA, how PyTorch captures and replays graphs
+- [Understanding CUDA Memory Usage](https://docs.pytorch.org/docs/main/torch_cuda_memory.html) — PyTorch, the allocation recorder used above

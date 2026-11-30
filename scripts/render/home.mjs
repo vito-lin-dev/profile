@@ -1,4 +1,4 @@
-/** The homepage: introduction, open-source summary, selected writing. */
+/** The homepage: introduction, open-source summary, selected articles. */
 
 import { escapeHtml } from "../lib/markdown.mjs";
 import { icon } from "../lib/icons.mjs";
@@ -34,10 +34,10 @@ ${active.map((x) => projectCard(x, { detail: false })).join("\n")}
     ${also}
   </section>
 
-  <section class="panel" aria-labelledby="writing-heading">
+  <section class="panel" aria-labelledby="articles-heading">
     <div class="panel-head">
-      <h2 id="writing-heading">Selected writing</h2>
-      <a class="more" href="${ROOT_PATH}writing/">All ${plural(posts.length, "post")} ${icon("arrowRight")}</a>
+      <h2 id="articles-heading">Selected articles</h2>
+      <a class="more" href="${ROOT_PATH}articles/">All ${plural(posts.length, "article")} ${icon("arrowRight")}</a>
     </div>
     <div class="post-cards">
 ${selected.map(postCard).join("\n")}

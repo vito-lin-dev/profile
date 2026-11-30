@@ -19,6 +19,7 @@
  *      phone. Convert them to WebP; docs/publishing.md says how.
  */
 
+import "./lib/require-node.mjs"; // first: a clear message on an old Node
 import { readFile, readdir, stat } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
@@ -44,7 +45,7 @@ async function exists(file) {
   }
 }
 
-/** https://…/profile/writing/x/ → _site/writing/x/index.html */
+/** https://…/profile/articles/x/ → _site/articles/x/index.html */
 function fileForUrl(url) {
   if (!url.startsWith(SITE_URL)) return null;
   let rel = url.slice(SITE_URL.length).replace(/^\//, "");
@@ -64,7 +65,7 @@ const REQUIRED_FILES = [
   ".nojekyll",
   "google6271d8b080d938f5.html",
   "about/index.html",
-  "writing/index.html",
+  "articles/index.html",
   "oss/index.html",
   "assets/style.css",
 ];
@@ -137,6 +138,16 @@ for (const file of pages) {
   if (rel.startsWith("google")) continue; // the verification file is not a page
 
   const html = await readFile(file, "utf8");
+
+  // An old address that now redirects (lib/legacy.mjs): it only has to point
+  // at a page that exists.
+  const refresh = html.match(/<meta http-equiv="refresh" content="0; url=([^"]+)">/)?.[1];
+  if (refresh) {
+    const target = fileForUrl(SITE_URL + refresh.replace(/&amp;/g, "&").slice(BASE.length - 1));
+    if (!target || !(await exists(target))) fail(`${rel}: redirects to ${refresh}, which does not exist`);
+    continue;
+  }
+
   const canonical = html.match(/<link rel="canonical" href="([^"]+)">/)?.[1];
   if (!canonical) fail(`${rel}: no canonical link`);
 
@@ -168,8 +179,18 @@ for (const file of pages) {
 
   if (rel === path.join("about", "index.html")) checkPerson(blocks, rel);
 
-  const isPost = /^writing[\\/][^\\/]+[\\/]index\.html$/.test(rel);
+  // One h1 per page: it is the page's title for readers and search engines.
+  const h1s = (html.match(/<h1[\s>]/g) || []).length;
+  if (h1s !== 1) fail(`${rel}: ${h1s} <h1> elements, expected exactly one`);
+
+  const isPost = /^articles[\\/][^\\/]+[\\/]index\.html$/.test(rel);
   if (isPost) {
+    // Headings go down one level at a time (h2 → h3, not h2 → h4), so the
+    // outline screen readers and search engines build has no gaps.
+    const levels = [...html.matchAll(/<h([1-6])[\s>]/g)].map((m) => Number(m[1]));
+    levels.forEach((level, i) => {
+      if (i && level > levels[i - 1] + 1) fail(`${rel}: heading jumps from h${levels[i - 1]} to h${level}`);
+    });
     postCount += 1;
     const posting = blocks.find((b) => b["@type"] === "BlogPosting");
     if (!posting) fail(`${rel}: no BlogPosting JSON-LD`);

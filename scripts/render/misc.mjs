@@ -2,15 +2,25 @@
 
 import { escapeHtml } from "../lib/markdown.mjs";
 import { absolutizeUrls, cdata } from "../lib/feed-html.mjs";
-import { site, contributions, ROOT_PATH, SITE_URL, linkOf } from "./context.mjs";
+import { site, contributions, ROOT_PATH, SITE_URL, LEGACY_POST_FILES, linkOf } from "./context.mjs";
 import { page } from "./layout.mjs";
 
 export function notFoundPage() {
   const body = `  <div class="page-head">
     <h1>That page isn't here.</h1>
-    <p class="intro">The link may be out of date. <a href="${ROOT_PATH}writing/">Browse the writing</a> or start from the <a href="${ROOT_PATH}">homepage</a>.</p>
+    <p class="intro">The link may be out of date. <a href="${ROOT_PATH}articles/">Browse the articles</a> or start from the <a href="${ROOT_PATH}">homepage</a>.</p>
   </div>`;
   return page({ title: `Not found — ${site.name}`, description: "Page not found.", canonical: linkOf("404.html"), narrow: true, body });
+}
+
+/**
+ * A feed reader recognizes an item by its <guid>. Posts published before the
+ * move to /articles/ keep their old address as the guid, so subscribers do
+ * not see every old post again as new.
+ */
+function guidOf(post) {
+  if (LEGACY_POST_FILES.has(post.file)) return `<guid isPermaLink="false">${linkOf(`writing/${post.file}/`)}</guid>`;
+  return `<guid isPermaLink="true">${linkOf(post.url)}</guid>`;
 }
 
 export function feed(posts) {
@@ -20,9 +30,10 @@ export function feed(posts) {
       (post) => `    <item>
       <title>${escapeHtml(post.title)}</title>
       <link>${linkOf(post.url)}</link>
-      <guid isPermaLink="true">${linkOf(post.url)}</guid>
+      ${guidOf(post)}
       <pubDate>${new Date(`${post.date}T09:00:00Z`).toUTCString()}</pubDate>
       <description>${escapeHtml(post.summary || post.title)}</description>
+${post.tags.map((t) => `      <category>${escapeHtml(t)}</category>`).join("\n")}
       <content:encoded>${cdata(absolutizeUrls(post.html, linkOf(post.url)))}</content:encoded>
     </item>`,
     )
@@ -46,14 +57,15 @@ ${items}
 /**
  * sitemap.xml: every page, with the date it last changed. <lastmod> tells
  * crawlers which pages to revisit: posts use their own date, the home and
- * writing pages change with the newest post, the open-source pages with the
- * latest pull request.
+ * article pages change with the newest post, the open-source pages with the
+ * latest pull request. Old /writing/ addresses are redirects and stay out.
  */
-export function sitemap(posts) {
+export function sitemap(posts, tags) {
   const newestPostDate = posts.length ? posts[0].date : "";
   const entries = [
     { url: `${SITE_URL}/`, lastmod: newestPostDate },
-    { url: linkOf("writing/"), lastmod: newestPostDate },
+    { url: linkOf("articles/"), lastmod: newestPostDate },
+    ...tags.map((tag) => ({ url: linkOf(`articles/tags/${tag}/`), lastmod: posts.find((x) => x.tags.includes(tag))?.date || "" })),
     { url: linkOf("about/"), lastmod: "" },
     { url: linkOf("oss/"), lastmod: contributions.map((x) => x.latest).sort().at(-1)?.slice(0, 10) || "" },
     ...contributions.map((x) => ({ url: linkOf(`oss/${x.anchor}/`), lastmod: x.latest.slice(0, 10) })),
@@ -67,3 +79,4 @@ export function sitemap(posts) {
     .join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
+

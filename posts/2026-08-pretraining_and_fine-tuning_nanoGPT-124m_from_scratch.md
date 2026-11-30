@@ -4,6 +4,8 @@ date: 2026-08-18
 summary: "Building a 124M-parameter GPT-2 from scratch, then turning it from a text-completion model into an instruction-following one with SFT — plus the systems bugs that ate more time than the model itself."
 linkedin: https://www.linkedin.com/pulse/pretraining-fine-tuning-nanogpt-124m-from-scratch-vito-lin-7tn4c
 featured: true
+slug: nanogpt-124m-pretraining-fine-tuning
+tags: "llm-training, pytorch"
 ---
 
 Last week I built, pretrained, and tuned a 124M-parameter GPT-2-style LLM from scratch, following Andrej Karpathy's nanoGPT. Rather than reproducing the pretraining only, I extended the practice with a supervised fine-tuning stage — turning a raw text-completion model into an instruction-following model.
@@ -54,3 +56,10 @@ I've learned it's really hard to train a model with finite resources. Some of th
 These were small problems individually, but they reinforced a bigger lesson: with finite compute, training an LLM is as much about understanding the systems around the model as it is about the model itself.
 
 ![Pretraining and fine-tuning nanoGPT-124M: loss curves and architecture](../../assets/pretraining_and_fine-tuning_nanoGPT-124M.webp)
+
+## References
+
+- [karpathy/nanoGPT](https://github.com/karpathy/nanoGPT) — Andrej Karpathy, the model and training code this builds on
+- [FineWeb-Edu](https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu) — Hugging Face, the pretraining data (sample-10BT)
+- [Stanford Alpaca](https://github.com/tatsu-lab/stanford_alpaca) — Stanford CRFM, the 52K instruction data used for SFT
+- [HellaSwag: Can a Machine Really Finish Your Sentence?](https://arxiv.org/abs/1905.07830) — Zellers et al., ACL 2019, the evaluation

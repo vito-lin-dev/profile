@@ -4,6 +4,8 @@ date: 2026-08-09
 summary: "GQA and document masking in Llama 3's architecture, and the 4D parallelism strategy — TP, CP, PP, DP — that Meta used to fit the 405B run across a topology-aware cluster."
 linkedin: https://www.linkedin.com/feed/update/urn:li:share:7492217226167595008/
 kind: note
+slug: llama-3-training-infrastructure-4d-parallelism
+tags: "paper-notes, llm-training"
 ---
 
 <!--
@@ -52,3 +54,7 @@ The parallelism strategy is 4D: **[TP, CP, PP, DP]**. Each dimension carries its
 That's how Meta fit the 405B Llama 3 training run onto 16K H100 GPUs.
 
 ![the_llama3_herd_of_models](../../assets/the_llama3_herd_of_models.webp)
+
+## References
+
+- [The Llama 3 Herd of Models](https://arxiv.org/abs/2407.21783) — Llama Team, AI @ Meta

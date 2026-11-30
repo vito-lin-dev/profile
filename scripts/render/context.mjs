@@ -9,6 +9,7 @@ import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { buildContributions } from "../lib/contributions.mjs";
+import { legacyPostFiles } from "../lib/legacy.mjs";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 export const p = (...s) => path.join(ROOT, ...s);
@@ -32,6 +33,16 @@ export const PULLS_BY_URL = new Map([
   ...(gh.pulls || []).map((x) => [x.url, { ...x, mine: true }]),
   ...(gh.referenced_pulls || []).map((x) => [x.url, { ...x, mine: false }]),
 ]);
+
+/**
+ * Tag names and one-line descriptions (data/tags.json). A tag without an entry
+ * still works; it is shown as its slug and its page has no description.
+ */
+export const TAGS = JSON.parse(await readFile(p("data", "tags.json"), "utf8"));
+export const tagName = (slug) => TAGS[slug]?.name || slug;
+
+/** Posts that had a /writing/<file name>/ address before the move to /articles/ (see lib/legacy.mjs). */
+export const LEGACY_POST_FILES = legacyPostFiles(await readFile(p("scripts", "published-urls.txt"), "utf8"));
 
 /** Org logos downloaded by fetch-github.mjs; projects without one get a letter badge. */
 export const AVATARS = new Set(await readdir(p("data", "avatars")).catch(() => []));

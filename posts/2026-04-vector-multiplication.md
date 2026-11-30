@@ -5,6 +5,8 @@ summary: "The difference between a slow and a fast matmul kernel isn't thread co
 linkedin: https://www.linkedin.com/feed/update/urn:li:activity:7445287852264910848/
 area: systems
 kind: note
+slug: cuda-matrix-multiplication-shared-memory-tiling
+tags: "cuda, gemm, gpu-optimization, gpu-memory"
 ---
 
 Matrix multiplication seems simple, but it's one of the hardest things to optimize. The difference between a "slow" and a "fast" kernel isn't the number of threads — it's how those threads access memory. One optimization method is **tiling**.
@@ -30,3 +32,8 @@ Tiling transforms memory-bound problems into compute-efficient ones. True CUDA p
 Source code: [github.com](https://github.com/vito-lin-dev/cuda_practice/blob/c02461ac138991013db307f3a4095378163bdfe0/LeetGPU/Matrix_Multiplication.cu)
 
 ![Shared-memory tiling for CUDA matrix multiplication](../../assets/matrix_multiplication.webp)
+
+## References
+
+- [How to Optimize a CUDA Matmul Kernel for cuBLAS-like Performance](https://siboehm.com/articles/22/CUDA-MMM) — Simon Boehm, a kernel-by-kernel worklog from naive to tiled
+- [CUDA C++ Best Practices Guide: Memory Optimizations](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html#memory-optimizations) — NVIDIA

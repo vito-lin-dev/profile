@@ -5,6 +5,8 @@ summary: "Notes on Mooncake's FAST '25 paper: disaggregated prefill/decode, a cl
 linkedin: https://www.linkedin.com/feed/update/urn:li:share:7486628452058726400/
 area: serving
 kind: note
+slug: mooncake-kvcache-disaggregated-serving
+tags: "paper-notes, llm-serving, kv-cache"
 ---
 
 I recently studied Mooncake's FAST '25 paper, **"Trading More Storage for Less Computation."** The whole idea is *"trade cheap storage for expensive computation"*.
@@ -30,3 +32,9 @@ Evaluated on two SLOs — TTFT for prefill latency, TBT for decode smoothness �
 The paper really inspired me, and it makes me want to dig into the Mooncake codebase. I might start reading the repo right now.
 
 ![trading_more_storage_for_less_computation](../../assets/trading_more_storage_for_less_computation.webp)
+
+## References
+
+- [Mooncake: Trading More Storage for Less Computation — A KVCache-centric Architecture for Serving LLM Chatbot](https://www.usenix.org/conference/fast25/presentation/qin) — Qin et al., USENIX FAST '25
+- [Mooncake: A KVCache-centric Disaggregated Architecture for LLM Serving](https://arxiv.org/abs/2407.00079) — the arXiv version
+- [kvcache-ai/Mooncake](https://github.com/kvcache-ai/Mooncake) — the code on GitHub

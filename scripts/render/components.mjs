@@ -6,7 +6,7 @@
 import { escapeHtml } from "../lib/markdown.mjs";
 import { humanDate } from "../lib/posts.mjs";
 import { icon } from "../lib/icons.mjs";
-import { AVATARS, ROOT_PATH } from "./context.mjs";
+import { AVATARS, ROOT_PATH, tagName } from "./context.mjs";
 
 export const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 export const fmt = (n) => Number(n || 0).toLocaleString("en-US");
@@ -84,21 +84,51 @@ export function postMetaLine(post) {
 
 export function postCard(post) {
   return `        <a class="post-card" href="${ROOT_PATH}${post.url}">
-          <h3>${escapeHtml(post.title)}${post.draft ? " (draft)" : ""}</h3>
-          ${post.summary ? `<p>${escapeHtml(post.summary)}</p>` : ""}
-          <p class="meta">${postMetaLine(post)}</p>
+          <div class="post-card-text">
+            <h3>${escapeHtml(post.title)}${post.draft ? " (draft)" : ""}</h3>
+            ${post.summary ? `<p>${escapeHtml(post.summary)}</p>` : ""}
+            <p class="meta">${postMetaLine(post)}</p>
+          </div>
+          ${thumbnail(post)}
         </a>`;
 }
 
-/** Posts as rows. `summaries: false` gives the compact list used for Notes. */
-export function archiveList(posts, { summaries = true } = {}) {
+export const tagUrl = (slug) => `${ROOT_PATH}articles/tags/${slug}/`;
+
+/** A post's tags as small links to their tag pages. */
+export function tagList(post) {
+  if (!post.tags.length) return "";
+  return `<ul class="tags" aria-label="Tags">${post.tags.map((t) => `<li><a href="${tagUrl(t)}">${escapeHtml(tagName(t))}</a></li>`).join("")}</ul>`;
+}
+
+/**
+ * The thumbnail og-images.mjs renders for every post (og/thumb/<slug>.webp,
+ * 640×360):
+ * the post's first image, or a card with its main tag. Decorative: the title
+ * next to it already says what the post is.
+ */
+export function thumbnail(post) {
+  return `<img class="thumb" src="${ROOT_PATH}og/thumb/${post.slug}.webp" alt="" width="640" height="360" loading="lazy" decoding="async">`;
+}
+
+/**
+ * Posts as rows: title, summary, date and tags, with the thumbnail on the
+ * right. The title link stretches over the whole row (see .entry in the
+ * stylesheet), so the row is one big click target while the tag links
+ * inside it still work on their own.
+ */
+export function archiveList(posts) {
   const items = posts
     .map(
-      (post) => `      <li><a href="${ROOT_PATH}${post.url}">
-        <span class="title">${escapeHtml(post.title)}${post.draft ? " (draft)" : ""}</span>
-        ${summaries && post.summary ? `<span class="sum">${escapeHtml(post.summary)}</span>` : ""}
-        <span class="meta">${postMetaLine(post)}</span>
-      </a></li>`,
+      (post) => `      <li class="entry">
+        <div class="entry-text">
+          <a class="title" href="${ROOT_PATH}${post.url}">${escapeHtml(post.title)}${post.draft ? " (draft)" : ""}</a>
+          ${post.summary ? `<p class="sum">${escapeHtml(post.summary)}</p>` : ""}
+          <p class="meta">${postMetaLine(post)}</p>
+          ${tagList(post)}
+        </div>
+        ${thumbnail(post)}
+      </li>`,
     )
     .join("\n");
   return `    <ul class="archive">\n${items}\n    </ul>`;

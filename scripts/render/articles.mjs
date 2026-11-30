@@ -1,19 +1,41 @@
-/** The writing index and each post page: series, related PRs, contents. */
+/**
+ * The articles index, one page per tag, and each article page: series,
+ * related pull requests, contents, tags and related articles.
+ */
 
 import { escapeHtml } from "../lib/markdown.mjs";
 import { humanDate } from "../lib/posts.mjs";
 import { icon } from "../lib/icons.mjs";
-import { site, PULLS_BY_URL, ROOT_PATH, linkOf } from "./context.mjs";
-import { page, postSchema, ogImageOf } from "./layout.mjs";
-import { archiveList, diffStat, readingMinutes } from "./components.mjs";
+import { relatedPosts } from "../lib/related.mjs";
+import { site, PULLS_BY_URL, ROOT_PATH, TAGS, tagName, linkOf } from "./context.mjs";
+import { page, postSchema, breadcrumbSchema, ogImageOf } from "./layout.mjs";
+import { archiveList, diffStat, readingMinutes, tagList, tagUrl, thumbnail, plural } from "./components.mjs";
 
-export function writingIndexPage(posts) {
+/** Every tag in use, most-used first, as [slug, count]. */
+export function tagCounts(posts) {
+  const counts = new Map();
+  for (const post of posts) for (const tag of post.tags) counts.set(tag, (counts.get(tag) || 0) + 1);
+  return [...counts].sort((a, b) => b[1] - a[1] || tagName(a[0]).localeCompare(tagName(b[0])));
+}
+
+/** The row of topics at the top of the articles index. */
+function topicRow(posts, current = "") {
+  const items = tagCounts(posts)
+    .map(([tag, n]) => {
+      const here = tag === current ? ' aria-current="page"' : "";
+      return `<li><a href="${tagUrl(tag)}"${here}>${escapeHtml(tagName(tag))} <span class="Counter">${n}</span></a></li>`;
+    })
+    .join("");
+  return items ? `<nav class="topics" aria-label="Topics"><ul>${items}</ul></nav>` : "";
+}
+
+export function articlesIndexPage(posts) {
   const investigations = posts.filter((x) => x.kind === "investigation");
   const notes = posts.filter((x) => x.kind === "note");
 
   // Notes are many and short, so they are grouped by year inside their panel.
   const notesByYear = [...new Set(notes.map((x) => String(x.date).slice(0, 4)))]
-    .map((year) => `    <p class="label year">${year}</p>\n${archiveList(notes.filter((x) => String(x.date).startsWith(year)), { summaries: false })}`)
+    .map((year) => `    <p class="label year">${year}</p>\n${archiveList(notes.filter((x) => String(x.date).startsWith(year)))}`)
     .join("\n");
 
   const panel = (title, count, note, inner) => `  <section class="panel">
@@ -27,20 +49,71 @@ ${inner}
   ].filter(Boolean);
 
   const body = `  <div class="page-head">
-    <h1>Writing</h1>
+    <h1>Articles</h1>
     <p class="intro">Investigations into LLM serving, GPU platforms and the systems underneath, and notes on the papers behind them.</p>
+    ${topicRow(posts)}
   </div>
 
-${sections.join("\n\n") || `  <p class="empty">No posts yet.</p>`}`;
+${sections.join("\n\n") || `  <p class="empty">No articles yet.</p>`}`;
 
   return page({
-    title: `Writing — ${site.name}`,
-    description: `Paper notes and essays by ${site.name} (${site.handle}) on ${site.focus}.`,
-    canonical: linkOf("writing/"),
+    title: `Articles on LLM serving, vLLM and CUDA — ${site.name}`,
+    description: `Articles by ${site.name} (${site.handle}) on ${site.focus}: vLLM memory, KV cache, CUDA kernels and GPU architecture, and notes on the papers behind them.`,
+    canonical: linkOf("articles/"),
     narrow: true,
-    current: "writing",
+    current: "articles",
+    schema: breadcrumbSchema([["Articles", "articles/"]]),
     body,
   });
+}
+
+/** All articles with one tag. */
+export function tagPage(tag, posts) {
+  const tagged = posts.filter((x) => x.tags.includes(tag));
+  const name = tagName(tag);
+  const about = TAGS[tag]?.description || "";
+  const body = `  <div class="page-head">
+    <p class="label"><a href="${ROOT_PATH}articles/">Articles</a> / Topic</p>
+    <h1>${escapeHtml(name)}</h1>
+    ${about ? `<p class="intro">${escapeHtml(about)}</p>` : ""}
+    ${topicRow(posts, tag)}
+  </div>
+
+  <section class="panel">
+    <div class="panel-head"><h2>${escapeHtml(plural(tagged.length, "article"))} on ${escapeHtml(name)}</h2></div>
+${archiveList(tagged)}
+  </section>`;
+
+  return page({
+    title: `${name} articles — ${site.name}`,
+    description: about ? `${about} Articles by ${site.name} (${site.handle}).` : `Articles by ${site.name} (${site.handle}) tagged ${name}.`,
+    canonical: linkOf(`articles/tags/${tag}/`),
+    narrow: true,
+    current: "articles",
+    schema: breadcrumbSchema([["Articles", "articles/"], [name, `articles/tags/${tag}/`]]),
+    body,
+  });
+}
+
+/** Two more articles to read, chosen by shared tags. */
+function relatedArticles(post, posts) {
+  const picks = relatedPosts(post, posts, 2);
+  if (!picks.length) return "";
+  const cards = picks
+    .map(
+      (x) => `<li class="related-card">
+          ${thumbnail(x)}
+          <a class="title" href="${ROOT_PATH}${x.url}">${escapeHtml(x.title)}</a>
+          <p class="meta">${humanDate(x.date)} · ${readingMinutes(x)} min read</p>
+        </li>`,
+    )
+    .join("\n        ");
+  return `<section class="related" aria-labelledby="related-heading">
+        <h2 id="related-heading">Related articles</h2>
+        <ul>
+        ${cards}
+        </ul>
+      </section>`;
 }
 
 /** The posts of one series, in reading order. */
@@ -124,6 +197,7 @@ export function postPage(post, posts) {
   const article = `<article class="article">
       <h1>${escapeHtml(post.title)}</h1>
       <p class="meta">${meta.join("")}</p>
+      ${tagList(post)}
       ${seriesBox(post, parts)}
       ${relatedPulls(post)}
       ${toc ? `<details class="toc-inline"><summary>Contents</summary>${toc}</details>` : ""}
@@ -131,9 +205,10 @@ export function postPage(post, posts) {
 ${post.html}
       </div>
       ${seriesPager(post, parts)}
+      ${relatedArticles(post, posts)}
       <footer class="post-foot">
         <p>Written by <a href="${ROOT_PATH}about/">${escapeHtml(site.name)}</a>. Corrections are welcome on <a href="${site.linkedin}">LinkedIn</a> or <a href="${site.github}">GitHub</a>.</p>
-        <p><a href="${ROOT_PATH}writing/">${icon("arrowLeft")}All writing</a></p>
+        <p><a href="${ROOT_PATH}articles/">${icon("arrowLeft")}All articles</a></p>
       </footer>
     </article>`;
 
@@ -148,8 +223,8 @@ ${post.html}
     canonical: linkOf(post.url),
     ogtype: "article",
     ogimage: ogImageOf(post),
-    current: "writing",
-    schema: postSchema(post),
+    current: "articles",
+    schema: [postSchema(post), breadcrumbSchema([["Articles", "articles/"], [post.title, post.url]])],
     body,
   });
 }

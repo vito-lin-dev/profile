@@ -8,8 +8,9 @@
  * Reads:  posts/*.md, data/profile.json, data/github.json, data/projects.json,
  *         data/avatars/, templates/base.html
  * Writes: _site/ — the complete deployable site — plus _linkedin/ (LinkedIn
- *         drafts) and .cache/og-cards/ (social-card sources). All three are
- *         gitignored, so a local build never dirties the working tree.
+ *         drafts) and .cache/og-cards/ and .cache/thumbs/ (sources for the
+ *         images og-images.mjs renders). All of them are gitignored, so a
+ *         local build never dirties the working tree.
  *
  * Where things are:
  *   scripts/lib/       pure helpers: markdown, front matter, LinkedIn URLs,
@@ -19,16 +20,18 @@
  *   this file          reads the posts and writes every file
  */
 
+import "./lib/require-node.mjs"; // first: a clear message on an old Node
 import { writeFile, mkdir, rm, cp } from "node:fs/promises";
 import path from "node:path";
 import { loadPosts } from "./lib/posts.mjs";
-import { p, ROOT, ROOT_PATH, INCLUDE_DRAFTS, AVATARS, contributions } from "./render/context.mjs";
+import { redirectPage } from "./lib/legacy.mjs";
+import { p, ROOT, ROOT_PATH, INCLUDE_DRAFTS, AVATARS, LEGACY_POST_FILES, contributions, linkOf } from "./render/context.mjs";
 import { homePage } from "./render/home.mjs";
-import { writingIndexPage, postPage } from "./render/writing.mjs";
+import { articlesIndexPage, tagPage, tagCounts, postPage } from "./render/articles.mjs";
 import { ossPage, projectPage } from "./render/oss.mjs";
 import { aboutPage } from "./render/about.mjs";
 import { notFoundPage, feed, sitemap } from "./render/misc.mjs";
-import { ogCard, linkedinDraft } from "./render/social.mjs";
+import { ogCard, thumbCard, linkedinDraft } from "./render/social.mjs";
 import { setPostCount } from "./render/layout.mjs";
 
 /** Everything the build produces lands here, and CI uploads this directory as-is. */
@@ -42,8 +45,9 @@ const out = (...s) => path.join(OUT, ...s);
  */
 const STATIC_ENTRIES = ["assets", ".nojekyll", "google6271d8b080d938f5.html"];
 
-/** Social-card HTML for og-images.mjs to screenshot. Not deployed. */
+/** Social-card and thumbnail HTML for og-images.mjs to screenshot. Not deployed. */
 const OG_CARD_DIR = p(".cache", "og-cards");
+const THUMB_DIR = p(".cache", "thumbs");
 
 /** LinkedIn drafts for posts not yet shared there. Not deployed. */
 const LINKEDIN_DRAFT_DIR = p("_linkedin");
@@ -64,11 +68,23 @@ const posts = await loadPosts({
 });
 setPostCount(posts.length);
 
+// Two posts with one slug would overwrite each other's page.
+const seen = new Map();
+for (const post of posts) {
+  if (seen.has(post.slug)) {
+    console.error(`posts/${post.file}.md and posts/${seen.get(post.slug)}.md both use the slug "${post.slug}"; give one a different slug:`);
+    process.exit(1);
+  }
+  seen.set(post.slug, post.file);
+}
+
 await rm(OUT, { recursive: true, force: true });
 await rm(OG_CARD_DIR, { recursive: true, force: true });
+await rm(THUMB_DIR, { recursive: true, force: true });
 await rm(LINKEDIN_DRAFT_DIR, { recursive: true, force: true });
 await mkdir(OUT, { recursive: true });
 await mkdir(OG_CARD_DIR, { recursive: true });
+await mkdir(THUMB_DIR, { recursive: true });
 
 /* ---------- static files ---------- */
 
@@ -80,7 +96,11 @@ if (AVATARS.size) await cp(p("data", "avatars"), out("assets", "avatars"), { rec
 /* ---------- pages ---------- */
 
 await writePage("index.html", homePage(posts));
-await writePage("writing/index.html", writingIndexPage(posts));
+const tags = tagCounts(posts).map(([tag]) => tag);
+await writePage("articles/index.html", articlesIndexPage(posts));
+for (const tag of tags) {
+  await writePage(`articles/tags/${tag}/index.html`, tagPage(tag, posts));
+}
 await writePage("about/index.html", aboutPage(posts));
 await writePage("oss/index.html", ossPage());
 for (const project of contributions) {
@@ -88,20 +108,30 @@ for (const project of contributions) {
 }
 await writePage("404.html", notFoundPage());
 await writePage("feed.xml", feed(posts));
-await writePage("sitemap.xml", sitemap(posts));
+await writePage("sitemap.xml", sitemap(posts, tags));
 
-/* ---------- posts, their social cards and LinkedIn drafts ---------- */
+/* ---------- posts, their images and LinkedIn drafts ---------- */
 
 const pendingLinkedIn = [];
 for (const post of posts) {
-  await writePage(`writing/${post.slug}/index.html`, postPage(post, posts));
+  await writePage(`articles/${post.slug}/index.html`, postPage(post, posts));
   await writeFile(path.join(OG_CARD_DIR, `${post.slug}.html`), ogCard(post));
+  await writeFile(path.join(THUMB_DIR, `${post.slug}.html`), thumbCard(post));
 
   if (!post.linkedin && !post.draft) {
     await mkdir(LINKEDIN_DRAFT_DIR, { recursive: true });
     await writeFile(path.join(LINKEDIN_DRAFT_DIR, `${post.slug}.txt`), linkedinDraft(post));
     pendingLinkedIn.push(post.slug);
   }
+}
+
+/* ---------- old /writing/ addresses ---------- */
+
+// Articles moved from /writing/<file name>/ to /articles/<slug>/. Every old
+// address that was published keeps working as a redirect (see lib/legacy.mjs).
+await writePage("writing/index.html", redirectPage(`${ROOT_PATH}articles/`, linkOf("articles/"), "Articles"));
+for (const post of posts.filter((x) => LEGACY_POST_FILES.has(x.file))) {
+  await writePage(`writing/${post.file}/index.html`, redirectPage(`${ROOT_PATH}${post.url}`, linkOf(post.url), post.title));
 }
 
 /* ---------- report ---------- */
@@ -115,4 +145,4 @@ console.log(
 if (pendingLinkedIn.length) {
   console.log(`LinkedIn drafts for posts not yet shared: ${pendingLinkedIn.map((slug) => `_linkedin/${slug}.txt`).join(", ")}`);
 }
-console.log("Social cards: run node scripts/og-images.mjs to render them into _site/og/.");
+console.log("Social cards and thumbnails: run node scripts/og-images.mjs to render them into _site/og/.");

@@ -5,6 +5,8 @@ summary: "Shared memory isn't the end of the optimization pipeline — how loadi
 linkedin: https://www.linkedin.com/feed/update/urn:li:activity:7465038655775031296/
 area: systems
 kind: note
+slug: cuda-gemm-register-tiling
+tags: "cuda, gemm, gpu-optimization"
 ---
 
 Register tiling is the foundation of high-performance CUDA GEMM.
@@ -38,3 +40,9 @@ In my own GEMM implementations, I typically load fragments of tile A and tile B 
 In testing, using 1D tiling with register reuse achieved roughly **2.5×–3×** higher performance compared to using shared memory alone. At the same time, memory bandwidth utilization improved by nearly **2.5×–3.5×**, because the kernel was able to perform more computation per byte loaded from memory.
 
 ![Global memory to shared memory to register data flow in high-performance CUDA GEMM](../../assets/high_performance_cuda_gemm.webp)
+
+## References
+
+- [Efficient GEMM in CUDA](https://docs.nvidia.com/cutlass/latest/media/docs/cpp/efficient_gemm.html) — CUTLASS documentation, NVIDIA, on the threadblock, warp and thread tiling hierarchy
+- [How to Optimize a CUDA Matmul Kernel for cuBLAS-like Performance](https://siboehm.com/articles/22/CUDA-MMM) — Simon Boehm, including 1D and 2D block tiling
+- [CUDA C++ Best Practices Guide: Register Pressure](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html#register-pressure) — NVIDIA

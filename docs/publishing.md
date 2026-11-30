@@ -20,12 +20,14 @@ node scripts/post.mjs new "Notes on the Llama 3 paper" --note
 node scripts/post.mjs new "Why a cold vLLM boot gets less KV cache" --area serving
 ```
 
-會產生 `posts/YYYY-MM-<slug>.md`，帶 `draft: true`，並用 VS Code 打開（有安裝 `code` 指令的話）。檔名就是網址 `/writing/YYYY-MM-<slug>/`，發佈後不要改檔名，改了就是一個新網址，舊網址會從 Google 消失（CI 的 check-site 會擋下來）。
+會產生 `posts/YYYY-MM-<slug>.md`，帶 `draft: true`，並用 VS Code 打開（有安裝 `code` 指令的話）。
+
+網址是 `/articles/<slug>/`。`slug` 會從標題取關鍵字自動產生（拿掉 why、how、the 這類沒人會搜尋的字），寫在 front matter 裡。發佈前可以直接改 `slug:`，不用改檔名；**發佈後不要改**，改了就是一個新網址，舊網址會從 Google 消失（CI 的 check-site 會擋下來）。
 
 | 選項 | 作用 |
 |---|---|
 | `--series "名稱"` | 加入系列並自動編號，文章頁會有系列目錄和上一篇、下一篇 |
-| `--note` | 放在 Writing 頁的「Notes」區（論文、學習筆記）；不加就是「Investigations」 |
+| `--note` | 放在 Articles 頁的「Notes」區（論文、學習筆記）；不加就是「Investigations」 |
 | `--area serving\|routing\|platform\|systems` | 列在 About 頁對應領域底下當作佐證 |
 
 範本裡的 HTML 註解是寫作提示，建置時會自動移除，可以留著。
@@ -48,6 +50,31 @@ node scripts/post.mjs preview
 
 `../assets/` 這個寫法在 VS Code 的 Markdown 預覽也看得到圖。PNG、JPEG 直接放就好，publish 時會自動轉成 WebP 並改掉文章裡的路徑，原檔不會被刪，確認沒問題後可以自己刪。寬高會在建置時自動加上，圖片載入時版面不會跳動。單張超過 300 KB 會出現警告，通常裁掉多餘的部分就夠了。
 
+### 標題層級和參考資料
+
+文章標題就是整頁唯一的 h1，內文的段落從 `##` 開始，往下一層用 `###`，不要跳級（`##` 直接接 `####`），check-site 會擋。
+
+文章最後放一個 `## References`，列出你參考的官方文件、論文、原始碼，一行一個：
+
+```markdown
+## References
+
+- [Optimization and Tuning](https://docs.vllm.ai/en/v0.32.0/configuration/optimization/) — vLLM v0.32.0 documentation
+- [Efficient Memory Management for Large Language Model Serving with PagedAttention](https://arxiv.org/abs/2309.06180) — Kwon et al., SOSP '23
+```
+
+這些連結會同時寫進頁面的結構化資料（`citation`），讓搜尋引擎知道這篇文章的依據；讀者也能自己查證。優先放官方文件和論文，連到特定版本的文件（像上面的 v0.32.0）比連到 latest 穩定。
+
+### 縮圖
+
+文章列表右邊和文末「Related articles」的縮圖，依序取用：
+
+1. `assets/thumbs/<slug>.svg`：為這篇文章畫的示意圖，320×180。既有 17 篇都有一張，畫的是文章裡的真實數據（記憶體預算、SM 格子、編譯流程等）。
+2. 沒有示意圖時，用文章裡的第一張圖。
+3. 都沒有時，用第一個 tag 做成的主題卡。
+
+新文章想要示意圖，就畫一張 320×180 的 SVG，存成 `assets/thumbs/<slug>.svg`（檔名跟 slug 一樣），publish 會一起 commit。樣式可以參考現有那 17 張：深色底 `#0d1117`、左上角一行灰色等寬字標題、一個圖、一個大數字。縮圖在列表上只有 160 px 寬，字要大，元素要少。
+
 ### 程式碼區塊
 
 在 ``` 後面寫語言，建置時會上色：`python`、`c` / `cpp` / `cuda`、`go`、`rust`、`bash` / `sh` / `console`、`yaml`、`json`、`diff`。其他語言照樣顯示，只是不上色。
@@ -58,7 +85,9 @@ node scripts/post.mjs preview
 |---|---|
 | `title` | 寫結論，不寫主題。搜尋的人帶著症狀來，不是好奇心 |
 | `summary` | 一到兩句，寫給不認識你的人。同時是列表摘要、RSS、Google 搜尋摘要和 LinkedIn 草稿 |
-| `featured: true` | 放在首頁「Selected writing」 |
+| `slug:` | 網址 `/articles/<slug>/`，自動產生，發佈前可改 |
+| `tags:` | 2 到 4 個主題，逗號分隔，例如 `vllm, kv-cache, gpu-memory`。決定文章出現在哪些主題頁、文末推薦哪兩篇「Related articles」。現有的主題和說明在 `data/tags.json`；要開新主題就在那裡加一筆名稱和一句說明 |
+| `featured: true` | 放在首頁「Selected articles」 |
 | `prs:` | 文章討論到的 PR 網址，逗號分隔。文章開頭會顯示狀態和行數，並自動更新；別人的 PR 會標出作者 |
 | `updated:` | 有實質修改時的日期 YYYY-MM-DD |
 
@@ -72,7 +101,7 @@ node scripts/post.mjs publish
 
 不帶檔名時，會問你是不是要發佈最近存檔的那篇草稿；也可以直接指定 `node scripts/post.mjs publish posts/<檔名>.md`。它依序做這些事，任何一步失敗就停下來，文章會恢復成草稿：
 
-1. 檢查文章是否寫完：`title`、`summary` 不能空白，範本的示範文字不能還留著，引用的圖片要存在，`prs:` 的每個網址格式正確而且 PR 真的存在（CI 不會擋錯誤的 `prs:`，只會在文章裡顯示一個壞掉的連結，所以在這裡檢查）。
+1. 檢查文章是否寫完：`slug` 格式正確且沒有和其他文章重複，`tags` 不能空白，`title`、`summary` 不能空白，範本的示範文字不能還留著，引用的圖片要存在，`prs:` 的每個網址格式正確而且 PR 真的存在（CI 不會擋錯誤的 `prs:`，只會在文章裡顯示一個壞掉的連結，所以在這裡檢查）。
 2. PNG、JPEG 轉成 WebP，文章裡的路徑一起改掉。
 3. 刪掉 `draft: true`，`date` 改成今天（台北時間）。
 4. 跑 CI 會跑的所有檢查：單元測試、建置、社群預覽圖、`check-site --live`（和線上目前的 sitemap 比對，跟 CI 一樣）。

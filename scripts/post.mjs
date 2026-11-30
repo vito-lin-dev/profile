@@ -19,13 +19,17 @@
  *       Links the post to its LinkedIn post, commits, and offers to push.
  *       Without a file it picks the newest published post with no LinkedIn link.
  *
+ * Address and topics: `slug:` is the URL (/articles/<slug>/) and `tags:` are
+ * the topics that link related articles; new posts get both fields.
+ *
  * Images: put them in assets/ and write ![alt](../assets/name.png) in the
  * post. That path also works in VS Code's Markdown preview. publish turns
  * PNG and JPEG into WebP and updates the post to match.
  */
 
-import { readFile, writeFile, readdir, stat } from "node:fs/promises";
-import { existsSync, watch } from "node:fs";
+import "./lib/require-node.mjs"; // first: a clear message on an old Node
+import { readFile, writeFile, readdir, stat, mkdir } from "node:fs/promises";
+import { existsSync, rmSync, watch } from "node:fs";
 import { spawn, spawnSync } from "node:child_process";
 import { createInterface } from "node:readline/promises";
 import { fileURLToPath } from "node:url";
@@ -36,6 +40,7 @@ import { parseLinkedInUrl, taipeiDate } from "./lib/linkedin.mjs";
 import { findChrome } from "./lib/chrome.mjs";
 import { canConvert, toWebp } from "./lib/to-webp.mjs";
 import { prUrlsOf } from "./lib/contributions.mjs";
+import { slugOf } from "./lib/posts.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const POSTS = path.join(ROOT, "posts");
@@ -50,6 +55,7 @@ const TEMPLATE_LEFTOVERS = [
   "paste the real output here",
   "the actual commands, or the diff",
   "That link is the whole point of the site.",
+  "https://example.com/docs",
 ];
 
 // ---------------------------------------------------------------- helpers
@@ -86,7 +92,7 @@ async function readPosts() {
   for (const name of (await readdir(POSTS)).sort()) {
     if (!name.endsWith(".md")) continue;
     const { meta, body } = parseFrontMatter(await readFile(path.join(POSTS, name), "utf8"));
-    posts.push({ file: `posts/${name}`, meta, body, slug: meta.slug || name.replace(/\.md$/, "") });
+    posts.push({ file: `posts/${name}`, meta, body, slug: slugOf(meta, name) });
   }
   return posts;
 }
@@ -107,7 +113,7 @@ async function readPost(file) {
   if (!existsSync(full)) fail(`${file} does not exist.`);
   const { meta, body } = parseFrontMatter(await readFile(full, "utf8"));
   const name = path.basename(full);
-  return { file: `posts/${name}`, meta, body, slug: meta.slug || name.replace(/\.md$/, "") };
+  return { file: `posts/${name}`, meta, body, slug: slugOf(meta, name) };
 }
 
 /** Yes/no question; Enter means yes. Without a terminal the answer is no. */
@@ -189,10 +195,56 @@ async function newPost(args) {
 
 // ---------------------------------------------------------------- preview
 
-async function preview() {
-  if (!node("build.mjs", "--drafts")) process.exit(1);
+/** Runs one of our scripts without showing its output; resolves to its errors ("" if it worked). */
+function quietly(script, ...args) {
+  return new Promise((resolve) => {
+    const child = spawn(process.execPath, [path.join("scripts", script), ...args], { cwd: ROOT, stdio: ["ignore", "ignore", "pipe"] });
+    let errors = "";
+    child.stderr.on("data", (chunk) => (errors += chunk));
+    child.on("exit", (code) => resolve(code === 0 ? "" : errors || `${script} failed`));
+  });
+}
 
+/**
+ * Two previews would rebuild the same _site/ at the same time and break each
+ * other's builds, so a preview leaves its process id in .cache/preview.json
+ * and a second one refuses to start while the first is alive.
+ */
+const PREVIEW_LOCK = path.join(ROOT, ".cache", "preview.json");
+
+async function claimPreview(port) {
+  try {
+    const other = JSON.parse(await readFile(PREVIEW_LOCK, "utf8"));
+    process.kill(other.pid, 0); // throws if that process is gone
+    fail(
+      `Another preview is already running: http://localhost:${other.port}${site.baseurl} (process ${other.pid}).\n` +
+        `Use that one, or stop it first: Ctrl+C in its window, or  kill ${other.pid}`,
+    );
+  } catch (err) {
+    if (err.code !== "ENOENT" && err.code !== "ESRCH" && !(err instanceof SyntaxError)) throw err;
+  }
+  await mkdir(path.dirname(PREVIEW_LOCK), { recursive: true });
+  await writeFile(PREVIEW_LOCK, JSON.stringify({ pid: process.pid, port }));
+  const release = () => {
+    try {
+      rmSync(PREVIEW_LOCK, { force: true });
+    } catch {
+      // nothing to clean up
+    }
+  };
+  process.on("exit", release);
+  process.on("SIGINT", () => process.exit(0));
+  process.on("SIGTERM", () => process.exit(0));
+}
+
+async function preview() {
   const port = await freePort(Number(process.env.PORT || 8000));
+  await claimPreview(port);
+
+  // The build, then the social cards and thumbnails (cached, so only new or
+  // changed posts take time).
+  if (!node("build.mjs", "--drafts") || !node("og-images.mjs")) process.exit(1);
+
   const server = spawn(process.execPath, [path.join("scripts", "serve.mjs")], {
     cwd: ROOT,
     stdio: "inherit",
@@ -202,7 +254,7 @@ async function preview() {
 
   // Open the draft you saved last if there is one, the homepage otherwise.
   const newest = await newestDraft();
-  const url = `http://localhost:${port}${site.baseurl}${newest ? `writing/${newest.slug}/` : ""}`;
+  const url = `http://localhost:${port}${site.baseurl}${newest ? `articles/${newest.slug}/` : ""}`;
   openWith(url);
   console.log(`\nPreview: ${url}`);
   console.log("Rebuilds when you save a post, an image or a template. Ctrl+C to stop.\n");
@@ -212,22 +264,18 @@ async function preview() {
   let timer = null;
   let building = false;
   let again = false;
-  const rebuild = () => {
+  const rebuild = async () => {
     if (building) return void (again = true);
     building = true;
     const started = Date.now();
-    const child = spawn(process.execPath, [path.join("scripts", "build.mjs"), "--drafts"], { cwd: ROOT, stdio: ["ignore", "ignore", "pipe"] });
-    let errors = "";
-    child.stderr.on("data", (chunk) => (errors += chunk));
-    child.on("exit", (code) => {
-      const time = new Date().toLocaleTimeString();
-      console.log(code === 0 ? `${time}  rebuilt in ${Date.now() - started} ms` : `${time}  build failed:\n${errors}`);
-      building = false;
-      if (again) {
-        again = false;
-        rebuild();
-      }
-    });
+    const errors = (await quietly("build.mjs", "--drafts")) || (await quietly("og-images.mjs"));
+    const time = new Date().toLocaleTimeString();
+    console.log(errors ? `${time}  build failed:\n${errors}` : `${time}  rebuilt in ${Date.now() - started} ms`);
+    building = false;
+    if (again) {
+      again = false;
+      rebuild();
+    }
   };
   for (const dir of ["posts", "assets", "templates", "data"]) {
     watch(path.join(ROOT, dir), () => {
@@ -242,6 +290,14 @@ async function preview() {
 /** Problems that would make the post look unfinished or point somewhere wrong. */
 async function checkPost(post) {
   const problems = [];
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(post.slug))
+    problems.push(`slug "${post.slug}" must be lowercase words joined by hyphens (it becomes /articles/<slug>/)`);
+  const sameSlug = (await readPosts()).find((p) => p.slug === post.slug && p.file !== post.file);
+  if (sameSlug) problems.push(`slug "${post.slug}" is already used by ${sameSlug.file}`);
+  if (!String(post.meta.tags || "").trim()) {
+    const known = Object.keys(JSON.parse(await readFile(path.join(ROOT, "data", "tags.json"), "utf8")));
+    problems.push(`tags is empty; add 2 to 4, for example: ${known.join(", ")}`);
+  }
   if (!String(post.meta.title || "").trim()) problems.push("title is empty");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(post.meta.date || ""))) problems.push("date must be YYYY-MM-DD");
   if (!String(post.meta.summary || "").trim())
@@ -375,8 +431,10 @@ async function publish(fileArg) {
     fail("A check failed (see above). The post is a draft again; fix it and run publish again.");
   }
 
-  // 4. Commit only this post and its images, whatever else is in the tree.
-  const paths = [post.file, ...images];
+  // 4. Commit only this post, its images and its thumbnail drawing, whatever
+  //    else is in the tree.
+  const thumb = `assets/thumbs/${post.slug}.svg`;
+  const paths = [post.file, ...images, ...(existsSync(path.join(ROOT, thumb)) ? [thumb] : [])];
   git("add", "--", ...paths);
   const message = `post: ${post.meta.title}`;
   if (git("diff", "--cached", "--name-only", "--", ...paths)) git("commit", "-m", message, "--", ...paths);
@@ -384,7 +442,7 @@ async function publish(fileArg) {
   console.log(paths.map((p) => `  ${p}`).join("\n"));
 
   // 5. Push (deploys), then hand over the LinkedIn draft.
-  const url = `${SITE_URL}/writing/${post.slug}/`;
+  const url = `${SITE_URL}/articles/${post.slug}/`;
   const pushed = await offerPush();
   const draftFile = path.join(ROOT, "_linkedin", `${post.slug}.txt`);
   const draft = existsSync(draftFile) ? await readFile(draftFile, "utf8") : "";

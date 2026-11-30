@@ -5,6 +5,8 @@ summary: "Registers, shared memory, global memory, constant memory, texture memo
 linkedin: https://www.linkedin.com/feed/update/urn:li:activity:7444006890608521216/
 area: systems
 kind: note
+slug: cuda-memory-hierarchy
+tags: "cuda, gpu-memory, gpu-optimization"
 ---
 
 When I started learning CUDA, I thought performance was about parallelism. I was wrong — memory is the real bottleneck.
@@ -38,3 +40,8 @@ Cached, optimized for spatial locality. Useful for irregular access patterns.
 CUDA performance is not compute-bound — it's memory-bound. Optimization is more about controlling how data moves than about how much you parallelize.
 
 ![The CUDA memory hierarchy: registers, shared memory, and global memory](../../assets/cuda_memory_model.webp)
+
+## References
+
+- [CUDA C++ Best Practices Guide: Memory Optimizations](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html#memory-optimizations) — NVIDIA, on each memory space and how to use it
+- [CUDA C++ Programming Guide](https://docs.nvidia.com/cuda/cuda-c-programming-guide/) — NVIDIA, the reference for the programming model

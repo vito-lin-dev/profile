@@ -8,6 +8,8 @@ series_part: 1
 featured: true
 area: serving
 prs: "https://github.com/vllm-project/vllm/pull/54479, https://github.com/vllm-project/vllm/pull/54209"
+slug: vllm-cold-start-kv-cache-memory
+tags: "vllm, llm-serving, kv-cache, gpu-memory, pytorch"
 ---
 
 Boot vLLM twice with exactly the same flags, and the first boot gets 0.25 GiB less KV cache than the second. This is how I traced that gap to one line of PyTorch configuration.
@@ -186,10 +188,16 @@ The recorder's high-water mark and vLLM's reported peak activation differ by the
 | cold | 306 MiB | 0.92 GiB (about 942 MiB) | about 635 MiB |
 | warm | 52 MiB | 0.67 GiB (about 686 MiB) | about 635 MiB |
 
-Because the offset is identical, it does not change anything above, and I called it unexplained upstream rather than invent a reason. The answer is in another line of the startup log, the one claiming the CUDA graph memory estimate is 2150% too high. That is [the next post](../2026-10-vllm_cudagraph_estimate_log/).
+Because the offset is identical, it does not change anything above, and I called it unexplained upstream rather than invent a reason. The answer is in another line of the startup log, the one claiming the CUDA graph memory estimate is 2150% too high. That is [the next post](../vllm-cuda-graph-memory-estimate/).
 
 ## Takeaways
 
 - Exact numbers make the best fingerprints. 256 MiB and 296.2 MiB turned "looks related" into "matches exactly".
 - After two wrong guesses, measure instead. When the trail goes cold, check what your own tools are hiding.
 - Search the repo before filing. Adding the exact allocation and a side-by-side comparison to the existing threads was worth more than a third duplicate issue.
+
+## References
+
+- [Understanding CUDA Memory Usage](https://docs.pytorch.org/docs/main/torch_cuda_memory.html) — PyTorch, the memory snapshot and `_record_memory_history` used above
+- [Optimization and Tuning](https://docs.vllm.ai/en/v0.32.0/configuration/optimization/) — vLLM v0.32.0 documentation, on `gpu_memory_utilization` and the KV cache
+- [Efficient Memory Management for Large Language Model Serving with PagedAttention](https://arxiv.org/abs/2309.06180) — Kwon et al., SOSP '23, how vLLM sizes and pages the KV cache

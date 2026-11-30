@@ -16,6 +16,13 @@ draft: true
   summary      One or two sentences for a stranger deciding whether to read. Also
                the RSS description, the Google snippet, the social card text and
                the LinkedIn draft.
+  slug         The address: /articles/<slug>/. Made from the title's keywords;
+               change it before publishing if you like, never after. Lowercase
+               words joined by hyphens, the words someone would search for.
+  tags         2 to 4 topics, comma-separated: they link the post to its topic
+               pages and pick its "Related articles". Reuse the ones in
+               data/tags.json (cuda, vllm, llm-serving, kv-cache, ...); a new
+               tag works too, add a name and description there for it.
   draft        Remove this line to publish.
 
   Optional:
@@ -32,6 +39,12 @@ draft: true
                author. Example:
                prs: https://github.com/llm-d/llm-d-router/pull/4433, https://github.com/vllm-project/vllm/pull/59368
   updated      YYYY-MM-DD of a substantive revision (search engines see it).
+
+  Headings: the title is the page's only h1, so sections start at ## and go
+  down one level at a time (## then ###). End with a "## References" list of
+  the docs, papers and code the post builds on, one "- [Title](url) — who"
+  per line: readers can check your sources, and they go into the page's
+  structured data as citations.
 -->
 
 Open with the problem as the reader met it, in one or two sentences. What you were
@@ -64,3 +77,7 @@ That link is the whole point of the site.
 One paragraph. The general lesson, or the assumption that cost you the afternoon.
 Skip this section if you have nothing real to say — a short honest post beats a padded
 one.
+
+## References
+
+- [The documentation page, paper or code you relied on](https://example.com/docs) — who published it

@@ -22,6 +22,7 @@ const CANDIDATES = [
   // macOS
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
   "/Applications/Chromium.app/Contents/MacOS/Chromium",
+  "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
   // Windows
   ...PROGRAM_FILES.map((dir) => path.join(dir, "Google", "Chrome", "Application", "chrome.exe")),
   LOCAL_APP_DATA && path.join(LOCAL_APP_DATA, "Google", "Chrome", "Application", "chrome.exe"),
@@ -33,12 +34,21 @@ const CANDIDATES = [
   "chromium-browser",
 ].filter(Boolean);
 
-/** The first candidate that runs, or null. */
+/**
+ * The first candidate that exists, or null. A full path (macOS, Windows,
+ * CHROME_PATH) counts as found when the file is there: asking it for
+ * --version can take more than ten seconds the first time macOS checks a
+ * freshly installed or updated app, which once made Chrome look missing.
+ * A bare name (Linux) is found by running it, since it is looked up on PATH.
+ */
 export function findChrome() {
   for (const candidate of CANDIDATES) {
-    if (path.isAbsolute(candidate) && !existsSync(candidate)) continue;
+    if (path.isAbsolute(candidate)) {
+      if (existsSync(candidate)) return candidate;
+      continue;
+    }
     try {
-      execFileSync(candidate, ["--version"], { stdio: "ignore", timeout: 10_000 });
+      execFileSync(candidate, ["--version"], { stdio: "ignore", timeout: 30_000 });
       return candidate;
     } catch {
       // not installed or not runnable; try the next one

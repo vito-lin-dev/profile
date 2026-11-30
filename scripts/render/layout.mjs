@@ -5,10 +5,10 @@
 
 import { escapeHtml } from "../lib/markdown.mjs";
 import { icon } from "../lib/icons.mjs";
-import { site, base, contributions, CSS_VERSION, ROOT_PATH, SITE_URL, linkOf, PERSON_ID } from "./context.mjs";
+import { site, base, contributions, CSS_VERSION, ROOT_PATH, SITE_URL, linkOf, PERSON_ID, tagName } from "./context.mjs";
 
 /**
- * The post count shown in the Writing tab. Posts are loaded by build.mjs, so
+ * The post count shown in the Articles tab. Posts are loaded by build.mjs, so
  * it tells this module the number before rendering any page.
  */
 let postCount = 0;
@@ -57,14 +57,40 @@ export function postSchema(post) {
     url: linkOf(post.url),
     mainEntityOfPage: linkOf(post.url),
     author: { "@type": "Person", "@id": PERSON_ID, name: site.name, url: `${SITE_URL}/` },
+    articleSection: post.kind === "note" ? "Notes" : "Investigations",
+    ...(post.tags.length ? { keywords: post.tags.map(tagName) } : {}),
+    // The sources listed under "## References": what the post builds on.
+    ...(post.references.length
+      ? { citation: post.references.map((r) => ({ "@type": "CreativeWork", name: r.title, url: r.url })) }
+      : {}),
   };
 }
 
-/** Wraps a schema object in its <script> tag. `<` is escaped so the JSON can never close the tag early. */
+/**
+ * Where a page sits in the site, for search results that show a path
+ * (Home › Articles › …) instead of a bare URL. `trail` is [name, path] pairs
+ * after Home.
+ */
+export function breadcrumbSchema(trail) {
+  const items = [["Home", ""], ...trail];
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map(([name, rel], i) => ({ "@type": "ListItem", position: i + 1, name, item: linkOf(rel) })),
+  };
+}
+
+/**
+ * Wraps each schema object in its own <script> tag (a page may carry several,
+ * e.g. an article and its breadcrumb). `<` is escaped so the JSON can never
+ * close the tag early.
+ */
 function jsonLdTag(schema) {
   if (!schema) return "";
-  const json = JSON.stringify(schema, null, 2).replace(/</g, "\\u003c");
-  return `<script type="application/ld+json">\n${json}\n</script>`;
+  return [schema]
+    .flat()
+    .map((one) => `<script type="application/ld+json">\n${JSON.stringify(one, null, 2).replace(/</g, "\\u003c")}\n</script>`)
+    .join("\n");
 }
 
 export function page({ title, description, body, canonical, ogtype = "website", current = "", schema = null, ogimage = "assets/og-image.png", narrow = false }) {
@@ -91,7 +117,7 @@ export function page({ title, description, body, canonical, ogtype = "website", 
     .replace(/\{\{mainclass\}\}/g, narrow ? " narrow" : "")
     // {{icon:github}} or {{icon:github:GitHub}} — the optional part is the accessible label.
     .replace(/\{\{icon:(\w+)(?::([^}]+))?\}\}/g, (_, name, label) => icon(name, label || ""))
-    .replace(/\{\{navwriting\}\}/g, current === "writing" ? ' aria-current="page"' : "")
+    .replace(/\{\{navarticles\}\}/g, current === "articles" ? ' aria-current="page"' : "")
     .replace(/\{\{navabout\}\}/g, current === "about" ? ' aria-current="page"' : "")
     .replace(/\{\{navoss\}\}/g, current === "oss" ? ' aria-current="page"' : "")
     // A function replacer, so a "$" inside the JSON is never read as a replacement pattern.

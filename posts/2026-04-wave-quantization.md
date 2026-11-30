@@ -5,6 +5,8 @@ summary: "Wave quantization: why grid sizes that don't divide evenly across SMs 
 linkedin: https://www.linkedin.com/feed/update/urn:li:activity:7451721286742966272/
 area: systems
 kind: note
+slug: gpu-wave-quantization-stream-k
+tags: "gpu-optimization, gemm, gpu-architecture"
 ---
 
 Most people optimizing CUDA miss this. It's called **wave quantization**, and it's a critical bottleneck that prevents hardware from reaching its peak theoretical throughput.
@@ -68,3 +70,8 @@ The Stream-K idea is to not assign leftover tiles as independent CTAs. Instead, 
 GPU performance isn't just parallelism and memory optimization — it's also **perfect work distribution**.
 
 ![Wave quantization: a partial last wave leaving SMs idle](../../assets/wave_quantization.webp)
+
+## References
+
+- [Stream-K: Work-centric Parallel Decomposition for Dense Matrix-Matrix Multiplication on the GPU](https://arxiv.org/abs/2301.03598) — Osama, Merrill, Cecka, Garland, Owens (PPoPP '23)
+- [Matrix Multiplication Background User's Guide](https://docs.nvidia.com/deeplearning/performance/dl-performance-matrix-multiplication/index.html) — NVIDIA, on tile and wave quantization

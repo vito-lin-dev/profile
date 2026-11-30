@@ -38,7 +38,7 @@ test("drafts are skipped unless asked for; posts come newest first", async () =>
   assert.deepEqual((await load(root, { includeDrafts: true })).map((p) => p.title), ["Draft", "New", "Old"]);
 });
 
-test("front matter becomes post fields: slug from the file name, kind, series, prs, LinkedIn permalink", async () => {
+test("front matter becomes post fields: slug from the file name, kind, series, prs, tags, LinkedIn permalink", async () => {
   const root = makeRepo({
     "2026-11-epp.md": [
       "---",
@@ -48,14 +48,17 @@ test("front matter becomes post fields: slug from the file name, kind, series, p
       'series: "Inside the EPP"',
       "series_part: 2",
       "prs: https://github.com/llm-d/llm-d-router/pull/1, not-a-url",
+      'tags: "vllm, LLM-Serving, bad_tag!"',
       "linkedin: https://www.linkedin.com/posts/x_y-share-7488609697684717568-CeRT/?utm_source=share",
       "---",
       "body text",
     ].join("\r\n"), // written on Windows
   });
   const [post] = await load(root);
-  assert.equal(post.slug, "2026-11-epp");
-  assert.equal(post.url, "writing/2026-11-epp/");
+  assert.equal(post.slug, "epp"); // the date prefix is not part of the address
+  assert.equal(post.url, "articles/epp/");
+  assert.equal(post.file, "2026-11-epp");
+  assert.deepEqual(post.tags, ["vllm", "llm-serving"]); // lowercased; an invalid tag is dropped
   assert.equal(post.kind, "note");
   assert.equal(post.series, "Inside the EPP");
   assert.equal(post.seriesPart, 2);
@@ -68,4 +71,31 @@ test("a post without kind is an investigation; a file without a title is skipped
   const posts = await load(root);
   assert.equal(posts.length, 1);
   assert.equal(posts[0].kind, "investigation");
+});
+
+test("slug: from the front matter wins; references are the links under ## References", async () => {
+  const root = makeRepo({
+    "2026-10-old_name.md": [
+      "---",
+      "title: T",
+      "date: 2026-10-01",
+      "slug: vllm-kv-cache-sizing",
+      "---",
+      "Intro [not a reference](https://example.com/a).",
+      "",
+      "## References",
+      "",
+      "- [The paper](https://arxiv.org/abs/1) — someone",
+      "- [The docs](https://docs.example.com/x) — someone else",
+      "",
+      "## After",
+      "- [also not](https://example.com/b)",
+    ].join("\n"),
+  });
+  const [post] = await load(root);
+  assert.equal(post.url, "articles/vllm-kv-cache-sizing/");
+  assert.deepEqual(post.references, [
+    { title: "The paper", url: "https://arxiv.org/abs/1" },
+    { title: "The docs", url: "https://docs.example.com/x" },
+  ]);
 });

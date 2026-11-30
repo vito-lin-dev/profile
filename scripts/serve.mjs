@@ -12,6 +12,7 @@
  * Nothing is cached, so a refresh after a rebuild always shows the new files.
  */
 
+import "./lib/require-node.mjs"; // first: a clear message on an old Node
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { fileURLToPath } from "node:url";

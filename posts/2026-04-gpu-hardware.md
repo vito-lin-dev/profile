@@ -5,6 +5,8 @@ summary: "SMs, warps, and SIMT execution — why GPU performance is about latenc
 linkedin: https://www.linkedin.com/feed/update/urn:li:activity:7449426276358049792/
 area: systems
 kind: note
+slug: gpu-architecture-sm-warp-occupancy
+tags: "gpu-architecture, gpu-optimization, cuda"
 ---
 
 When I started learning CUDA, I always thought more threads lead to more performance. I was completely wrong.
@@ -54,3 +56,9 @@ A GPU is no longer just CUDA cores.
 A GPU is a throughput machine, a latency-hiding system, and a memory-optimized architecture.
 
 ![GPU Hardware](../../assets/gpu_hardware.webp)
+
+## References
+
+- [NVIDIA Hopper Architecture In-Depth](https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/) — NVIDIA Technical Blog, on SMs, Tensor Cores and TMA
+- [GPU Performance Background User's Guide](https://docs.nvidia.com/deeplearning/performance/dl-performance-gpu-background/index.html) — NVIDIA, on SMs, waves and memory-bound work
+- [CUDA C++ Best Practices Guide: Occupancy](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html#occupancy) — NVIDIA

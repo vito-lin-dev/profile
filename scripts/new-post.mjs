@@ -5,8 +5,10 @@
  *   node scripts/new-post.mjs "How the Endpoint Picker scores a pod" --series "Inside the llm-d Endpoint Picker"
  *
  * Creates posts/YYYY-MM-<slug>.md with today's date (Taipei), draft: true, and
- * the writing prompts from templates/post-template.md. The file name becomes
- * the URL (/writing/YYYY-MM-<slug>/), so it never changes after publishing.
+ * the writing prompts from templates/post-template.md. The post is published
+ * at /articles/<slug>/. The slug is made from the title's keywords and written
+ * into the front matter, so you can change the address before publishing
+ * without renaming the file. Never change it after publishing.
  *
  * --series adds the post to a series and numbers it after the posts already in
  * that series. Series posts get a contents box and previous / next links.
@@ -18,12 +20,14 @@
  * Investigations on the writing page.
  */
 
+import "./lib/require-node.mjs"; // first: a clear message on an old Node
 import { readFile, writeFile, readdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { parseFrontMatter, setFrontMatter } from "./lib/front-matter.mjs";
 import { taipeiDate } from "./lib/linkedin.mjs";
+import { keywordSlug } from "./lib/slug.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -41,25 +45,12 @@ const series = option("series");
 const area = option("area");
 const isNote = process.argv.includes("--note");
 
-/** "Why a cold vLLM boot gets 256 MiB less KV cache" → "why-a-cold-vllm-boot-gets-256-mib-less-kv-cache" */
-function slugify(text) {
-  return text
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/['’]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .split("-")
-    .slice(0, 8)
-    .join("-");
-}
-
 const today = taipeiDate(Date.now());
-const slug = `${today.slice(0, 7)}-${slugify(title)}`;
-const file = path.join(ROOT, "posts", `${slug}.md`);
+const slug = keywordSlug(title);
+const fileName = `${today.slice(0, 7)}-${slug}.md`;
+const file = path.join(ROOT, "posts", fileName);
 if (existsSync(file)) {
-  console.error(`posts/${slug}.md already exists. Pick a different title.`);
+  console.error(`posts/${fileName} already exists. Pick a different title.`);
   process.exit(1);
 }
 
@@ -84,7 +75,7 @@ if (area && !areaIds.includes(area)) {
   process.exit(1);
 }
 
-const fields = { title, date: today, summary: "" };
+const fields = { title, date: today, summary: "", slug, tags: "" };
 if (area) fields.area = area;
 if (isNote) fields.kind = "note";
 if (series) {
@@ -95,8 +86,9 @@ fields.draft = true;
 
 await writeFile(file, setFrontMatter(body, fields));
 
-console.log(`Created posts/${slug}.md`);
-console.log(`It will be published at /writing/${slug}/ once you remove draft: true.`);
+console.log(`Created posts/${fileName}`);
+console.log(`It will be published at /articles/${slug}/ (edit slug: to change that before publishing).`);
+console.log("Fill in tags: with 2 to 4 topics; the ones in use are listed in data/tags.json.");
 if (series) console.log(`Series "${series}", part ${fields.series_part}.`);
 console.log("\nNext:");
 console.log("  node scripts/post.mjs preview    live preview, rebuilt on every save");

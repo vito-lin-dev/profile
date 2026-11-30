@@ -5,6 +5,8 @@ summary: "PagedAttention as virtual memory, copy-on-write prefix sharing, and al
 linkedin: https://www.linkedin.com/feed/update/urn:li:share:7488609697684717568/
 area: serving
 kind: note
+slug: vllm-pagedattention-paper-notes
+tags: "paper-notes, vllm, llm-serving, kv-cache"
 ---
 
 <!--
@@ -44,3 +46,8 @@ Scheduling is FCFS, to prevent starvation. Eviction is all-or-nothing: when memo
 The through-line of the paper is that none of these ideas are new — paging, copy-on-write, FCFS with preemption are all textbook OS material. What vLLM did was notice that the KV cache has exactly the allocation pattern operating systems spent fifty years learning to manage, and apply the known solutions.
 
 ![vllm_flashattention](../../assets/vllm_flashattention.webp)
+
+## References
+
+- [Efficient Memory Management for Large Language Model Serving with PagedAttention](https://arxiv.org/abs/2309.06180) — Kwon et al., SOSP '23 ([ACM DOI](https://doi.org/10.1145/3600006.3613165))
+- [vllm-project/vllm](https://github.com/vllm-project/vllm) — the code on GitHub

@@ -19,14 +19,18 @@ scripts/render/               one module per page type
   context.mjs                 shared data: profile, GitHub data, projects, base URL
   layout.mjs                  page shell, canonical URL, Open Graph, JSON-LD
   components.mjs              project cards, diff sizes, totals, post lists
-  home.mjs  writing.mjs  oss.mjs  about.mjs  misc.mjs (404, RSS, sitemap)
-  social.mjs                  social-card HTML and LinkedIn drafts
+  home.mjs  articles.mjs (index, tag pages, article pages)  oss.mjs  about.mjs
+  misc.mjs                    404, RSS, sitemap
+  social.mjs                  social-card and thumbnail HTML, LinkedIn drafts
 scripts/lib/                  pure helpers, covered by scripts/test/
   markdown.mjs  highlight.mjs  front-matter.mjs  linkedin.mjs  contributions.mjs
   posts.mjs  image-size.mjs  feed-html.mjs  icons.mjs  chrome.mjs  to-webp.mjs
+  slug.mjs  related.mjs  legacy.mjs (old /writing/ addresses → redirects)
+data/tags.json        ← tag names and one-line descriptions (tag pages, thumbnails)
+assets/thumbs/        ← one 320×180 SVG drawing per article, named <slug>.svg (list thumbnails)
 scripts/post.mjs              writing and publishing: new, preview, publish, linkedin
 scripts/fetch-github.mjs      GitHub API → data/github.json
-scripts/og-images.mjs         per-post social cards via headless Chrome / Edge
+scripts/og-images.mjs         per-post social cards and list thumbnails via headless Chrome / Edge
 scripts/check-site.mjs        pre-deploy checks (URLs, JSON-LD, links, verification file)
 scripts/new-post.mjs          start a post: slug, date, front matter (post.mjs new calls it)
 scripts/linkedin-meta.mjs     LinkedIn URL → normalized `linkedin:` (and date)
@@ -66,9 +70,24 @@ converts PNG and JPEG to WebP (with the local Chrome or Edge) and updates the po
 
 Front matter: `title` and `date` are required. `summary` is what people read in the
 list, the RSS feed, Google results and the social card text — write it for a stranger.
-Optional: `linkedin`, `series` + `series_part`, `featured: true`, `updated`, `area`,
-`kind: note` (filed under Notes instead of Investigations), `prs` (PR URLs shown at the
-top of the post with live status), `draft: true`.
+`slug` is the address, `/articles/<slug>/`: keywords, set by `post.mjs new` from the
+title, never changed after publishing. `tags` (2 to 4, comma-separated, names in
+`data/tags.json`) put the post on its topic pages and choose its two "Related
+articles". Optional: `linkedin`, `series` + `series_part`, `featured: true`,
+`updated`, `area`, `kind: note` (filed under Notes instead of Investigations), `prs`
+(PR URLs shown at the top of the post with live status), `draft: true`.
+
+A post ends with `## References`: the docs, papers and code it builds on. Those
+links also go into the page's `BlogPosting` JSON-LD as `citation`. Each article page
+also carries a `BreadcrumbList`, and `check-site` fails a page with more or fewer
+than one `<h1>` or a post whose headings skip a level.
+
+**Addresses.** Articles live at `/articles/<slug>/`. Until November 2026 they lived
+at `/writing/<file name>/`; every one of those addresses (listed in
+`scripts/published-urls.txt`) is now a redirect page — immediate meta refresh plus a
+canonical link, which Google treats as a permanent redirect — so links on LinkedIn
+and in search results keep working. The RSS feed keeps the old address as those
+posts' `<guid>`, so feed readers do not show them as new.
 
 Markdown subset: `##`/`###` headings, paragraphs, **bold**, *italic*, `code`, links,
 bullet and numbered lists (not nested), blockquotes, images, fenced code, GFM pipe
@@ -182,7 +201,7 @@ Awesome; licences listed there). Project logos are the organisations' GitHub
 avatars, downloaded by `fetch-github.mjs` into `data/avatars/`.
 
 Pages: the homepage is an introduction plus two short panels (open source, selected
-writing). Details live one click away: `/oss/` lists every project, and each project
+articles). Details live one click away: `/oss/` lists every project, and each project
 has its own page (`/oss/<owner>-<repo>/`) with every pull request, its size and its
 status. `assets/og-image.png` is the social card for non-post pages; each post gets
 its own from `scripts/og-images.mjs`.

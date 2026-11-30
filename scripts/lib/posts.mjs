@@ -14,7 +14,7 @@ import { imageSize } from "./image-size.mjs";
  * Image paths a post may use for files in assets/. Any of them works, so you
  * can write whichever your editor previews correctly:
  *   ../assets/x.webp      relative to posts/ (VS Code's Markdown preview shows it)
- *   ../../assets/x.webp   relative to the published page /writing/<slug>/
+ *   ../../assets/x.webp   relative to the published page /articles/<slug>/
  *   assets/x.webp or /assets/x.webp
  */
 const ASSET_SRC = /^(?:\.\.\/\.\.\/|\.\.\/|\/)?assets\/(.+)$/;
@@ -22,8 +22,11 @@ const ASSET_SRC = /^(?:\.\.\/\.\.\/|\.\.\/|\/)?assets\/(.+)$/;
 /**
  * Points every <img> at assets/ through the site's base path and adds its
  * width and height, so the browser reserves the space before it loads.
+ * Also returns the post's images as paths in the repository (assets/x.webp),
+ * in order; the first one becomes the post's thumbnail.
  */
 async function resolveImages(html, { rootDir, assetUrl, file }) {
+  const images = [];
   const tags = [...html.matchAll(/<img src="([^"]+)"/g)];
   for (const [tag, src] of tags) {
     const m = src.match(ASSET_SRC);
@@ -35,10 +38,42 @@ async function resolveImages(html, { rootDir, assetUrl, file }) {
     } catch {
       console.warn(`posts/${file}: image not found: assets/${m[1]}`);
     }
+    if (size) images.push(`assets/${decodeURIComponent(m[1])}`);
     const dims = size ? ` width="${size.width}" height="${size.height}"` : "";
     html = html.replace(tag, `<img src="${assetUrl}${m[1]}"${dims}`);
   }
-  return html;
+  return { html, images };
+}
+
+/** A tag is a lowercase slug: "cuda", "llm-serving". */
+const TAG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** The `tags:` front matter as a list of slugs; anything else is reported and dropped. */
+function postTags(value, file) {
+  const items = String(value || "").split(/[\s,]+/).filter(Boolean).map((x) => x.toLowerCase());
+  for (const bad of items.filter((x) => !TAG.test(x))) console.warn(`posts/${file}: tag "${bad}" is not a lowercase slug, ignored`);
+  return [...new Set(items.filter((x) => TAG.test(x)))];
+}
+
+/**
+ * The URL slug: `slug:` from the front matter, or else the file name without
+ * its date prefix (posts/2026-11-kv-cache-sizing.md → kv-cache-sizing).
+ * The slug is the post's address, so it should hold the words people search for.
+ */
+export function slugOf(meta, file) {
+  if (meta.slug) return String(meta.slug);
+  return file.replace(/\.md$/, "").replace(/^\d{4}-\d{2}-/, "");
+}
+
+/**
+ * Links listed under a "## References" heading, as { title, url }. They are
+ * the sources a post builds on, and go into its structured data as citations.
+ */
+export function referencesOf(body) {
+  const section = body.split(/^## References\s*$/m)[1];
+  if (!section) return [];
+  const until = section.split(/^## /m)[0];
+  return [...until.matchAll(/^\s*[-*] \[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/gm)].map((m) => ({ title: m[1], url: m[2] }));
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -77,7 +112,8 @@ export async function loadPosts({ dir, includeDrafts = false, rootDir = path.dir
       console.warn(`skipped posts/${file}: no title in front matter`);
       continue;
     }
-    const slug = meta.slug || file.replace(/\.md$/, "");
+    const slug = slugOf(meta, file);
+    const { html, images } = await resolveImages(markdown(body), { rootDir, assetUrl, file });
 
     // Any LinkedIn URL shape is accepted and normalized to the feed/update permalink.
     let linkedin = "";
@@ -102,8 +138,14 @@ export async function loadPosts({ dir, includeDrafts = false, rootDir = path.dir
       prs: postPrs(meta.prs, file),
       area: meta.area || "",
       draft: Boolean(meta.draft),
-      url: `writing/${slug}/`,
-      html: await resolveImages(markdown(body), { rootDir, assetUrl, file }),
+      tags: postTags(meta.tags, file),
+      // The file name without .md. Posts published before the move to
+      // /articles/ lived at /writing/<file name>/; build.mjs redirects those.
+      file: file.replace(/\.md$/, ""),
+      url: `articles/${slug}/`,
+      html,
+      image: images[0] || "",
+      references: referencesOf(body),
       words: body.split(/\s+/).filter(Boolean).length,
     });
   }

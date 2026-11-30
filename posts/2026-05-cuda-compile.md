@@ -5,6 +5,8 @@ summary: "Between a .cu file and Tensor Cores sits a multi-stage compiler pipeli
 linkedin: https://www.linkedin.com/feed/update/urn:li:activity:7458898170488500224/
 area: systems
 kind: note
+slug: cuda-compilation-ptx-sass-pipeline
+tags: "cuda, compilers"
 ---
 
 Between your `.cu` file and Tensor Cores, there is a high-stakes translation task happening inside the compiler process.
@@ -56,3 +58,9 @@ Sometimes the `nvcc` compiler is too conservative, so power users inject inline 
 GPU performance isn't just about the algorithms you write in C++ — it's about how gracefully those algorithms survive the translation from virtual PTX to physical SASS.
 
 ![The CUDA compilation pipeline: CUDA C++ to PTX to ptxas to SASS](../../assets/cuda_compile.webp)
+
+## References
+
+- [NVIDIA CUDA Compiler Driver NVCC](https://docs.nvidia.com/cuda/cuda-compiler-driver-nvcc/) — NVIDIA, the compilation phases and fatbins
+- [Parallel Thread Execution ISA](https://docs.nvidia.com/cuda/parallel-thread-execution/index.html) — NVIDIA, the PTX reference
+- [CUDA Binary Utilities](https://docs.nvidia.com/cuda/cuda-binary-utilities/index.html) — NVIDIA, cuobjdump and nvdisasm for reading SASS

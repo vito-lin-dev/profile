@@ -1,0 +1,58 @@
+{
+  "cuda": {
+    "name": "CUDA",
+    "description": "Writing and reasoning about CUDA kernels: the programming model, memory, and what the compiler does with your code."
+  },
+  "gpu-architecture": {
+    "name": "GPU architecture",
+    "description": "How NVIDIA GPUs execute work: SMs, warps, SIMT, scheduling, and the hardware units behind them."
+  },
+  "gpu-memory": {
+    "name": "GPU memory",
+    "description": "Where GPU memory goes: the on-chip hierarchy for kernels, and the allocator and budgets in LLM serving."
+  },
+  "gpu-optimization": {
+    "name": "GPU optimization",
+    "description": "Making GPU code faster: data reuse, tiling, occupancy, and distributing work evenly across SMs."
+  },
+  "gemm": {
+    "name": "GEMM",
+    "description": "Matrix multiplication on the GPU, the operation most deep-learning time is spent in, and how fast kernels are built."
+  },
+  "compilers": {
+    "name": "Compilers",
+    "description": "The path from source code to GPU instructions: PTX, ptxas, SASS, and compilers that target them."
+  },
+  "rust": {
+    "name": "Rust",
+    "description": "Rust in GPU and systems work."
+  },
+  "vllm": {
+    "name": "vLLM",
+    "description": "The vLLM inference engine: how it manages memory, schedules requests, and what its logs really mean."
+  },
+  "llm-serving": {
+    "name": "LLM serving",
+    "description": "Running large language models in production: memory budgets, caching, scheduling, and throughput."
+  },
+  "kv-cache": {
+    "name": "KV cache",
+    "description": "The KV cache that dominates LLM inference memory: how it is sized, paged, shared, and stored."
+  },
+  "pytorch": {
+    "name": "PyTorch",
+    "description": "PyTorch internals met in practice: the CUDA caching allocator, torch.compile, and training code."
+  },
+  "llm-training": {
+    "name": "LLM training",
+    "description": "Training language models, from a 124M-parameter GPT on one GPU to 4D parallelism across thousands."
+  },
+  "paper-notes": {
+    "name": "Paper notes",
+    "description": "Notes on systems papers behind modern LLM serving and training."
+  },
+  "learning": {
+    "name": "Learning",
+    "description": "Resources and ways to learn CUDA and AI infrastructure, including without owning a GPU."
+  }
+}

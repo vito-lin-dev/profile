@@ -45,6 +45,8 @@
   --del:    #f85149;
   --tab:    #f78166;     /* the underline under the current tab */
   --counter-bg: rgba(101, 108, 118, .2);
+  --tag-bg: rgba(56, 139, 253, .1);
+  --tag-bg-hover: rgba(56, 139, 253, .2);
   --tx-strong: #f3f5f8;
   --link-underline: rgba(138, 180, 248, .45);
 
@@ -94,6 +96,8 @@
   --del:    #d1242f;
   --tab:    #fd8c73;
   --counter-bg: rgba(129, 139, 152, .18);
+  --tag-bg: #ddf4ff;
+  --tag-bg-hover: #b6e3ff;
   --tx-strong: #1f2328;
   --link-underline: rgba(9, 105, 218, .4);
 
@@ -230,7 +234,7 @@ h1, h2, h3, h4 { line-height: 1.25; letter-spacing: -.01em; font-weight: 650; }
 }
 
 main.wrap { padding-top: 3.5rem; padding-bottom: 2rem; }
-/* Reading pages (writing, about, a project's pull requests) use a narrower
+/* Reading pages (articles, about, a project's pull requests) use a narrower
    frame so lines stay short; the homepage and /oss/ keep the wide grid. */
 main.wrap.narrow { max-width: 56rem; }
 
@@ -338,27 +342,99 @@ a.card:hover { border-color: var(--line-2); background: var(--hover); text-decor
 
 .also { margin: 1.25rem 0 0; color: var(--tx-2); font-size: .95rem; }
 
-/* ---------- writing cards and lists ---------- */
+/* ---------- article cards and lists ---------- */
 
 .post-cards { display: grid; gap: 1rem; }
-.post-card { display: block; padding: 1.2rem 1.3rem; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); color: var(--tx); }
+/* Text on the left, the article's thumbnail on the right, as on /articles/. */
+.post-card {
+  display: flex; align-items: flex-start; gap: 1.25rem;
+  padding: 1.2rem 1.3rem; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); color: var(--tx);
+}
+.post-card-text { flex: 1; min-width: 0; }
+@media (max-width: 30rem) {
+  .post-card { gap: .9rem; }
+  .post-card .thumb { width: 5.5rem; }
+  .post-card-text p:not(.meta) { display: none; }
+}
 a.post-card:hover { border-color: var(--line-2); background: var(--hover); text-decoration: none; color: var(--tx); }
 .post-card h3 { margin: 0; font-size: 1.15rem; line-height: 1.4; color: var(--link); }
 .post-card p { margin: .5rem 0 0; color: var(--tx-2); font-size: .98rem; line-height: 1.6; }
 .post-card .meta { margin-top: .7rem; font-family: var(--mono); font-size: .8rem; color: var(--tx-3); }
 
+/* One article per row: text on the left, thumbnail on the right. The title
+   link's ::after covers the whole row, so the row is one click target; the
+   tag links sit above that layer and stay clickable on their own. */
 .archive { list-style: none; margin: 0; padding: 0; }
-.archive li + li { border-top: 1px solid var(--line); }
-.archive a { display: block; margin: 0 -.75rem; padding: 1.05rem .75rem; border-radius: var(--radius); color: var(--tx); }
-.archive a:hover { text-decoration: none; }
-.archive a:hover { background: var(--hover); }
-.archive a:hover .title { text-decoration: underline; text-underline-offset: .2em; }
-.archive .title { display: block; font-size: 1.12rem; font-weight: 600; line-height: 1.4; color: var(--link); }
-.archive .sum { display: block; margin-top: .35rem; color: var(--tx-2); font-size: .97rem; line-height: 1.6; }
-.archive .title + .meta { margin-top: .2rem; }
-.archive .meta { display: block; margin-top: .45rem; font-family: var(--mono); font-size: .8rem; color: var(--tx-3); }
+.entry {
+  position: relative;
+  display: flex; align-items: flex-start; gap: 1.25rem;
+  margin: 0 -.75rem; padding: 1.1rem .75rem; border-radius: var(--radius);
+}
+.archive .entry + .entry { border-top: 1px solid var(--line); border-top-left-radius: 0; border-top-right-radius: 0; }
+.entry:hover { background: var(--hover); }
+.entry-text { flex: 1; min-width: 0; }
+.entry .title { font-size: 1.12rem; font-weight: 600; line-height: 1.4; color: var(--link); }
+.entry .title::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); }
+.entry .title:hover { text-decoration: none; }
+.entry:hover .title { text-decoration: underline; text-underline-offset: .2em; }
+.entry .title:focus-visible { outline: none; }
+.entry .title:focus-visible::after { outline: 2px solid var(--link); outline-offset: 2px; }
+.entry .sum { margin: .35rem 0 0; color: var(--tx-2); font-size: .97rem; line-height: 1.6; }
+.entry .meta { margin: .45rem 0 0; font-family: var(--mono); font-size: .8rem; color: var(--tx-3); }
+.entry .tags { position: relative; z-index: 1; margin-top: .6rem; }
 
-/* ---------- writing index ---------- */
+/* Thumbnails are 640×360 images, shown at 160 to 320 CSS pixels wide, so
+   they stay sharp on high-density screens. */
+.thumb {
+  flex: none; display: block;
+  width: 10rem; height: auto; aspect-ratio: 16 / 9; object-fit: cover;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel);
+}
+@media (max-width: 30rem) {
+  .entry { gap: .9rem; }
+  .entry .thumb { width: 5.5rem; }
+  .entry .sum { display: none; }
+}
+
+/* Tags: GitHub's topic pills. */
+.tags { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; margin: 0; padding: 0; }
+.tags a {
+  display: inline-block; padding: .1rem .6rem; border-radius: 2em;
+  background: var(--tag-bg); color: var(--link);
+  font-size: .78rem; font-weight: 500; line-height: 1.6;
+}
+.tags a:hover { background: var(--tag-bg-hover); text-decoration: none; }
+
+/* The row of topics on the articles index and tag pages. */
+.topics ul { display: flex; flex-wrap: wrap; gap: .45rem; list-style: none; margin: 1.4rem 0 0; padding: 0; }
+.topics a {
+  display: inline-flex; align-items: center; gap: .4rem;
+  padding: .25rem .7rem; border: 1px solid var(--line); border-radius: 2em;
+  color: var(--tx); font-size: .88rem;
+}
+.topics a:hover { border-color: var(--line-2); background: var(--hover); text-decoration: none; }
+.topics a[aria-current="page"] { border-color: var(--link); color: var(--link); font-weight: 600; }
+.page-head .label a { color: var(--tx-3); }
+
+/* "Related articles" at the end of a post. */
+.related { margin-top: 3rem; }
+.related h2 { margin: 0 0 1rem; font-size: 1.15rem; }
+.related ul { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; list-style: none; margin: 0; padding: 0; }
+.related-card {
+  position: relative; padding: .75rem; border: 1px solid var(--line); border-radius: var(--radius);
+}
+.related-card:hover { border-color: var(--line-2); background: var(--hover); }
+.related-card .thumb { width: 100%; margin-bottom: .7rem; }
+.related-card .title { display: block; font-weight: 600; line-height: 1.4; }
+.related-card .title::after { content: ""; position: absolute; inset: 0; }
+.related-card .title:hover { text-decoration: none; }
+.related-card:hover .title { text-decoration: underline; text-underline-offset: .2em; }
+.related-card .meta { margin: .4rem 0 0; font-family: var(--mono); font-size: .78rem; color: var(--tx-3); }
+@media (max-width: 30rem) { .related ul { grid-template-columns: 1fr; } }
+
+.article > .tags { margin-top: .9rem; }
+
+/* ---------- articles index ---------- */
 
 .panel-note { color: var(--tx-3); font-size: .92rem; }
 .year { margin: 1.75rem 0 .25rem; }

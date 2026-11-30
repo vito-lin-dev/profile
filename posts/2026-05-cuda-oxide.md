@@ -5,6 +5,8 @@ summary: "cuda-oxide compiles Rust directly to PTX, with no wrappers, DSLs, or F
 linkedin: https://www.linkedin.com/feed/update/urn:li:activity:7460331008706473984/
 area: systems
 kind: note
+slug: cuda-oxide-rust-to-ptx-compiler
+tags: "rust, compilers, cuda"
 ---
 
 I am thrilled to share that I became a contributor to NVIDIA's [cuda-oxide](https://github.com/NVlabs/cuda-oxide).
@@ -16,3 +18,8 @@ As a developer who loves both Rust and CUDA, I couldn't resist contributing to t
 What draws me to it is Rust's compiler-level safety showing up in CUDA — from auto-discovered helpers to hardware-aware ABI mapping. I wholeheartedly hope cuda-oxide can stay high-performance while remaining extremely safe, and see wider official adoption.
 
 ![cuda-oxide, a Rust-to-PTX compiler](../../assets/cuda_oxide.webp)
+
+## References
+
+- [cuda-oxide](https://github.com/NVlabs/cuda-oxide) — NVlabs on GitHub
+- [Parallel Thread Execution ISA](https://docs.nvidia.com/cuda/parallel-thread-execution/index.html) — NVIDIA, the PTX that cuda-oxide emits
