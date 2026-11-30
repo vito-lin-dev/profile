@@ -54,5 +54,17 @@
   "learning": {
     "name": "Learning",
     "description": "Resources and ways to learn CUDA and AI infrastructure, including without owning a GPU."
+  },
+  "llm-d": {
+    "name": "llm-d",
+    "description": "The llm-d inference router: the Endpoint Picker, flow control, and how it sits behind a gateway."
+  },
+  "inference-routing": {
+    "name": "Inference routing",
+    "description": "Choosing which model server gets each request: scoring on queue depth, KV-cache use and prefix cache instead of counting requests."
+  },
+  "kubernetes": {
+    "name": "Kubernetes",
+    "description": "Running GPU and LLM workloads on Kubernetes: gateways, routing and the platform around the model servers."
   }
 }

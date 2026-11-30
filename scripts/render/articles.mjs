@@ -20,7 +20,10 @@ export function tagCounts(posts) {
 
 /** The row of topics at the top of the articles index. */
 function topicRow(posts, current = "") {
+  // On a tag page that tag comes first, so it is in view on a phone, where
+  // the row scrolls sideways.
   const items = tagCounts(posts)
+    .sort((a, b) => (b[0] === current) - (a[0] === current))
     .map(([tag, n]) => {
       const here = tag === current ? ' aria-current="page"' : "";
       return `<li><a href="${tagUrl(tag)}"${here}>${escapeHtml(tagName(tag))} <span class="Counter">${n}</span></a></li>`;

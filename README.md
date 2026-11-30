@@ -193,6 +193,11 @@ end of `<body>` for the button). Without JavaScript the button stays hidden and
 the site is dark. Every text colour passes WCAG AA in both themes, and an axe scan
 of every page is clean in both.
 
+Small screens are handled in one section at the end of `assets/style.css`, in three
+steps (40rem, 30rem, 22.5rem). On a phone the article rows stack with the drawing on
+top at full width, the topic row scrolls sideways, tables keep numbers on one line
+and their row labels in view while they scroll, and links are at least 32px tall.
+
 The stylesheet URL carries a hash of its contents (`style.css?v=…`), so a deploy
 never pairs new HTML with a browser's cached old stylesheet.
 

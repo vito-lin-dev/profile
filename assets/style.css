@@ -351,11 +351,6 @@ a.card:hover { border-color: var(--line-2); background: var(--hover); text-decor
   padding: 1.2rem 1.3rem; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); color: var(--tx);
 }
 .post-card-text { flex: 1; min-width: 0; }
-@media (max-width: 30rem) {
-  .post-card { gap: .9rem; }
-  .post-card .thumb { width: 5.5rem; }
-  .post-card-text p:not(.meta) { display: none; }
-}
 a.post-card:hover { border-color: var(--line-2); background: var(--hover); text-decoration: none; color: var(--tx); }
 .post-card h3 { margin: 0; font-size: 1.15rem; line-height: 1.4; color: var(--link); }
 .post-card p { margin: .5rem 0 0; color: var(--tx-2); font-size: .98rem; line-height: 1.6; }
@@ -389,11 +384,6 @@ a.post-card:hover { border-color: var(--line-2); background: var(--hover); text-
   flex: none; display: block;
   width: 10rem; height: auto; aspect-ratio: 16 / 9; object-fit: cover;
   border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel);
-}
-@media (max-width: 30rem) {
-  .entry { gap: .9rem; }
-  .entry .thumb { width: 5.5rem; }
-  .entry .sum { display: none; }
 }
 
 /* Tags: GitHub's topic pills. */
@@ -571,16 +561,72 @@ a.post-card:hover { border-color: var(--line-2); background: var(--hover); text-
 .prose th, .prose td { padding: .45rem .85rem; border: 1px solid var(--line); text-align: left; vertical-align: top; }
 .prose th { font-weight: 600; }
 .prose tbody tr:nth-child(2n) { background: var(--panel); }
+/* In a table that scrolls sideways, the row labels stay put. A sticky cell
+   loses its collapsed border, so the right edge is drawn as a shadow. */
+.prose th[scope="row"] { position: sticky; left: 0; background: var(--bg); box-shadow: inset -1px 0 var(--line); }
+.prose tbody tr:nth-child(2n) th[scope="row"] { background: var(--panel); }
 .prose .align-center { text-align: center; }
 .prose .align-right { text-align: right; font-variant-numeric: tabular-nums; }
 
-/* ---------- small screens ---------- */
+/* ---------- small screens ----------
+   Three steps: 40rem (large phones, small tablets), 30rem (phones) and
+   22.5rem (the narrowest phones). Everything a phone changes is here. */
+
+@media (max-width: 40rem) {
+  .wrap { padding: 0 1.1rem; }
+  main.wrap { padding-top: 2.25rem; }
+  .page-head h1 { font-size: 1.9rem; }
+  .card-grid { grid-template-columns: 1fr; }
+
+  /* Topics: one row that scrolls sideways and runs off the edge of the
+     screen (which shows there is more), instead of seven rows pushing the
+     articles down. */
+  .topics ul {
+    flex-wrap: nowrap; overflow-x: auto;
+    margin: 1.2rem -1.1rem 0; padding: 0 1.1rem .3rem;
+    scrollbar-width: none;
+  }
+  .topics ul::-webkit-scrollbar { display: none; }
+  .topics li { flex: none; }
+
+  /* Comfortable touch targets: at least 32px tall. */
+  .tags { gap: .5rem; }
+  .tags a { padding: .3rem .75rem; font-size: .82rem; }
+  .topics a { padding: .4rem .8rem; }
+  .toc-inline li + li { margin-top: 0; }
+  .toc-inline a { display: block; padding: .35rem 0; }
+  .page-head .label a { display: inline-block; padding: .4rem 0; }
+
+  /* Tables: tighter cells, and numbers stay on one line (the table scrolls
+     sideways inside its own box instead of breaking "0.30 GiB" in two). */
+  .prose table { font-size: .9rem; }
+  .prose th, .prose td { padding: .4rem .6rem; }
+  .prose td.align-right { white-space: nowrap; }
+}
 
 @media (max-width: 30rem) {
   body { font-size: 1.0625rem; }
+  .prose { font-size: 1.0625rem; line-height: 1.75; }
   .site-nav a { padding: .45rem .5rem; gap: .4rem; }
   .site-nav a .icon { display: none; }
+
+  /* Boxes inside boxes: slimmer gutters, so the text keeps its width. */
+  .panel { --pad-x: .85rem; --pad-y: 1rem; }
+  .card, .area { padding: 1rem; }
+  .post-card { padding: .9rem; }
+
+  /* Article rows and cards stack: the drawing on top at full width (it is
+     unreadable as an 88px thumbnail), then the title, a short summary, the
+     date and the tags. The image follows the text in the HTML, so the
+     column is reversed. */
+  .entry, .post-card { flex-direction: column-reverse; align-items: stretch; gap: .85rem; }
+  .entry { padding-top: 1.25rem; padding-bottom: 1.25rem; }
+  .entry .thumb, .post-card .thumb { width: 100%; }
+  .entry .sum, .post-card-text p:not(.meta) {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+  }
 }
+
 @media (max-width: 22.5rem) {
   .site-nav { gap: 0; }
   .site-nav a { padding: .45rem .4rem; font-size: .95rem; }
@@ -590,11 +636,6 @@ a.post-card:hover { border-color: var(--line-2); background: var(--hover); text-
   .project-head { gap: .9rem; }
   .project-head h1 { font-size: 1.3rem; }
   .avatar.lg { width: 3rem; height: 3rem; }
-  .wrap { padding: 0 1.1rem; }
-  main.wrap { padding-top: 2.25rem; }
-  .prose { font-size: 1.0625rem; line-height: 1.75; }
-  .page-head h1 { font-size: 1.9rem; }
-  .card-grid { grid-template-columns: 1fr; }
 }
 
 @media print {
