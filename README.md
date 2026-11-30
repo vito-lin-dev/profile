@@ -1,30 +1,39 @@
 # vito-lin-dev.github.io/profile
 
-Personal site for Vito Lin. Hand-written HTML and CSS, no JavaScript on the page
-and no npm packages anywhere. Posts are Markdown; a build script that
+Personal site for Vito Lin. Hand-written HTML and CSS, no npm packages anywhere,
+and the only JavaScript is a few lines for the light/dark theme button. Posts are Markdown; a build script that
 uses only Node's standard library turns them into static HTML.
 
 ```
 posts/*.md            ← you write here
-data/profile.json     ← identity, short bio, links
+data/profile.json     ← identity, short bio, About page areas
+data/projects.json    ← your one-line descriptions of the projects you contribute to
 data/github.json      ← generated: repos, pull requests, diff sizes (CI refreshes every 6 hours)
 data/avatars/         ← generated: project logos (GitHub org avatars)
-data/projects.json    ← your one-line descriptions of the projects you contribute to
 templates/base.html   page shell
 assets/style.css      the whole design
-scripts/build.mjs     Markdown → HTML, plus RSS and sitemap
-scripts/fetch-github.mjs      GitHub API → data/github.json
-scripts/lib/contributions.mjs merged / in-review rules for the open-source section
-scripts/lib/icons.mjs         inline SVG icons
-scripts/new-post.mjs          start a post: slug, date, front matter
-scripts/linkedin-meta.mjs     LinkedIn URL → normalized `linkedin:` (and date)
-scripts/og-images.mjs         per-post social cards via headless Chrome
-scripts/import-linkedin.mjs   Shares.csv → posts/*.md drafts
-scripts/check-site.mjs        pre-deploy checks (URLs, JSON-LD, verification file)
-scripts/serve.mjs             local preview at /profile/
 docs/publishing.md    step-by-step: from new post to LinkedIn
-_site/                ← generated, gitignored, deployed by CI
-_linkedin/            ← generated LinkedIn drafts, gitignored, never deployed
+
+scripts/build.mjs             entry point: reads posts, writes every file into _site/
+scripts/render/               one module per page type
+  context.mjs                 shared data: profile, GitHub data, projects, base URL
+  layout.mjs                  page shell, canonical URL, Open Graph, JSON-LD
+  components.mjs              project cards, diff sizes, totals, post lists
+  home.mjs  writing.mjs  oss.mjs  about.mjs  misc.mjs (404, RSS, sitemap)
+  social.mjs                  social-card HTML and LinkedIn drafts
+scripts/lib/                  pure helpers, covered by scripts/test/
+  markdown.mjs  highlight.mjs  front-matter.mjs  linkedin.mjs  contributions.mjs
+  posts.mjs  image-size.mjs  feed-html.mjs  icons.mjs  chrome.mjs  to-webp.mjs
+scripts/post.mjs              writing and publishing: new, preview, publish, linkedin
+scripts/fetch-github.mjs      GitHub API → data/github.json
+scripts/og-images.mjs         per-post social cards via headless Chrome / Edge
+scripts/check-site.mjs        pre-deploy checks (URLs, JSON-LD, links, verification file)
+scripts/new-post.mjs          start a post: slug, date, front matter (post.mjs new calls it)
+scripts/linkedin-meta.mjs     LinkedIn URL → normalized `linkedin:` (and date)
+scripts/import-linkedin.mjs   Shares.csv → posts/*.md drafts
+scripts/serve.mjs             local preview at /profile/
+
+_site/  _linkedin/  .cache/   ← generated, gitignored
 ```
 
 ## Daily use
@@ -33,6 +42,7 @@ _linkedin/            ← generated LinkedIn drafts, gitignored, never deployed
 node scripts/build.mjs            # build published posts into _site/
 node scripts/build.mjs --drafts   # include draft: true, for previewing
 node scripts/check-site.mjs       # the same checks CI runs before deploying
+node --test "scripts/test/*.test.mjs"   # unit tests (CI runs them first)
 node scripts/serve.mjs            # preview at http://localhost:8000/profile/
 ```
 
@@ -41,13 +51,18 @@ deploys `_site/` as a Pages artifact. Build output is never committed.
 
 ## Writing a post
 
-The full checklist is in [docs/publishing.md](docs/publishing.md). In short:
+A post is one Markdown file; no code changes. The full guide is in
+[docs/publishing.md](docs/publishing.md). In short:
 
 ```bash
-node scripts/new-post.mjs "Why a cold vLLM boot gets 256 MiB less KV cache"
-# write posts/YYYY-MM-<slug>.md, remove draft: true, push
-node scripts/linkedin-meta.mjs "<linkedin url>" posts/YYYY-MM-<slug>.md   # after posting on LinkedIn
+node scripts/post.mjs new "Why a cold vLLM boot gets 256 MiB less KV cache"
+node scripts/post.mjs preview      # live preview, rebuilt on every save
+node scripts/post.mjs publish      # checks, WebP, commit, push, wait until live, LinkedIn draft
+node scripts/post.mjs linkedin "<linkedin url>"   # after posting on LinkedIn
 ```
+
+Images go in `assets/` and are written `![alt](../assets/name.png)`; `publish`
+converts PNG and JPEG to WebP (with the local Chrome or Edge) and updates the post.
 
 Front matter: `title` and `date` are required. `summary` is what people read in the
 list, the RSS feed, Google results and the social card text — write it for a stranger.
@@ -57,7 +72,10 @@ top of the post with live status), `draft: true`.
 
 Markdown subset: `##`/`###` headings, paragraphs, **bold**, *italic*, `code`, links,
 bullet and numbered lists (not nested), blockquotes, images, fenced code, GFM pipe
-tables. HTML comments are stripped from the output.
+tables. HTML comments are stripped from the output. Fenced code is highlighted at
+build time for `python`, `c` / `cpp` / `cuda`, `go`, `rust`, `bash` / `sh` /
+`console`, `yaml`, `json` and `diff`; other languages stay plain. The RSS feed
+carries each post's full text.
 
 Pull requests need no editing at all: CI fetches them every day. To describe a project
 or feature it on the homepage, edit `data/projects.json`.
@@ -116,7 +134,7 @@ not a copy, and not a teaser.
 3. Do not paste the URL in the post body. Say "full writeup on my site" instead, and
    keep the actual link in your **profile's Featured section, website field and About
    section** — those are not feed content, so no reach cost.
-4. Run `node scripts/linkedin-meta.mjs "<linkedin url>" posts/<file>.md` and push.
+4. Run `node scripts/post.mjs linkedin "<linkedin url>"` (it commits and offers to push).
    The article header then links back as *Discussion on LinkedIn*, closing the loop.
 
 **On the reach penalty, the evidence conflicts and you should know that.** Several 2026
@@ -138,12 +156,23 @@ Two structural things that beat any posting tactic:
 
 ## Design notes
 
-One dark theme, tuned for long reading: off-white text on a blue-grey background,
-18px body text with generous line height, and each part of a page in its own softly
-bordered panel. Merged / open / added / removed use GitHub's purple, green and red,
-because engineers already read those colours that way. System fonts only, no
-JavaScript. Colours are the token block at the top of `assets/style.css`; every
-text colour passes WCAG AA on every surface it sits on.
+One dark theme, modelled on GitHub's (Primer) so it reads like the place its
+readers already spend their day: the same background, borders, link blue, and
+purple / green / red for merged, open, added and removed. Sections are GitHub
+"Box"es (bordered, with a tinted header strip), the navigation uses repository-style
+tabs with counters and an orange underline, and post bodies follow GitHub's
+Markdown styling (rule under h2, tinted code, zebra tables). Type stays larger than
+GitHub's (18px body, generous line height) because the pages are for reading.
+System fonts only. Colours are the token block at the top of `assets/style.css`:
+dark tokens, and a `:root[data-theme="light"]` block with GitHub's light colours.
+The site follows the system's light/dark setting (`prefers-color-scheme`), live.
+The sun/moon button in the header overrides it and remembers the choice in
+`localStorage`; picking the theme the system already uses clears the saved choice,
+so the site follows the system again. The script is inline in `templates/base.html` (one part in
+`<head>` so the right theme applies before the first paint, one part at the
+end of `<body>` for the button). Without JavaScript the button stays hidden and
+the site is dark. Every text colour passes WCAG AA in both themes, and an axe scan
+of every page is clean in both.
 
 The stylesheet URL carries a hash of its contents (`style.css?v=…`), so a deploy
 never pairs new HTML with a browser's cached old stylesheet.

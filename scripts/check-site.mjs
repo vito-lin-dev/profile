@@ -15,6 +15,8 @@
  *   5. Every og:image a page points at exists (run og-images.mjs before this).
  *   6. Every internal link and image (href/src under the site's base path)
  *      points at a file that exists.
+ *   7. Warns (without failing) about images over 300 KB, which are slow on a
+ *      phone. Convert them to WebP; docs/publishing.md says how.
  */
 
 import { readFile, readdir, stat } from "node:fs/promises";
@@ -173,6 +175,27 @@ for (const file of pages) {
     if (!posting) fail(`${rel}: no BlogPosting JSON-LD`);
     else if (posting.author?.["@id"] !== PERSON_ID) fail(`${rel}: BlogPosting author does not point at ${PERSON_ID}`);
   }
+}
+
+/* ---------- 7. heavy images (a warning, not a failure) ---------- */
+
+const IMAGE_WARN_BYTES = 300 * 1024;
+const warnings = [];
+for (const file of await (async function walk(dir) {
+  const found = [];
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) found.push(...(await walk(full)));
+    else if (/\.(png|jpe?g|webp|gif)$/i.test(entry.name)) found.push(full);
+  }
+  return found;
+})(path.join(OUT, "assets"))) {
+  const { size } = await stat(file);
+  if (size > IMAGE_WARN_BYTES) warnings.push(`${path.relative(OUT, file)} is ${Math.round(size / 1024)} KB`);
+}
+if (warnings.length) {
+  console.warn(`check-site: ${warnings.length} large image${warnings.length === 1 ? "" : "s"} (over 300 KB; slow on phones):`);
+  for (const message of warnings) console.warn(`  - ${message}`);
 }
 
 /* ---------- report ---------- */

@@ -41,4 +41,4 @@ This defines how your workload maps to hardware.
 
 CUDA is not just about parallelism. It's about execution structure.
 
-![The CUDA execution model: threads, warps, blocks, and grids](../../assets/cuda_execution_model.jpeg)
+![The CUDA execution model: threads, warps, blocks, and grids](../../assets/cuda_execution_model.webp)

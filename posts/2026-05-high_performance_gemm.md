@@ -37,4 +37,4 @@ In my own GEMM implementations, I typically load fragments of tile A and tile B 
 
 In testing, using 1D tiling with register reuse achieved roughly **2.5×–3×** higher performance compared to using shared memory alone. At the same time, memory bandwidth utilization improved by nearly **2.5×–3.5×**, because the kernel was able to perform more computation per byte loaded from memory.
 
-![Global memory to shared memory to register data flow in high-performance CUDA GEMM](../../assets/high_performance_cuda_gemm.jpeg)
+![Global memory to shared memory to register data flow in high-performance CUDA GEMM](../../assets/high_performance_cuda_gemm.webp)

@@ -17,10 +17,19 @@
 <meta name="twitter:image" content="{{ogimage}}">
 <meta name="twitter:card" content="{{twittercard}}">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0e1116">
+<meta name="theme-color" content="#010409">
 <link rel="alternate" type="application/rss+xml" title="{{sitename}}" href="{{root}}feed.xml">
 <link rel="icon" href="{{root}}assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{{root}}assets/style.css?v={{cssversion}}">
+<script>
+  // Pick the theme before the page paints, so it never flashes the wrong one:
+  // a choice made with the theme button wins, otherwise follow the system.
+  try {
+    var saved = localStorage.getItem("theme");
+    var systemLight = matchMedia("(prefers-color-scheme: light)").matches;
+    if (saved === "light" || (saved !== "dark" && systemLight)) document.documentElement.dataset.theme = "light";
+  } catch (e) {}
+</script>
 {{jsonld}}
 </head>
 <body>
@@ -30,13 +39,14 @@
   <div class="wrap header-inner">
     <a class="brand" href="{{root}}"><span class="brand-mark" aria-hidden="true">V</span>{{name}}</a>
     <nav class="site-nav" aria-label="Sections">
-      <a href="{{root}}writing/"{{navwriting}}>Writing</a>
-      <a href="{{root}}oss/"{{navoss}}>Open source</a>
-      <a href="{{root}}about/"{{navabout}}>About</a>
+      <a href="{{root}}oss/"{{navoss}}>{{icon:repo}}Open source <span class="Counter">{{projectcount}}</span></a>
+      <a href="{{root}}writing/"{{navwriting}}>{{icon:book}}Writing <span class="Counter">{{postcount}}</span></a>
+      <a href="{{root}}about/"{{navabout}}>{{icon:person}}About</a>
     </nav>
     <div class="header-social">
       <a class="icon-link" href="{{github}}" rel="me" title="GitHub">{{icon:github:GitHub}}</a>
       <a class="icon-link" href="{{linkedin}}" rel="me" title="LinkedIn">{{icon:linkedin:LinkedIn}}</a>
+      <button class="theme-toggle" type="button" hidden>{{icon:sun}}{{icon:moon}}</button>
     </div>
   </div>
 </header>
@@ -55,5 +65,56 @@
     </p>
   </div>
 </footer>
+<script>
+  // The theme button. Until it is pressed the site follows the system theme,
+  // live. Pressing it saves a choice; choosing the system's own theme clears
+  // the saved choice, so the site goes back to following the system.
+  (function () {
+    var root = document.documentElement;
+    var button = document.querySelector(".theme-toggle");
+    var themeColor = document.querySelector('meta[name="theme-color"]');
+    var system = matchMedia("(prefers-color-scheme: light)");
+
+    function systemTheme() {
+      return system.matches ? "light" : "dark";
+    }
+
+    function savedTheme() {
+      try { return localStorage.getItem("theme"); } catch (e) { return null; }
+    }
+
+    function save(theme) {
+      try {
+        if (theme === systemTheme()) localStorage.removeItem("theme");
+        else localStorage.setItem("theme", theme);
+      } catch (e) {}
+    }
+
+    function show(theme) {
+      if (theme === "light") root.dataset.theme = "light";
+      else delete root.dataset.theme;
+      var next = theme === "light" ? "dark" : "light";
+      button.setAttribute("aria-label", "Switch to " + next + " theme");
+      button.title = "Switch to " + next + " theme";
+      themeColor.content = theme === "light" ? "#f6f8fa" : "#010409";
+    }
+
+    show(root.dataset.theme === "light" ? "light" : "dark");
+    button.hidden = false;
+
+    button.addEventListener("click", function () {
+      var theme = root.dataset.theme === "light" ? "dark" : "light";
+      show(theme);
+      save(theme);
+    });
+
+    // The system switched (for example at sunset): follow it, unless the
+    // reader picked a theme with the button.
+    system.addEventListener("change", function () {
+      var saved = savedTheme();
+      if (saved !== "light" && saved !== "dark") show(systemTheme());
+    });
+  })();
+</script>
 </body>
 </html>

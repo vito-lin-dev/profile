@@ -15,4 +15,4 @@ As a developer who loves both Rust and CUDA, I couldn't resist contributing to t
 
 What draws me to it is Rust's compiler-level safety showing up in CUDA — from auto-discovered helpers to hardware-aware ABI mapping. I wholeheartedly hope cuda-oxide can stay high-performance while remaining extremely safe, and see wider official adoption.
 
-![cuda-oxide, a Rust-to-PTX compiler](../../assets/cuda_oxide.jpeg)
+![cuda-oxide, a Rust-to-PTX compiler](../../assets/cuda_oxide.webp)

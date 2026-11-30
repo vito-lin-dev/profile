@@ -1,0 +1,9 @@
+# Store text files with LF line endings in the repository. Each machine checks
+# them out its own way (core.autocrlf), so Windows and macOS edits never show
+# up as whole-file line-ending diffs.
+* text=auto
+
+# Binary assets: never touch.
+*.png binary
+*.jpg binary
+*.jpeg binary

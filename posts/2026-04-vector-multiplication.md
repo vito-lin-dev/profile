@@ -29,4 +29,4 @@ Tiling transforms memory-bound problems into compute-efficient ones. True CUDA p
 
 Source code: [github.com](https://github.com/vito-lin-dev/cuda_practice/blob/c02461ac138991013db307f3a4095378163bdfe0/LeetGPU/Matrix_Multiplication.cu)
 
-![Shared-memory tiling for CUDA matrix multiplication](../../assets/matrix_multiplication.jpeg)
+![Shared-memory tiling for CUDA matrix multiplication](../../assets/matrix_multiplication.webp)

@@ -98,4 +98,6 @@ await writeFile(file, setFrontMatter(body, fields));
 console.log(`Created posts/${slug}.md`);
 console.log(`It will be published at /writing/${slug}/ once you remove draft: true.`);
 if (series) console.log(`Series "${series}", part ${fields.series_part}.`);
-console.log("Preview with: node scripts/build.mjs --drafts && node scripts/serve.mjs");
+console.log("\nNext:");
+console.log("  node scripts/post.mjs preview    live preview, rebuilt on every save");
+console.log("  node scripts/post.mjs publish    checks, commits and pushes it when it is ready");

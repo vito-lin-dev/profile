@@ -7,6 +7,9 @@
  * The site lives under /profile/ in production, so every link in the HTML starts
  * with /profile/. This server maps that prefix onto _site/, which a plain
  * `python3 -m http.server` run inside _site/ cannot do.
+ *
+ * Another port: PORT=8001 node scripts/serve.mjs (PowerShell: $env:PORT=8001).
+ * Nothing is cached, so a refresh after a rebuild always shows the new files.
  */
 
 import { createServer } from "node:http";
@@ -29,6 +32,9 @@ const TYPES = {
   ".png": "image/png",
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
+  ".gif": "image/gif",
+  ".webp": "image/webp",
+  ".json": "application/json; charset=utf-8",
   ".txt": "text/plain; charset=utf-8",
 };
 
@@ -55,9 +61,21 @@ createServer(async (req, res) => {
   const served = file ?? path.join(OUT, "404.html");
   try {
     const body = await readFile(served);
-    res.writeHead(file ? 200 : 404, { "Content-Type": TYPES[path.extname(served)] || "application/octet-stream" });
+    res.writeHead(file ? 200 : 404, {
+      "Content-Type": TYPES[path.extname(served)] || "application/octet-stream",
+      "Cache-Control": "no-store",
+    });
     res.end(body);
   } catch {
     res.writeHead(404).end("not found — did you run node scripts/build.mjs?");
   }
-}).listen(PORT, () => console.log(`Serving _site/ at http://localhost:${PORT}${BASE}`));
+})
+  .on("error", (err) => {
+    if (err.code !== "EADDRINUSE") throw err;
+    console.error(`Port ${PORT} is already in use, most likely by a preview that is still running.`);
+    console.error("Either stop that one (Ctrl+C in its window), or use another port:");
+    console.error(`  PowerShell:  $env:PORT=${PORT + 1}; node scripts/serve.mjs`);
+    console.error(`  bash / zsh:  PORT=${PORT + 1} node scripts/serve.mjs`);
+    process.exit(1);
+  })
+  .listen(PORT, () => console.log(`Serving _site/ at http://localhost:${PORT}${BASE}`));

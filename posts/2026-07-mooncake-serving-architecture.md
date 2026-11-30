@@ -29,4 +29,4 @@ Evaluated on two SLOs â€” TTFT for prefill latency, TBT for decode smoothness â€
 
 The paper really inspired me, and it makes me want to dig into the Mooncake codebase. I might start reading the repo right now.
 
-![trading_more_storage_for_less_computation](../../assets/trading_more_storage_for_less_computation.png)
+![trading_more_storage_for_less_computation](../../assets/trading_more_storage_for_less_computation.webp)

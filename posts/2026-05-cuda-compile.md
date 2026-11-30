@@ -55,4 +55,4 @@ Sometimes the `nvcc` compiler is too conservative, so power users inject inline 
 
 GPU performance isn't just about the algorithms you write in C++ — it's about how gracefully those algorithms survive the translation from virtual PTX to physical SASS.
 
-![The CUDA compilation pipeline: CUDA C++ to PTX to ptxas to SASS](../../assets/cuda_compile.jpeg)
+![The CUDA compilation pipeline: CUDA C++ to PTX to ptxas to SASS](../../assets/cuda_compile.webp)

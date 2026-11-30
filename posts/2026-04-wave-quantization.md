@@ -67,4 +67,4 @@ The Stream-K idea is to not assign leftover tiles as independent CTAs. Instead, 
 
 GPU performance isn't just parallelism and memory optimization — it's also **perfect work distribution**.
 
-![Wave quantization: a partial last wave leaving SMs idle](../../assets/wave_quantization.jpeg)
+![Wave quantization: a partial last wave leaving SMs idle](../../assets/wave_quantization.webp)

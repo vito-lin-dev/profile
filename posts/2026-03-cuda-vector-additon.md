@@ -30,4 +30,4 @@ Performance in CUDA is heavily tied to memory allocation, CPU ↔ GPU transfer, 
 
 Source code: [cuda_add.cu](https://github.com/vito-lin-dev/cuda_practice/blob/82f8a9a7098007508bf54f7bc47c8d1e2aaa730d/cuda_add.cu)
 
-![Vector addition running on the GPU](../../assets/cuda_vector_addition.jpeg)
+![Vector addition running on the GPU](../../assets/cuda_vector_addition.webp)

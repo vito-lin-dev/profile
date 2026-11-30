@@ -37,4 +37,4 @@ Cached, optimized for spatial locality. Useful for irregular access patterns.
 
 CUDA performance is not compute-bound — it's memory-bound. Optimization is more about controlling how data moves than about how much you parallelize.
 
-![The CUDA memory hierarchy: registers, shared memory, and global memory](../../assets/cuda_memory_model.jpeg)
+![The CUDA memory hierarchy: registers, shared memory, and global memory](../../assets/cuda_memory_model.webp)

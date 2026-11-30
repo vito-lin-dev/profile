@@ -1,65 +1,137 @@
 # 發文流程
 
-網站先上線，LinkedIn 後發。LinkedIn 在第一次抓到網址時就會快取預覽圖和標題，網站還沒上線就分享，預覽會是空的或錯的。
+新增一篇文章只需要一個 Markdown 檔，不用改程式碼。整個流程是四個指令：
+
+```bash
+node scripts/post.mjs new "How the Endpoint Picker scores a pod"   # 1. 建立
+node scripts/post.mjs preview                                      # 2. 邊寫邊看
+node scripts/post.mjs publish                                      # 3. 上線
+node scripts/post.mjs linkedin "<LinkedIn 貼文網址>"                # 4. 回填 LinkedIn 連結
+```
+
+順序是網站先上線，LinkedIn 後發。LinkedIn 第一次抓到網址時就會快取預覽圖和標題，網站還沒上線就分享，預覽會是空的或錯的。
 
 ## 1. 建立文章
 
 ```bash
-node scripts/new-post.mjs "How the Endpoint Picker scores a pod"
-node scripts/new-post.mjs "How the Endpoint Picker scores a pod" --series "Inside the llm-d Endpoint Picker"
+node scripts/post.mjs new "How the Endpoint Picker scores a pod"
+node scripts/post.mjs new "How the Endpoint Picker scores a pod" --series "Inside the llm-d Endpoint Picker"
+node scripts/post.mjs new "Notes on the Llama 3 paper" --note
+node scripts/post.mjs new "Why a cold vLLM boot gets less KV cache" --area serving
 ```
 
-會產生 `posts/YYYY-MM-<slug>.md`，日期是今天（台北時間），並帶 `draft: true`。檔名就是網址 `/writing/YYYY-MM-<slug>/`，發佈後不要改檔名，改了就是一個新網址，舊網址會從 Google 消失（CI 的 check-site 會擋下來）。
+會產生 `posts/YYYY-MM-<slug>.md`，帶 `draft: true`，並用 VS Code 打開（有安裝 `code` 指令的話）。檔名就是網址 `/writing/YYYY-MM-<slug>/`，發佈後不要改檔名，改了就是一個新網址，舊網址會從 Google 消失（CI 的 check-site 會擋下來）。
 
-加 `--series` 時會自動編號，接在同系列既有文章之後。系列文章頁會出現系列目錄，文末有上一篇、下一篇。
+| 選項 | 作用 |
+|---|---|
+| `--series "名稱"` | 加入系列並自動編號，文章頁會有系列目錄和上一篇、下一篇 |
+| `--note` | 放在 Writing 頁的「Notes」區（論文、學習筆記）；不加就是「Investigations」 |
+| `--area serving\|routing\|platform\|systems` | 列在 About 頁對應領域底下當作佐證 |
+
+範本裡的 HTML 註解是寫作提示，建置時會自動移除，可以留著。
 
 ## 2. 寫作與預覽
 
 ```bash
-node scripts/build.mjs --drafts && node scripts/serve.mjs
+node scripts/post.mjs preview
 ```
 
-打開 http://localhost:8000/profile/ 。範本裡的 HTML 註解是寫作提示，建置時會自動移除，不會出現在網頁原始碼。
+建置（包含草稿）、啟動本機伺服器、用瀏覽器打開你最近存檔的那篇草稿。之後每次存檔都會自動重建，在瀏覽器按重新整理就看得到。Ctrl+C 結束。8000 port 被佔用時會自動換下一個。
 
-## 3. 發佈前
+### 圖片
 
-- 填 `summary`：一到兩句，寫給不認識你的人。它同時是列表摘要、RSS、Google 搜尋摘要和 LinkedIn 草稿的內容。
-- 刪掉 `draft: true`。
-- 想放在首頁「Selected writing」就加 `featured: true`。
-- 論文筆記或學習筆記加 `kind: note`（或建立時用 `--note`），會放在 Writing 頁的「Notes」區；不加就是「Investigations」，給原創的追查文章。
-- 文章有討論到 PR（自己的或別人的），加 `prs:` 列出網址，逗號分隔。文章開頭會顯示這些 PR 的狀態和行數，並且自動更新；別人的 PR 會標出作者。
-- 檢查：
+把圖放進 `assets/`，在文章裡這樣寫：
+
+```markdown
+![vLLM 啟動時的記憶體分配](../assets/vllm-memory-budget.png)
+```
+
+`../assets/` 這個寫法在 VS Code 的 Markdown 預覽也看得到圖。PNG、JPEG 直接放就好，publish 時會自動轉成 WebP 並改掉文章裡的路徑，原檔不會被刪，確認沒問題後可以自己刪。寬高會在建置時自動加上，圖片載入時版面不會跳動。單張超過 300 KB 會出現警告，通常裁掉多餘的部分就夠了。
+
+### 程式碼區塊
+
+在 ``` 後面寫語言，建置時會上色：`python`、`c` / `cpp` / `cuda`、`go`、`rust`、`bash` / `sh` / `console`、`yaml`、`json`、`diff`。其他語言照樣顯示，只是不上色。
+
+### front matter
+
+| 欄位 | 說明 |
+|---|---|
+| `title` | 寫結論，不寫主題。搜尋的人帶著症狀來，不是好奇心 |
+| `summary` | 一到兩句，寫給不認識你的人。同時是列表摘要、RSS、Google 搜尋摘要和 LinkedIn 草稿 |
+| `featured: true` | 放在首頁「Selected writing」 |
+| `prs:` | 文章討論到的 PR 網址，逗號分隔。文章開頭會顯示狀態和行數，並自動更新；別人的 PR 會標出作者 |
+| `updated:` | 有實質修改時的日期 YYYY-MM-DD |
+
+`date` 和 `draft` 不用自己改，publish 會處理。
+
+## 3. 上線
 
 ```bash
-node scripts/build.mjs && node scripts/check-site.mjs
+node scripts/post.mjs publish
 ```
 
-## 4. 推上線
+不帶檔名時，會問你是不是要發佈最近存檔的那篇草稿；也可以直接指定 `node scripts/post.mjs publish posts/<檔名>.md`。它依序做這些事，任何一步失敗就停下來，文章會恢復成草稿：
 
-commit 後 push 到 `main`。CI 會抓最新的 GitHub 資料、建置、產生這篇的社群預覽圖、跑檢查，然後部署。到 Actions 頁面確認成功，再打開文章網址確認。
+1. 檢查文章是否寫完：`title`、`summary` 不能空白，範本的示範文字不能還留著，引用的圖片要存在，`prs:` 的每個網址格式正確而且 PR 真的存在（CI 不會擋錯誤的 `prs:`，只會在文章裡顯示一個壞掉的連結，所以在這裡檢查）。
+2. PNG、JPEG 轉成 WebP，文章裡的路徑一起改掉。
+3. 刪掉 `draft: true`，`date` 改成今天（台北時間）。
+4. 跑 CI 會跑的所有檢查：單元測試、建置、社群預覽圖、`check-site --live`（和線上目前的 sitemap 比對，跟 CI 一樣）。
+5. 只 commit 這篇文章和它用到的圖片，工作目錄裡其他還沒 commit 的修改不會被帶進去。
+6. 問你要不要 push（push 到 `main` 就是部署）。按 Enter 就是要。不在 `main` 分支時不會 push，只會提醒你。
+7. push 之後每 15 秒檢查一次文章網址，上線了會告訴你（通常 1 到 3 分鐘）。部署進度也可以在 GitHub 的 Actions 頁面看。
+8. 印出 LinkedIn 草稿，並複製到剪貼簿。
 
-## 5. 發 LinkedIn
+## 4. 發 LinkedIn，回填連結
 
-本機建置後，每一篇已發佈、還沒有 `linkedin:` 欄位的文章，都會在 `_linkedin/<slug>.txt` 產生一份草稿（標題、摘要、系列、文章連結）。以它為起點改寫成能獨立閱讀的貼文，再發到 LinkedIn。
+網站上線後，以剪貼簿裡的草稿為起點，改寫成能獨立閱讀的貼文再發出。草稿檔在 `_linkedin/<slug>.txt`，每篇還沒有 `linkedin:` 欄位的已發佈文章都會有一份。
+
+發出後在 LinkedIn 貼文上按「複製連結」，然後：
+
+```bash
+node scripts/post.mjs linkedin "<複製的網址>"
+```
+
+它會把連結寫進最新一篇還沒有 LinkedIn 連結的文章（要指定別篇就在最後加檔名），commit，然後問你要不要 push。任何形式的 LinkedIn 網址都可以，會統一存成 `https://www.linkedin.com/feed/update/urn:li:<activity|share>:<id>/`。上線後文章頁會出現「Discussion on LinkedIn」。
 
 如果 LinkedIn 顯示的預覽圖不對，用 LinkedIn Post Inspector 貼文章網址，強制它重新抓取。
 
-## 6. 回填 LinkedIn 連結
+先發 LinkedIn、後補文章的情況（例如舊文章），用 `node scripts/linkedin-meta.mjs "<網址>" posts/<檔名>.md --date`，會把文章日期設成 LinkedIn 的發文日期。
 
-在 LinkedIn 貼文上按「複製連結」，然後：
+## 改已發佈的文章
 
-```bash
-node scripts/linkedin-meta.mjs "<複製的網址>" posts/YYYY-MM-<slug>.md
-```
-
-任何形式的 LinkedIn 網址都可以，會統一存成 `https://www.linkedin.com/feed/update/urn:li:<activity|share>:<id>/`。commit 並 push 後，文章頁會出現「Discussion on LinkedIn」，那篇的 LinkedIn 草稿也不會再產生。
-
-先發 LinkedIn、後補文章的情況（例如舊文章），加上 `--date`，會把文章日期設成 LinkedIn 的發文日期。
+直接改 Markdown，用 `preview` 確認，然後一般的 `git commit` 和 `git push`。有實質修改就加上 `updated: YYYY-MM-DD`。不要改檔名。
 
 ## 不需要手動處理的事
 
 - **新的 PR、PR 被合併**：CI 每 6 小時和每次 push 都會從 GitHub 抓。merged / in review 的數量、每個 PR 改了幾個檔案和幾行、/oss/ 與各專案頁面的清單都會自動更新。用 merge script 合併再關閉的 PR（例如 Apache Spark）也會自動算成 merged。
 - **第一次貢獻新的專案**：只要有 merged 或 open 的 PR，就會自動出現在首頁的「Also」和 /oss/ 的「Other contributions」，並產生自己的專案頁 `/oss/<owner>-<repo>/`，logo 也會自動下載。
-- **sitemap、RSS、社群預覽圖**：建置時產生。
+- **sitemap、RSS（全文）、社群預覽圖、圖片寬高**：建置時產生。
 
 只有兩種情況需要改 `data/projects.json`：想把某個專案放進首頁的主表格（`status: "active"`），或想寫一句「我在這個專案負責什麼」。
+
+## 出問題時
+
+| 狀況 | 處理 |
+|---|---|
+| publish 說 `Not ready yet` | 照列出的項目改，再跑一次 publish |
+| 某個檢查失敗 | 文章已恢復成草稿，看上面的錯誤訊息修正後再跑一次 |
+| 圖片沒轉成 WebP | 找不到 Chrome 或 Edge 時會保留原檔，網站照樣正常；可以用 `CHROME_PATH` 指定瀏覽器路徑 |
+| push 失敗 | commit 還在，處理好（例如先 `git pull --rebase`）之後 `git push` |
+| 等很久還沒上線 | 見下一節 |
+| 想撤下已發的文章 | 不要刪檔或加回 `draft: true`：網址一旦上線，check-site 會比對線上的 sitemap，網址消失就擋下部署（這是為了不讓 Google 和別人的連結斷掉）。保留檔案，把內文改成一段說明（例如內容有誤、已被哪篇取代並附連結）就好 |
+
+## push 之後 CI 失敗
+
+部署分兩個 job：`build`（測試、抓 GitHub 資料、建置、check-site、打包）和 `deploy`（換上新版）。`deploy` 只在 `build` 全部成功後才會執行，所以 `build` 裡任何一步失敗，**線上網站維持上一版，完全不受影響**，只是新文章還沒出現。commit 已經在 `main` 上，每 6 小時的排程也會用同一份 commit 再跑一次，修好之前每次都會失敗。
+
+本機 publish 已經跑過同樣的檢查，CI 還會失敗，通常是兩台機器看到的東西不同：
+
+- CI 會重新抓 GitHub 資料，你本機的 `data/github.json` 可能比較舊，新資料讓建置或檢查出了問題。
+- 那段時間 GitHub 或網路出問題（重跑就好）。
+
+處理順序：
+
+1. 打開 `https://github.com/vito-lin-dev/profile/actions`，點失敗的那次，看是哪一步、錯誤訊息是什麼。
+2. 看起來是暫時性的（網路逾時、GitHub API 5xx）：按右上角「Re-run all jobs」。
+3. 是內容的問題：在本機修好，`node scripts/build.mjs` 加 `node scripts/check-site.mjs --live` 確認通過，然後 commit、push。
+4. 一時修不好又想讓 CI 恢復綠燈：`git revert HEAD` 再 push，把這篇撤回成發佈前的狀態。因為它從來沒上線過，撤回不會讓任何網址消失，check-site 不會擋。

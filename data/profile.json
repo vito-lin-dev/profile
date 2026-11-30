@@ -53,23 +53,6 @@
   "github": "https://github.com/vito-lin-dev",
   "linkedin": "https://www.linkedin.com/in/vito-lin-dev",
   "sourceurl": "https://github.com/vito-lin-dev/profile",
-  "links": [
-    {
-      "label": "GitHub",
-      "url": "https://github.com/vito-lin-dev",
-      "note": "code and patches"
-    },
-    {
-      "label": "LinkedIn",
-      "url": "https://www.linkedin.com/in/vito-lin-dev",
-      "note": "shorter versions of what is here"
-    },
-    {
-      "label": "RSS",
-      "url": "https://vito-lin-dev.github.io/profile/feed.xml",
-      "note": "subscribe without an algorithm"
-    }
-  ],
   "lede": "I build and run Kubernetes GPU platforms for LLM inference, and fix what I find upstream in vLLM, llm-d and NVSentinel.",
   "focus": "LLM serving infrastructure",
   "locality": "Taipei",

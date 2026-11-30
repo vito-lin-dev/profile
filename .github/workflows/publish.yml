@@ -31,6 +31,11 @@ jobs:
         with:
           node-version: "22"
 
+      # Unit tests for the parts that are easy to break and hard to notice:
+      # Markdown, front matter, LinkedIn URLs and the merged / in-review rules.
+      - name: Run tests
+        run: node --test "scripts/test/*.test.mjs"
+
       - name: Refresh GitHub data
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

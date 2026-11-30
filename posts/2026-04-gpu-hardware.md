@@ -53,4 +53,4 @@ A GPU is no longer just CUDA cores.
 
 A GPU is a throughput machine, a latency-hiding system, and a memory-optimized architecture.
 
-![GPU Hardware](../../assets/gpu_hardware.jpeg)
+![GPU Hardware](../../assets/gpu_hardware.webp)

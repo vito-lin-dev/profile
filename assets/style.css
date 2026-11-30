@@ -1,7 +1,7 @@
 /* =================================================================
    Vito Lin — dark edition
 
-   One dark theme, tuned for long reading: text is off-white on a
+   Dark and light themes, tuned for long reading: text is off-white on a
    blue-grey background (never pure white on pure black), body copy
    is 18px with generous line height, and each part of a page sits in
    its own softly bordered panel so the eye always knows where a
@@ -11,38 +11,102 @@
    them: purple for merged, green for open, green/red for lines added
    and removed.
 
-   No JavaScript. System fonts only.
+   A light theme sits beside it (GitHub's light colours); the site
+   follows the system setting until the reader picks one with the theme
+   button. That button is the only JavaScript on the site (in
+   templates/base.html); without JavaScript the site is dark. System
+   fonts only.
    ================================================================= */
 
 :root {
   color-scheme: dark;
 
-  /* surfaces, darkest to lightest */
-  --bg:       #0e1116;   /* page */
-  --panel:    #151a21;   /* section panels */
-  --panel-2:  #1b212a;   /* code, hover, inner boxes */
-  --line:     #252c37;   /* hairlines and panel borders */
-  --line-2:   #344050;   /* stronger lines */
+  /* Surfaces and colours follow GitHub's dark theme (Primer), so the site
+     reads like the place its readers already spend their day. */
+  --bg:       #0d1117;   /* page, and the body of every box */
+  --panel:    #151b23;   /* box headers, code blocks, zebra rows */
+  --panel-2:  #212830;   /* buttons, raised controls */
+  --hover:    #151b23;   /* row and card hover */
+  --line:     #30363d;   /* borders */
+  --line-2:   #3d444d;   /* stronger borders, quote bars */
+  --header:   #010409;   /* site header */
 
   /* text (contrast on --bg) */
-  --tx:   #e6e9ee;       /* body, 15.6:1 */
-  --tx-2: #a7b0bd;       /* secondary, 8.6:1 */
-  --tx-3: #8a94a2;       /* labels and metadata, 6.2:1 (5.3:1 on --panel-2) */
+  --tx:   #e6edf3;       /* body, 16:1 */
+  --tx-2: #9198a1;       /* secondary, 6.5:1 */
+  --tx-3: #8d96a0;       /* labels and metadata, 6.3:1 (5.0:1 on --panel-2) */
 
-  /* colour */
-  --link:   #8ab4f8;
-  --link-2: #aecbfa;
-  --merged: #b392f0;
-  --open:   #56d364;
-  --add:    #56d364;
-  --del:    #f47067;
+  /* colour, as GitHub uses it */
+  --link:   #4493f8;
+  --link-2: #58a6ff;
+  --merged: #ab7df8;
+  --open:   #3fb950;
+  --add:    #3fb950;
+  --del:    #f85149;
+  --tab:    #f78166;     /* the underline under the current tab */
+  --counter-bg: rgba(101, 108, 118, .2);
+  --tx-strong: #f3f5f8;
+  --link-underline: rgba(138, 180, 248, .45);
+
+  /* code highlighting, GitHub's dark colours */
+  --hl-comment:  #9198a1;
+  --hl-keyword:  #ff7b72;
+  --hl-string:   #a5d6ff;
+  --hl-number:   #79c0ff;
+  --hl-function: #d2a8ff;
+  --hl-type:     #ffa657;
+  --hl-add:      #aff5b4;
+  --hl-add-bg:   rgba(46, 160, 67, .15);
+  --hl-del:      #ffdcd7;
+  --hl-del-bg:   rgba(248, 81, 73, .15);
 
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
   --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 
   --measure: 42rem;      /* reading column, about 70 characters at 18px */
   --wide: 72rem;         /* page frame */
-  --radius: 14px;
+  --radius: 6px;         /* GitHub uses 6px corners almost everywhere */
+}
+
+/* Light theme: GitHub's light colours. Used when the system is in light mode,
+   or when the reader picks it with the button in the header (remembered in
+   localStorage); see the scripts in templates/base.html. */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg:       #ffffff;
+  --panel:    #f6f8fa;
+  --panel-2:  #f6f8fa;
+  --hover:    #f6f8fa;
+  --line:     #d1d9e0;
+  --line-2:   #c4ccd5;
+  --header:   #f6f8fa;
+
+  --tx:   #1f2328;       /* 15.8:1 on --bg */
+  --tx-2: #59636e;       /* 6.2:1 on --bg, 5.8:1 on --panel */
+  --tx-3: #59636e;
+
+  --link:   #0969da;     /* 5.1:1 on --bg */
+  --link-2: #0550ae;
+  --merged: #8250df;
+  --open:   #1a7f37;
+  --add:    #1a7f37;
+  --del:    #d1242f;
+  --tab:    #fd8c73;
+  --counter-bg: rgba(129, 139, 152, .18);
+  --tx-strong: #1f2328;
+  --link-underline: rgba(9, 105, 218, .4);
+
+  --hl-comment:  #59636e;
+  --hl-keyword:  #cf222e;
+  --hl-string:   #0a3069;
+  --hl-number:   #0550ae;
+  --hl-function: #6639ba;
+  --hl-type:     #953800;
+  --hl-add:      #116329;
+  --hl-add-bg:   #dafbe1;
+  --hl-del:      #82071e;
+  --hl-del-bg:   #ffebe9;
 }
 
 /* ---------- base ---------- */
@@ -65,6 +129,16 @@ body {
 
 a { color: var(--link); text-decoration: none; }
 a:hover { color: var(--link-2); text-decoration: underline; text-underline-offset: .18em; text-decoration-thickness: 1px; }
+/* Links inside running text are underlined, so they are recognisable without
+   relying on colour (WCAG 1.4.1). Navigation, cards and buttons are already
+   obviously links and stay plain. */
+:is(.prose, .intro, .also, .post-foot, .footer-inner, .card-text, .knows, .see) a {
+  text-decoration: underline;
+  text-decoration-color: var(--link-underline);
+  text-decoration-thickness: 1px;
+  text-underline-offset: .2em;
+}
+:is(.prose, .intro, .also, .post-foot, .footer-inner, .card-text, .knows, .see) a:hover { text-decoration-color: currentColor; }
 :where(a, summary, [tabindex]):focus-visible { outline: 2px solid var(--link); outline-offset: 3px; border-radius: 4px; }
 
 h1, h2, h3, h4 { line-height: 1.25; letter-spacing: -.01em; font-weight: 650; }
@@ -87,9 +161,17 @@ h1, h2, h3, h4 { line-height: 1.25; letter-spacing: -.01em; font-weight: 650; }
   color: var(--tx-3);
 }
 
+/* GitHub's Counter: a small grey pill holding a number. */
+.Counter {
+  display: inline-block; min-width: 1.4rem; padding: 0 .45rem;
+  border-radius: 2em; background: var(--counter-bg);
+  font-size: .75rem; font-weight: 500; line-height: 1.35rem; text-align: center; color: var(--tx);
+  font-variant-numeric: tabular-nums;
+}
+
 /* ---------- header ---------- */
 
-.site-header { border-bottom: 1px solid var(--line); background: rgba(14, 17, 22, .92); }
+.site-header { border-bottom: 1px solid var(--line); background: var(--header); }
 .header-inner {
   display: flex; align-items: center; gap: .75rem 2rem; flex-wrap: wrap;
   min-height: 4.25rem; padding-top: .6rem; padding-bottom: .6rem;
@@ -98,26 +180,53 @@ h1, h2, h3, h4 { line-height: 1.25; letter-spacing: -.01em; font-weight: 650; }
 .brand:hover { color: var(--tx); text-decoration: none; }
 .brand-mark {
   display: inline-grid; place-items: center;
-  width: 1.9rem; height: 1.9rem; border-radius: 8px;
+  width: 1.9rem; height: 1.9rem; border-radius: var(--radius);
   background: var(--panel-2); border: 1px solid var(--line-2);
   font-family: var(--mono); font-size: .95rem; color: var(--link);
 }
-.site-nav { display: flex; gap: 1.6rem; margin-left: auto; font-size: 1rem; }
-.site-nav a { color: var(--tx-2); padding: .3rem 0; border-bottom: 2px solid transparent; }
-.site-nav a:hover { color: var(--tx); text-decoration: none; }
-.site-nav a[aria-current="page"] { color: var(--tx); border-bottom-color: var(--link); }
+/* Tabs like a GitHub repository's: icon, label, counter, and an orange
+   underline under the current one. */
+.site-nav { display: flex; gap: .4rem; margin-left: auto; font-size: 1rem; }
+.site-nav a {
+  display: inline-flex; align-items: center; gap: .5rem;
+  padding: .45rem .7rem; border-radius: var(--radius);
+  color: var(--tx); position: relative; white-space: nowrap;
+}
+.site-nav a .icon { color: var(--tx-2); }
+.site-nav a:hover { background: var(--panel-2); text-decoration: none; }
+.site-nav a[aria-current="page"] { font-weight: 600; }
+.site-nav a[aria-current="page"]::after {
+  content: ""; position: absolute; left: .5rem; right: .5rem; bottom: -.72rem;
+  height: 2px; border-radius: 2px; background: var(--tab);
+}
 .header-social { display: flex; gap: .35rem; }
 .icon-link {
   display: inline-grid; place-items: center;
-  width: 2.3rem; height: 2.3rem; border-radius: 10px;
+  width: 2.3rem; height: 2.3rem; border-radius: var(--radius);
   color: var(--tx-2); font-size: 1.15rem;
 }
 .icon-link:hover { color: var(--tx); background: var(--panel-2); text-decoration: none; }
 
+/* The theme button looks like the icon links beside it. It shows the theme
+   you would switch to: a sun while dark, a moon while light. It stays hidden
+   until the script that makes it work has run. */
+.theme-toggle {
+  display: inline-grid; place-items: center;
+  width: 2.3rem; height: 2.3rem; padding: 0; border: 0; border-radius: var(--radius);
+  background: none; color: var(--tx-2); font-size: 1.05rem; cursor: pointer;
+}
+.theme-toggle[hidden] { display: none; }
+.theme-toggle:hover { color: var(--tx); background: var(--panel-2); }
+.theme-toggle:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+.theme-toggle .icon-moon { display: none; }
+:root[data-theme="light"] .theme-toggle .icon-sun { display: none; }
+:root[data-theme="light"] .theme-toggle .icon-moon { display: block; }
+
 @media (max-width: 40rem) {
   .header-inner { gap: .25rem 1rem; }
   .header-social { margin-left: auto; }
-  .site-nav { order: 3; width: 100%; margin-left: 0; gap: 1.4rem; }
+  .site-nav { order: 3; width: 100%; margin-left: -.7rem; gap: .2rem; }
+  .site-nav a[aria-current="page"]::after { bottom: -.62rem; }
 }
 
 main.wrap { padding-top: 3.5rem; padding-bottom: 2rem; }
@@ -136,18 +245,30 @@ main.wrap.narrow { max-width: 56rem; }
 
 /* ---------- panels: one per section ---------- */
 
+/* Each section is a GitHub "Box": a bordered block whose header sits on a
+   tinted strip. The header bleeds to the box edges with negative margins,
+   so a box without a header needs no extra markup. */
 .panel {
-  margin-top: 2.25rem;
-  padding: 1.75rem 2rem 2rem;
-  background: var(--panel);
+  --pad-x: 1.75rem;
+  --pad-y: 1.5rem;
+  margin-top: 2rem;
+  padding: var(--pad-y) var(--pad-x);
+  background: var(--bg);
   border: 1px solid var(--line);
   border-radius: var(--radius);
 }
-.panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.35rem; }
-.panel-head h2 { margin: 0; font-size: 1.3rem; }
-.panel-head .more { font-size: .95rem; }
+.panel-head {
+  display: flex; justify-content: space-between; align-items: center; gap: .5rem 1rem; flex-wrap: wrap;
+  margin: calc(-1 * var(--pad-y)) calc(-1 * var(--pad-x)) var(--pad-y);
+  padding: .85rem var(--pad-x);
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.panel-head h2 { margin: 0; font-size: 1.1rem; display: inline-flex; align-items: center; gap: .55rem; }
+.panel-head .more { font-size: .92rem; }
 .more { display: inline-flex; align-items: center; gap: .4rem; }
-@media (max-width: 40rem) { .panel { padding: 1.35rem 1.15rem 1.5rem; border-radius: 12px; } }
+@media (max-width: 40rem) { .panel { --pad-x: 1.1rem; --pad-y: 1.2rem; } }
 
 /* ---------- page headings ---------- */
 
@@ -164,20 +285,11 @@ main.wrap.narrow { max-width: 56rem; }
 .hero h1 { margin: .85rem 0 0; font-size: clamp(2.3rem, 5vw, 3.1rem); letter-spacing: -.025em; line-height: 1.1; }
 .hero h1 .handle { display: block; margin-top: .55rem; font-family: var(--mono); font-size: 1.05rem; font-weight: 400; letter-spacing: 0; color: var(--tx-3); }
 .hero .lede { margin: 1.4rem 0 0; font-size: 1.25rem; line-height: 1.6; color: var(--tx-2); }
-.actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.9rem; }
-.button {
-  display: inline-flex; align-items: center; gap: .55rem;
-  padding: .6rem 1.05rem;
-  border: 1px solid var(--line-2); border-radius: 10px;
-  background: var(--panel); color: var(--tx); font-size: .98rem;
-}
-.button:hover { background: var(--panel-2); border-color: var(--tx-3); color: var(--tx); text-decoration: none; }
-.button .icon { font-size: 1.1rem; color: var(--tx-2); }
 
 /* ---------- stats row ---------- */
 
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: .9rem; margin: 0; }
-.stat { padding: .95rem 1.1rem; background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; }
+.stat { padding: .95rem 1.1rem; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); }
 .stat dt { font-family: var(--mono); font-size: .74rem; letter-spacing: .07em; text-transform: uppercase; color: var(--tx-3); }
 .stat dd { margin: .3rem 0 0; font-size: 1.55rem; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 .stat dd .icon { font-size: 1.05rem; margin-right: .35rem; vertical-align: -.05em; }
@@ -194,15 +306,15 @@ main.wrap.narrow { max-width: 56rem; }
 .card {
   display: flex; flex-direction: column; gap: .7rem;
   padding: 1.25rem 1.3rem;
-  background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px;
+  background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius);
   color: var(--tx);
 }
-a.card:hover { border-color: var(--line-2); background: #1f2631; text-decoration: none; color: var(--tx); }
+a.card:hover { border-color: var(--line-2); background: var(--hover); text-decoration: none; color: var(--tx); }
 .card-top { display: flex; align-items: center; gap: .85rem; }
-.avatar { width: 2.6rem; height: 2.6rem; border-radius: 9px; flex: none; background: #fff; object-fit: contain; }
-.avatar.lg { width: 3.6rem; height: 3.6rem; border-radius: 12px; }
+.avatar { width: 2.6rem; height: 2.6rem; border-radius: var(--radius); flex: none; background: #fff; object-fit: contain; box-shadow: 0 0 0 1px var(--line); }
+.avatar.lg { width: 3.6rem; height: 3.6rem; border-radius: var(--radius); }
 .avatar.letter { display: grid; place-items: center; background: var(--panel); border: 1px solid var(--line-2); font-family: var(--mono); font-weight: 600; color: var(--tx-2); }
-.card-title { display: block; font-family: var(--mono); font-size: 1rem; font-weight: 600; color: var(--tx); overflow-wrap: anywhere; }
+.card-title { display: block; font-family: var(--mono); font-size: 1rem; font-weight: 600; color: var(--link); overflow-wrap: anywhere; }
 .card-sub { display: block; font-size: .88rem; color: var(--tx-3); line-height: 1.4; margin-top: .15rem; }
 .card-text { margin: 0; color: var(--tx-2); font-size: .97rem; line-height: 1.6; }
 .card-foot { display: grid; gap: .45rem; margin-top: auto; padding-top: .3rem; font-size: .88rem; }
@@ -229,18 +341,19 @@ a.card:hover { border-color: var(--line-2); background: #1f2631; text-decoration
 /* ---------- writing cards and lists ---------- */
 
 .post-cards { display: grid; gap: 1rem; }
-.post-card { display: block; padding: 1.2rem 1.3rem; background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; color: var(--tx); }
-a.post-card:hover { border-color: var(--line-2); background: #1f2631; text-decoration: none; color: var(--tx); }
-.post-card h3 { margin: 0; font-size: 1.15rem; line-height: 1.4; }
+.post-card { display: block; padding: 1.2rem 1.3rem; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); color: var(--tx); }
+a.post-card:hover { border-color: var(--line-2); background: var(--hover); text-decoration: none; color: var(--tx); }
+.post-card h3 { margin: 0; font-size: 1.15rem; line-height: 1.4; color: var(--link); }
 .post-card p { margin: .5rem 0 0; color: var(--tx-2); font-size: .98rem; line-height: 1.6; }
 .post-card .meta { margin-top: .7rem; font-family: var(--mono); font-size: .8rem; color: var(--tx-3); }
 
 .archive { list-style: none; margin: 0; padding: 0; }
 .archive li + li { border-top: 1px solid var(--line); }
-.archive a { display: block; padding: 1.05rem 0; color: var(--tx); }
+.archive a { display: block; margin: 0 -.75rem; padding: 1.05rem .75rem; border-radius: var(--radius); color: var(--tx); }
 .archive a:hover { text-decoration: none; }
-.archive a:hover .title { color: var(--link-2); }
-.archive .title { display: block; font-size: 1.12rem; font-weight: 600; line-height: 1.4; }
+.archive a:hover { background: var(--hover); }
+.archive a:hover .title { text-decoration: underline; text-underline-offset: .2em; }
+.archive .title { display: block; font-size: 1.12rem; font-weight: 600; line-height: 1.4; color: var(--link); }
 .archive .sum { display: block; margin-top: .35rem; color: var(--tx-2); font-size: .97rem; line-height: 1.6; }
 .archive .title + .meta { margin-top: .2rem; }
 .archive .meta { display: block; margin-top: .45rem; font-family: var(--mono); font-size: .8rem; color: var(--tx-3); }
@@ -279,7 +392,7 @@ a.post-card:hover { border-color: var(--line-2); background: #1f2631; text-decor
 /* ---------- about ---------- */
 
 .areas { display: grid; gap: 1rem; }
-.area { padding: 1.3rem 1.4rem; background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; }
+.area { padding: 1.3rem 1.4rem; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); }
 .area h3 { margin: 0; font-size: 1.15rem; }
 .area .knows { margin: .6rem 0 0; color: var(--tx-2); line-height: 1.7; }
 .evidence { list-style: none; margin: 1rem 0 0; padding: 0; font-size: .95rem; }
@@ -289,11 +402,6 @@ a.post-card:hover { border-color: var(--line-2); background: #1f2631; text-decor
 .evidence .kind.open { color: var(--open); }
 .evidence .num { font-family: var(--mono); font-size: .78rem; color: var(--tx-3); white-space: nowrap; }
 .evidence .see { color: var(--tx-2); }
-
-.link-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
-.link-list a { display: inline-flex; align-items: center; gap: .65rem; font-size: 1.02rem; }
-.link-list .icon { font-size: 1.15rem; color: var(--tx-2); }
-.link-list .note { color: var(--tx-3); margin-left: .4rem; font-size: .92rem; }
 
 /* ---------- article: contents rail + reading column ---------- */
 
@@ -309,7 +417,7 @@ a.post-card:hover { border-color: var(--line-2); background: #1f2631; text-decor
 .toc-side a { color: var(--tx-3); }
 .toc-side a:hover { color: var(--tx); text-decoration: none; }
 
-.toc-inline { margin: 1.75rem 0 0; padding: .8rem 1.1rem; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; font-size: .97rem; }
+.toc-inline { margin: 1.75rem 0 0; padding: .8rem 1.1rem; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); font-size: .97rem; }
 .toc-inline summary { cursor: pointer; font-family: var(--mono); font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--tx-2); }
 .toc-inline ol { margin: .7rem 0 .2rem; padding-left: 1.4rem; }
 .toc-inline li + li { margin-top: .35rem; }
@@ -320,17 +428,17 @@ a.post-card:hover { border-color: var(--line-2); background: #1f2631; text-decor
 .article .meta { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; margin: 1rem 0 0; font-family: var(--mono); font-size: .85rem; color: var(--tx-3); }
 .article .meta a { color: var(--tx-2); }
 
-.series { margin: 1.75rem 0 0; padding: 1rem 1.2rem; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; font-size: .97rem; }
+.series { margin: 1.75rem 0 0; padding: 1rem 1.2rem; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); font-size: .97rem; }
 .series ol { margin: .6rem 0 0; padding-left: 1.4rem; }
 .series li + li { margin-top: .3rem; }
 .series li[aria-current] { color: var(--tx); font-weight: 600; }
 
-.related-prs { margin: 1.25rem 0 0; padding: 1rem 1.2rem .4rem; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+.related-prs { margin: 1.25rem 0 0; padding: 1rem 1.2rem .4rem; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
 .pr-list.compact li { padding: .7rem 0; }
 .pr-list.compact .title { font-size: .98rem; }
 
 .series-pager { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 3rem; }
-.series-pager a { display: block; padding: 1rem 1.15rem; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; font-weight: 600; line-height: 1.45; }
+.series-pager a { display: block; padding: 1rem 1.15rem; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); font-weight: 600; line-height: 1.45; }
 .series-pager a:hover { border-color: var(--line-2); text-decoration: none; }
 .series-pager .next { grid-column: 2; text-align: right; }
 .series-pager a span { display: block; margin-bottom: .3rem; font-family: var(--mono); font-size: .75rem; font-weight: 400; text-transform: uppercase; letter-spacing: .08em; color: var(--tx-3); }
@@ -349,29 +457,44 @@ a.post-card:hover { border-color: var(--line-2); background: #1f2631; text-decor
 .prose > * { margin: 0; }
 .prose > * + * { margin-top: 1.3rem; }
 .prose p { text-wrap: pretty; }
-.prose h2 { margin-top: 3rem; font-size: 1.5rem; scroll-margin-top: 1.5rem; }
+/* As in a GitHub README: h2 sits on a hairline. */
+.prose h2 { margin-top: 3rem; padding-bottom: .4rem; border-bottom: 1px solid var(--line); font-size: 1.5rem; scroll-margin-top: 1.5rem; }
 .prose h3 { margin-top: 2.25rem; font-size: 1.2rem; scroll-margin-top: 1.5rem; }
 .prose h4 { margin-top: 1.75rem; font-size: 1.05rem; }
 .prose h2 + *, .prose h3 + * { margin-top: .9rem; }
-.prose strong { color: #f3f5f8; font-weight: 650; }
+.prose strong { color: var(--tx-strong); font-weight: 650; }
 .prose ul, .prose ol { padding-left: 1.5rem; }
 .prose li + li { margin-top: .5rem; }
 .prose li::marker { color: var(--tx-3); }
-.prose blockquote { padding: .2rem 0 .2rem 1.2rem; border-left: 3px solid var(--line-2); color: var(--tx-2); }
+.prose blockquote { padding: 0 0 0 1em; border-left: .25em solid var(--line-2); color: var(--tx-2); }
 .prose hr { border: 0; border-top: 1px solid var(--line); margin-top: 2.5rem; margin-bottom: 2.5rem; }
-.prose img { display: block; max-width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); background: #fff; }
-.prose code { font-family: var(--mono); font-size: .86em; padding: .12em .38em; background: var(--panel-2); border: 1px solid var(--line); border-radius: 5px; color: #dfe4ea; }
+.prose img { display: block; max-width: 100%; height: auto; border-radius: var(--radius); border: 1px solid var(--line); background: #fff; }
+.prose code { font-family: var(--mono); font-size: .85em; padding: .2em .4em; background: var(--counter-bg); border-radius: var(--radius); color: var(--tx); }
 .prose p code, .prose li code { overflow-wrap: anywhere; }
-.prose pre { margin-top: 1.6rem; padding: 1.05rem 1.25rem; overflow-x: auto; background: #0a0d11; border: 1px solid var(--line); border-radius: 12px; line-height: 1.6; }
-.prose pre code { padding: 0; background: none; border: 0; font-size: .88rem; color: #d7dde5; }
+.prose pre { margin-top: 1.6rem; padding: 1rem 1.2rem; overflow-x: auto; background: var(--panel); border-radius: var(--radius); line-height: 1.55; }
+.prose pre code { padding: 0; background: none; font-size: .87rem; color: var(--tx); }
 .prose pre + * { margin-top: 1.6rem; }
 
+/* Syntax colours (classes from scripts/lib/highlight.mjs). */
+.hl-c { color: var(--hl-comment); font-style: italic; }
+.hl-k { color: var(--hl-keyword); }
+.hl-s { color: var(--hl-string); }
+.hl-n { color: var(--hl-number); }
+.hl-f { color: var(--hl-function); }
+.hl-t, .hl-v { color: var(--hl-type); }
+.hl-p { color: var(--hl-keyword); }
+.hl-hunk { color: var(--hl-function); }
+.hl-add { display: inline-block; min-width: 100%; color: var(--hl-add); background: var(--hl-add-bg); }
+.hl-del { display: inline-block; min-width: 100%; color: var(--hl-del); background: var(--hl-del-bg); }
+.prose pre:focus-visible, .prose .table-wrap:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+
 /* Tables scroll inside their own box, so a wide one never widens the page. */
-.prose .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
-.prose table { width: 100%; border-collapse: collapse; font-size: .97rem; line-height: 1.5; }
-.prose th, .prose td { padding: .65rem .9rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-.prose tr:last-child td { border-bottom: 0; }
-.prose th { background: var(--panel); font-family: var(--mono); font-size: .76rem; font-weight: 500; text-transform: uppercase; letter-spacing: .06em; color: var(--tx-2); }
+/* GitHub's table: a cell grid with every other row tinted. */
+.prose .table-wrap { overflow-x: auto; }
+.prose table { width: max-content; max-width: 100%; border-collapse: collapse; font-size: .97rem; line-height: 1.5; }
+.prose th, .prose td { padding: .45rem .85rem; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+.prose th { font-weight: 600; }
+.prose tbody tr:nth-child(2n) { background: var(--panel); }
 .prose .align-center { text-align: center; }
 .prose .align-right { text-align: right; font-variant-numeric: tabular-nums; }
 
@@ -379,6 +502,12 @@ a.post-card:hover { border-color: var(--line-2); background: #1f2631; text-decor
 
 @media (max-width: 30rem) {
   body { font-size: 1.0625rem; }
+  .site-nav a { padding: .45rem .5rem; gap: .4rem; }
+  .site-nav a .icon { display: none; }
+}
+@media (max-width: 22.5rem) {
+  .site-nav { gap: 0; }
+  .site-nav a { padding: .45rem .4rem; font-size: .95rem; }
   .stats { gap: .6rem; }
   .stat { padding: .75rem .85rem; }
   .stat dd { font-size: 1.3rem; }

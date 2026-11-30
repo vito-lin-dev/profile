@@ -1,0 +1,105 @@
+/**
+ * Small pieces several pages reuse: number formatting, project logos, diff
+ * sizes, project cards, totals, and post lists.
+ */
+
+import { escapeHtml } from "../lib/markdown.mjs";
+import { humanDate } from "../lib/posts.mjs";
+import { icon } from "../lib/icons.mjs";
+import { AVATARS, ROOT_PATH } from "./context.mjs";
+
+export const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+export const fmt = (n) => Number(n || 0).toLocaleString("en-US");
+/** 97815 → "97.8k" */
+export const compact = (n) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, "")}k` : String(n));
+export const readingMinutes = (post) => Math.max(1, Math.round(post.words / 220));
+
+/** The org logo saved by fetch-github.mjs, or a letter badge when there is none. */
+export function avatar(owner, size = "") {
+  const file = `${owner.toLowerCase()}.png`;
+  const cls = `avatar${size ? ` ${size}` : ""}`;
+  if (AVATARS.has(file)) {
+    return `<img class="${cls}" src="${ROOT_PATH}assets/avatars/${file}" alt="" width="96" height="96" loading="lazy">`;
+  }
+  return `<span class="${cls} letter" aria-hidden="true">${escapeHtml(owner.slice(0, 1).toUpperCase())}</span>`;
+}
+
+/** `+1,234 −56 ■■■■□` — lines added and removed, with GitHub's five-square bar. */
+export function diffStat(additions, deletions) {
+  if (!additions && !deletions) return "";
+  const total = additions + deletions;
+  const green = Math.round((additions / total) * 5);
+  const red = Math.min(5 - green, Math.round((deletions / total) * 5));
+  const squares = [...Array(5)].map((_, i) => `<i class="${i < green ? "a" : i < green + red ? "d" : ""}"></i>`).join("");
+  return `<span class="diff" title="${fmt(additions)} lines added, ${fmt(deletions)} removed"><span class="add${additions ? "" : " zero"}">+${fmt(additions)}</span><span class="del${deletions ? "" : " zero"}">&minus;${fmt(deletions)}</span><span class="diffbar" aria-hidden="true">${squares}</span></span>`;
+}
+
+export function stateBadges(project) {
+  const parts = [];
+  if (project.merged.length) parts.push(`<span class="badge merged">${icon("merge")}${project.merged.length} merged</span>`);
+  if (project.inReview.length) parts.push(`<span class="badge open">${icon("pullRequest")}${project.inReview.length} in review</span>`);
+  return parts.join("");
+}
+
+export const projectUrl = (project) => `${ROOT_PATH}oss/${project.anchor}/`;
+
+/**
+ * One project as a clickable card. The homepage shows the short version
+ * (what the project is); /oss/ adds what I work on there.
+ */
+export function projectCard(project, { detail = true } = {}) {
+  return `        <a class="card" href="${projectUrl(project)}">
+          <span class="card-top">${avatar(project.owner)}<span><span class="card-title">${escapeHtml(project.repo)}</span>${project.what ? `<span class="card-sub">${escapeHtml(project.what)}</span>` : ""}</span></span>
+          ${detail && project.mine ? `<p class="card-text">${escapeHtml(project.mine)}</p>` : ""}
+          <span class="card-foot">
+            <span class="card-row">${stateBadges(project)}</span>
+            <span class="card-row">${diffStat(project.additions, project.deletions)}${project.stars ? `<span class="stars" title="GitHub stars">&#9733; ${compact(project.stars)}</span>` : ""}</span>
+          </span>
+        </a>`;
+}
+
+/** Totals for a set of projects, as a row of figures. */
+export function statsRow(projects, { files = false } = {}) {
+  const sum = (key) => projects.reduce((n, x) => n + (Array.isArray(x[key]) ? x[key].length : x[key] || 0), 0);
+  const cells = [
+    `<div class="stat merged"><dt>Merged</dt><dd>${icon("merge")}${sum("merged")}</dd></div>`,
+    `<div class="stat open"><dt>In review</dt><dd>${icon("pullRequest")}${sum("inReview")}</dd></div>`,
+  ];
+  // Diff sizes come from fetch-github.mjs; leave the cell out until they exist.
+  if (sum("additions") || sum("deletions")) {
+    cells.push(`<div class="stat"><dt>Lines merged</dt><dd><span class="add">+${fmt(sum("additions"))}</span><span class="slash">/</span><span class="del">&minus;${fmt(sum("deletions"))}</span></dd></div>`);
+  }
+  if (files && sum("files")) cells.push(`<div class="stat"><dt>Files changed</dt><dd>${fmt(sum("files"))}</dd></div>`);
+  if (projects.length > 1) cells.push(`<div class="stat"><dt>Projects</dt><dd>${projects.length}</dd></div>`);
+  return `<dl class="stats">${cells.join("")}</dl>`;
+}
+
+/** `25 Oct 2026 · vLLM memory accounting, part 2 · 10 min` */
+export function postMetaLine(post) {
+  const parts = [humanDate(post.date)];
+  if (post.series) parts.push(`${escapeHtml(post.series)}, part ${post.seriesPart}`);
+  parts.push(`${readingMinutes(post)} min read`);
+  return parts.join(" · ");
+}
+
+export function postCard(post) {
+  return `        <a class="post-card" href="${ROOT_PATH}${post.url}">
+          <h3>${escapeHtml(post.title)}${post.draft ? " (draft)" : ""}</h3>
+          ${post.summary ? `<p>${escapeHtml(post.summary)}</p>` : ""}
+          <p class="meta">${postMetaLine(post)}</p>
+        </a>`;
+}
+
+/** Posts as rows. `summaries: false` gives the compact list used for Notes. */
+export function archiveList(posts, { summaries = true } = {}) {
+  const items = posts
+    .map(
+      (post) => `      <li><a href="${ROOT_PATH}${post.url}">
+        <span class="title">${escapeHtml(post.title)}${post.draft ? " (draft)" : ""}</span>
+        ${summaries && post.summary ? `<span class="sum">${escapeHtml(post.summary)}</span>` : ""}
+        <span class="meta">${postMetaLine(post)}</span>
+      </a></li>`,
+    )
+    .join("\n");
+  return `    <ul class="archive">\n${items}\n    </ul>`;
+}

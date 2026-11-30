@@ -51,4 +51,4 @@ The parallelism strategy is 4D: **[TP, CP, PP, DP]**. Each dimension carries its
 
 That's how Meta fit the 405B Llama 3 training run onto 16K H100 GPUs.
 
-![the_llama3_herd_of_models](../../assets/the_llama3_herd_of_models.png)
+![the_llama3_herd_of_models](../../assets/the_llama3_herd_of_models.webp)

@@ -16,39 +16,15 @@
 
 import { readdir, mkdir, copyFile, stat } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
-import { existsSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import os from "node:os";
 import path from "node:path";
+import { findChrome } from "./lib/chrome.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CARDS = path.join(ROOT, ".cache", "og-cards");
 const OUT = path.join(ROOT, "_site", "og");
 const FALLBACK = path.join(ROOT, "assets", "og-image.png");
-
-const CANDIDATES = [
-  process.env.CHROME_PATH,
-  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-  "/Applications/Chromium.app/Contents/MacOS/Chromium",
-  "google-chrome",
-  "google-chrome-stable",
-  "chromium",
-  "chromium-browser",
-].filter(Boolean);
-
-/** The first candidate that runs, or null. */
-function findChrome() {
-  for (const candidate of CANDIDATES) {
-    if (candidate.includes("/") && !existsSync(candidate)) continue;
-    try {
-      execFileSync(candidate, ["--version"], { stdio: "ignore", timeout: 10_000 });
-      return candidate;
-    } catch {
-      // not installed or not runnable; try the next one
-    }
-  }
-  return null;
-}
 
 function render(chrome, card, png) {
   execFileSync(

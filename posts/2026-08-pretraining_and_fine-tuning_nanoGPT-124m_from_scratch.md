@@ -53,4 +53,4 @@ I've learned it's really hard to train a model with finite resources. Some of th
 
 These were small problems individually, but they reinforced a bigger lesson: with finite compute, training an LLM is as much about understanding the systems around the model as it is about the model itself.
 
-![Pretraining and fine-tuning nanoGPT-124M: loss curves and architecture](../../assets/pretraining_and_fine-tuning_nanoGPT-124M.png)
+![Pretraining and fine-tuning nanoGPT-124M: loss curves and architecture](../../assets/pretraining_and_fine-tuning_nanoGPT-124M.webp)

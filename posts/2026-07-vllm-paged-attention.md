@@ -43,4 +43,4 @@ Scheduling is FCFS, to prevent starvation. Eviction is all-or-nothing: when memo
 
 The through-line of the paper is that none of these ideas are new — paging, copy-on-write, FCFS with preemption are all textbook OS material. What vLLM did was notice that the KV cache has exactly the allocation pattern operating systems spent fifty years learning to manage, and apply the known solutions.
 
-![vllm_flashattention](../../assets/vllm_flashattention.png)
+![vllm_flashattention](../../assets/vllm_flashattention.webp)
