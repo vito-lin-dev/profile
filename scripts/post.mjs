@@ -1,7 +1,7 @@
 /**
  * Writing and publishing a post, one command per step.
  *
- *   node scripts/post.mjs new "Title" [--series "Name"] [--area id] [--note]
+ *   node scripts/post.mjs new "Title" [--series "Name"]
  *       Creates posts/YYYY-MM-<slug>.md as a draft and opens it in VS Code.
  *
  *   node scripts/post.mjs preview
@@ -528,7 +528,7 @@ switch (command) {
     break;
   default:
     console.log(`Usage:
-  node scripts/post.mjs new "Title" [--series "Name"] [--area id] [--note]
+  node scripts/post.mjs new "Title" [--series "Name"]
   node scripts/post.mjs preview
   node scripts/post.mjs publish [posts/file.md]
   node scripts/post.mjs linkedin "<LinkedIn post URL>" [posts/file.md]`);

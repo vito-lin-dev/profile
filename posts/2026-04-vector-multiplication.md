@@ -3,8 +3,6 @@ title: "CUDA matrix multiplication: optimizing with shared memory and tiling"
 date: 2026-04-02
 summary: "The difference between a slow and a fast matmul kernel isn't thread count — it's memory access pattern. How tiling turns a memory-bound problem into a compute-efficient one."
 linkedin: https://www.linkedin.com/feed/update/urn:li:activity:7445287852264910848/
-area: systems
-kind: note
 slug: cuda-matrix-multiplication-shared-memory-tiling
 tags: "cuda, gemm, gpu-optimization, gpu-memory"
 ---

@@ -3,8 +3,6 @@ title: "Becoming a contributor to NVIDIA's cuda-oxide"
 date: 2026-05-13
 summary: "cuda-oxide compiles Rust directly to PTX, with no wrappers, DSLs, or FFI overhead. Notes on why that excites me, and on the patches I contributed to get there."
 linkedin: https://www.linkedin.com/feed/update/urn:li:activity:7460331008706473984/
-area: systems
-kind: note
 slug: cuda-oxide-rust-to-ptx-compiler
 tags: "rust, compilers, cuda"
 ---

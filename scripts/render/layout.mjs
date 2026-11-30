@@ -57,7 +57,6 @@ export function postSchema(post) {
     url: linkOf(post.url),
     mainEntityOfPage: linkOf(post.url),
     author: { "@type": "Person", "@id": PERSON_ID, name: site.name, url: `${SITE_URL}/` },
-    articleSection: post.kind === "note" ? "Notes" : "Investigations",
     ...(post.tags.length ? { keywords: post.tags.map(tagName) } : {}),
     // The sources listed under "## References": what the post builds on.
     ...(post.references.length

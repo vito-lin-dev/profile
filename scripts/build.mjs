@@ -27,7 +27,7 @@ import { loadPosts } from "./lib/posts.mjs";
 import { redirectPage } from "./lib/legacy.mjs";
 import { p, ROOT, ROOT_PATH, INCLUDE_DRAFTS, AVATARS, LEGACY_POST_FILES, contributions, linkOf } from "./render/context.mjs";
 import { homePage } from "./render/home.mjs";
-import { articlesIndexPage, tagPage, tagCounts, postPage } from "./render/articles.mjs";
+import { articlesIndexPages, tagPages, tagCounts, postPage } from "./render/articles.mjs";
 import { ossPage, projectPage } from "./render/oss.mjs";
 import { aboutPage } from "./render/about.mjs";
 import { notFoundPage, feed, sitemap } from "./render/misc.mjs";
@@ -68,9 +68,15 @@ const posts = await loadPosts({
 });
 setPostCount(posts.length);
 
-// Two posts with one slug would overwrite each other's page.
+// Two posts with one slug would overwrite each other's page, and these two
+// names are folders of the articles index itself.
+const RESERVED_SLUGS = ["page", "tags"];
 const seen = new Map();
 for (const post of posts) {
+  if (RESERVED_SLUGS.includes(post.slug)) {
+    console.error(`posts/${post.file}.md: the slug "${post.slug}" is taken by /articles/${post.slug}/; choose another.`);
+    process.exit(1);
+  }
   if (seen.has(post.slug)) {
     console.error(`posts/${post.file}.md and posts/${seen.get(post.slug)}.md both use the slug "${post.slug}"; give one a different slug:`);
     process.exit(1);
@@ -97,11 +103,15 @@ if (AVATARS.size) await cp(p("data", "avatars"), out("assets", "avatars"), { rec
 
 await writePage("index.html", homePage(posts));
 const tags = tagCounts(posts).map(([tag]) => tag);
-await writePage("articles/index.html", articlesIndexPage(posts));
-for (const tag of tags) {
-  await writePage(`articles/tags/${tag}/index.html`, tagPage(tag, posts));
+for (const { path: pagePath, html } of articlesIndexPages(posts)) {
+  await writePage(`${pagePath}index.html`, html);
 }
-await writePage("about/index.html", aboutPage(posts));
+for (const tag of tags) {
+  for (const { path: pagePath, html } of tagPages(tag, posts)) {
+    await writePage(`${pagePath}index.html`, html);
+  }
+}
+await writePage("about/index.html", aboutPage());
 await writePage("oss/index.html", ossPage());
 for (const project of contributions) {
   await writePage(`oss/${project.anchor}/index.html`, projectPage(project));

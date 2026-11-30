@@ -6,7 +6,7 @@ uses only Node's standard library turns them into static HTML.
 
 ```
 posts/*.md            ← you write here
-data/profile.json     ← identity, short bio, About page areas
+data/profile.json     ← identity, short bio, About page (introduction and stack)
 data/projects.json    ← your one-line descriptions of the projects you contribute to
 data/github.json      ← generated: repos, pull requests, diff sizes (CI refreshes every 6 hours)
 data/avatars/         ← generated: project logos (GitHub org avatars)
@@ -26,6 +26,7 @@ scripts/lib/                  pure helpers, covered by scripts/test/
   markdown.mjs  highlight.mjs  front-matter.mjs  linkedin.mjs  contributions.mjs
   posts.mjs  image-size.mjs  feed-html.mjs  icons.mjs  chrome.mjs  to-webp.mjs
   slug.mjs  related.mjs  legacy.mjs (old /writing/ addresses → redirects)
+  paginate.mjs (list pages and the page-number window)
 data/tags.json        ← tag names and one-line descriptions (tag pages, thumbnails)
 assets/thumbs/        ← one 320×180 SVG drawing per article, named <slug>.svg (list thumbnails)
 scripts/post.mjs              writing and publishing: new, preview, publish, linkedin
@@ -73,9 +74,19 @@ list, the RSS feed, Google results and the social card text — write it for a s
 `slug` is the address, `/articles/<slug>/`: keywords, set by `post.mjs new` from the
 title, never changed after publishing. `tags` (2 to 4, comma-separated, names in
 `data/tags.json`) put the post on its topic pages and choose its two "Related
-articles". Optional: `linkedin`, `series` + `series_part`, `featured: true`,
-`updated`, `area`, `kind: note` (filed under Notes instead of Investigations), `prs`
-(PR URLs shown at the top of the post with live status), `draft: true`.
+articles". Optional: `linkedin`, `series` + `series_part`, `featured: true` (listed
+under "Articles" on the homepage), `updated`, `prs` (PR URLs shown at the top of the
+post with live status), `draft: true`.
+
+**Lists are paged.** `/articles/` and every tag page show ten articles, newest first
+(`PAGE_SIZE` in `scripts/render/articles.mjs`); the rest are at `…/page/2/`,
+`…/page/3/`. Each page has its own canonical address and title; only the first is in
+the sitemap, the articles themselves are all there. `page` and `tags` cannot be used
+as a `slug`, because those addresses are taken; the build stops if one is.
+
+**About** is three things: the introduction and the stack, both in
+`data/profile.json` under `about`, and the repositories, which come from the same
+GitHub data as `/oss/` and need no editing.
 
 A post ends with `## References`: the docs, papers and code it builds on. Those
 links also go into the page's `BlogPosting` JSON-LD as `citation`. Each article page
@@ -194,9 +205,12 @@ the site is dark. Every text colour passes WCAG AA in both themes, and an axe sc
 of every page is clean in both.
 
 Small screens are handled in one section at the end of `assets/style.css`, in three
-steps (40rem, 30rem, 22.5rem). On a phone the article rows stack with the drawing on
-top at full width, the topic row scrolls sideways, tables keep numbers on one line
-and their row labels in view while they scroll, and links are at least 32px tall.
+steps (40rem, 30rem, 22.5rem). A phone shows names and titles, not descriptions:
+the figures and the project cards sit two to a row (logo, repository name, counts),
+an article is its title and date with the drawing as a small picture beside it, and
+the page numbers become "Page 2 of 3". The topic row scrolls sideways, tables keep
+numbers on one line and their row labels in view while they scroll, and links are at
+least 32px tall.
 
 The stylesheet URL carries a hash of its contents (`style.css?v=…`), so a deploy
 never pairs new HTML with a browser's cached old stylesheet.

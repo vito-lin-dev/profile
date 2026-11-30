@@ -133,10 +133,7 @@ export async function loadPosts({ dir, includeDrafts = false, rootDir = path.dir
       series: meta.series || "",
       seriesPart: Number(meta.series_part) || 0,
       featured: meta.featured === true,
-      // Original investigations are the default; paper and learning notes say kind: note.
-      kind: meta.kind === "note" ? "note" : "investigation",
       prs: postPrs(meta.prs, file),
-      area: meta.area || "",
       draft: Boolean(meta.draft),
       tags: postTags(meta.tags, file),
       // The file name without .md. Posts published before the move to

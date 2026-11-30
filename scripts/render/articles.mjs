@@ -1,12 +1,13 @@
 /**
- * The articles index, one page per tag, and each article page: series,
- * related pull requests, contents, tags and related articles.
+ * The articles index and one list per tag (both paged), and each article
+ * page: series, related pull requests, contents, tags and related articles.
  */
 
 import { escapeHtml } from "../lib/markdown.mjs";
 import { humanDate } from "../lib/posts.mjs";
 import { icon } from "../lib/icons.mjs";
 import { relatedPosts } from "../lib/related.mjs";
+import { paginate, pagePath, pageWindow } from "../lib/paginate.mjs";
 import { site, PULLS_BY_URL, ROOT_PATH, TAGS, tagName, linkOf } from "./context.mjs";
 import { page, postSchema, breadcrumbSchema, ogImageOf } from "./layout.mjs";
 import { archiveList, diffStat, readingMinutes, tagList, tagUrl, thumbnail, plural } from "./components.mjs";
@@ -32,50 +33,71 @@ function topicRow(posts, current = "") {
   return items ? `<nav class="topics" aria-label="Topics"><ul>${items}</ul></nav>` : "";
 }
 
-export function articlesIndexPage(posts) {
-  const investigations = posts.filter((x) => x.kind === "investigation");
-  const notes = posts.filter((x) => x.kind === "note");
+/** How many articles one list page shows. */
+export const PAGE_SIZE = 10;
 
-  // Notes are many and short, so they are grouped by year inside their panel.
-  const notesByYear = [...new Set(notes.map((x) => String(x.date).slice(0, 4)))]
-    .map((year) => `    <p class="label year">${year}</p>\n${archiveList(notes.filter((x) => String(x.date).startsWith(year)))}`)
-    .join("\n");
+/**
+ * Previous / next and the page numbers under a list. A wide screen shows the
+ * numbers (with gaps once there are many pages); a phone shows "Page 2 of 3"
+ * instead. Nothing for a single page.
+ */
+function pager(current, basePath) {
+  if (current.total < 2) return "";
+  const href = (n) => `${ROOT_PATH}${pagePath(basePath, n)}`;
+  const numbers = pageWindow(current.number, current.total)
+    .map((n) => {
+      if (n === null) return `<li class="gap" aria-hidden="true">&hellip;</li>`;
+      if (n === current.number) return `<li><span aria-current="page">${n}</span></li>`;
+      return `<li><a href="${href(n)}" aria-label="Page ${n}">${n}</a></li>`;
+    })
+    .join("");
+  const prev = current.number > 1 ? `<a class="step" href="${href(current.number - 1)}" rel="prev">${icon("arrowLeft")}Newer</a>` : `<span class="step off">${icon("arrowLeft")}Newer</span>`;
+  const next = current.number < current.total ? `<a class="step" href="${href(current.number + 1)}" rel="next">Older${icon("arrowRight")}</a>` : `<span class="step off">Older${icon("arrowRight")}</span>`;
+  return `<nav class="pager" aria-label="Pages">${prev}<ol>${numbers}</ol><span class="pager-status">Page ${current.number} of ${current.total}</span>${next}</nav>`;
+}
 
-  const panel = (title, count, note, inner) => `  <section class="panel">
-    <div class="panel-head"><h2>${title} <span class="Counter">${count}</span></h2><span class="panel-note">${note}</span></div>
-${inner}
-  </section>`;
+/** " — page 2" for titles and descriptions of later pages, so each page is distinct to a search engine. */
+const pageSuffix = (current) => (current.number > 1 ? ` — page ${current.number}` : "");
 
-  const sections = [
-    investigations.length ? panel("Investigations", investigations.length, "Problems I traced to the root, with measurements and the upstream fix.", archiveList(investigations)) : "",
-    notes.length ? panel("Notes", notes.length, "Paper notes and what I learned along the way.", notesByYear) : "",
-  ].filter(Boolean);
-
-  const body = `  <div class="page-head">
+/**
+ * The articles index: every article, newest first, PAGE_SIZE to a page.
+ * Returns one { path, html } per page: articles/, articles/page/2/, …
+ */
+export function articlesIndexPages(posts) {
+  return paginate(posts, PAGE_SIZE, "articles/").map((current) => {
+    const body = `  <div class="page-head">
     <h1>Articles</h1>
-    <p class="intro">Investigations into LLM serving, GPU platforms and the systems underneath, and notes on the papers behind them.</p>
+    <p class="intro">LLM serving, GPU platforms and the systems underneath: what I traced, measured and fixed, and the papers behind it.</p>
     ${topicRow(posts)}
   </div>
 
-${sections.join("\n\n") || `  <p class="empty">No articles yet.</p>`}`;
+  <section class="panel" aria-label="${plural(posts.length, "article")}${current.total > 1 ? `, page ${current.number} of ${current.total}` : ""}">
+${posts.length ? archiveList(current.items) : `    <p class="empty">No articles yet.</p>`}
+  </section>
+  ${pager(current, "articles/")}`;
 
-  return page({
-    title: `Articles on LLM serving, vLLM and CUDA — ${site.name}`,
-    description: `Articles by ${site.name} (${site.handle}) on ${site.focus}: vLLM memory, KV cache, CUDA kernels and GPU architecture, and notes on the papers behind them.`,
-    canonical: linkOf("articles/"),
-    narrow: true,
-    current: "articles",
-    schema: breadcrumbSchema([["Articles", "articles/"]]),
-    body,
+    const html = page({
+      title: `Articles on LLM serving, vLLM and CUDA${pageSuffix(current)} — ${site.name}`,
+      description: `Articles by ${site.name} (${site.handle}) on ${site.focus}: vLLM memory, KV cache, CUDA kernels and GPU architecture, and notes on the papers behind them.${current.number > 1 ? ` Page ${current.number} of ${current.total}.` : ""}`,
+      canonical: linkOf(current.path),
+      narrow: true,
+      current: "articles",
+      schema: breadcrumbSchema([["Articles", "articles/"]]),
+      body,
+    });
+    return { path: current.path, html };
   });
 }
 
-/** All articles with one tag. */
-export function tagPage(tag, posts) {
+/** All articles with one tag, paged like the index. Returns one { path, html } per page. */
+export function tagPages(tag, posts) {
   const tagged = posts.filter((x) => x.tags.includes(tag));
   const name = tagName(tag);
   const about = TAGS[tag]?.description || "";
-  const body = `  <div class="page-head">
+  const basePath = `articles/tags/${tag}/`;
+
+  return paginate(tagged, PAGE_SIZE, basePath).map((current) => {
+    const body = `  <div class="page-head">
     <p class="label"><a href="${ROOT_PATH}articles/">Articles</a> / Topic</p>
     <h1>${escapeHtml(name)}</h1>
     ${about ? `<p class="intro">${escapeHtml(about)}</p>` : ""}
@@ -84,17 +106,20 @@ export function tagPage(tag, posts) {
 
   <section class="panel">
     <div class="panel-head"><h2>${escapeHtml(plural(tagged.length, "article"))} on ${escapeHtml(name)}</h2></div>
-${archiveList(tagged)}
-  </section>`;
+${archiveList(current.items)}
+  </section>
+  ${pager(current, basePath)}`;
 
-  return page({
-    title: `${name} articles — ${site.name}`,
-    description: about ? `${about} Articles by ${site.name} (${site.handle}).` : `Articles by ${site.name} (${site.handle}) tagged ${name}.`,
-    canonical: linkOf(`articles/tags/${tag}/`),
-    narrow: true,
-    current: "articles",
-    schema: breadcrumbSchema([["Articles", "articles/"], [name, `articles/tags/${tag}/`]]),
-    body,
+    const html = page({
+      title: `${name} articles${pageSuffix(current)} — ${site.name}`,
+      description: `${about ? `${about} Articles by ${site.name} (${site.handle}).` : `Articles by ${site.name} (${site.handle}) tagged ${name}.`}${current.number > 1 ? ` Page ${current.number} of ${current.total}.` : ""}`,
+      canonical: linkOf(current.path),
+      narrow: true,
+      current: "articles",
+      schema: breadcrumbSchema([["Articles", "articles/"], [name, basePath]]),
+      body,
+    });
+    return { path: current.path, html };
   });
 }
 

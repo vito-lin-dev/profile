@@ -3,7 +3,6 @@ title: "Pretraining and fine-tuning nanoGPT-124M from scratch"
 date: 2026-08-18
 summary: "Building a 124M-parameter GPT-2 from scratch, then turning it from a text-completion model into an instruction-following one with SFT — plus the systems bugs that ate more time than the model itself."
 linkedin: https://www.linkedin.com/pulse/pretraining-fine-tuning-nanogpt-124m-from-scratch-vito-lin-7tn4c
-featured: true
 slug: nanogpt-124m-pretraining-fine-tuning
 tags: "llm-training, pytorch"
 ---

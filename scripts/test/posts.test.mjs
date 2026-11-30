@@ -38,13 +38,12 @@ test("drafts are skipped unless asked for; posts come newest first", async () =>
   assert.deepEqual((await load(root, { includeDrafts: true })).map((p) => p.title), ["Draft", "New", "Old"]);
 });
 
-test("front matter becomes post fields: slug from the file name, kind, series, prs, tags, LinkedIn permalink", async () => {
+test("front matter becomes post fields: slug from the file name, series, prs, tags, LinkedIn permalink", async () => {
   const root = makeRepo({
     "2026-11-epp.md": [
       "---",
       "title: EPP",
       "date: 2026-11-02",
-      "kind: note",
       'series: "Inside the EPP"',
       "series_part: 2",
       "prs: https://github.com/llm-d/llm-d-router/pull/1, not-a-url",
@@ -59,18 +58,17 @@ test("front matter becomes post fields: slug from the file name, kind, series, p
   assert.equal(post.url, "articles/epp/");
   assert.equal(post.file, "2026-11-epp");
   assert.deepEqual(post.tags, ["vllm", "llm-serving"]); // lowercased; an invalid tag is dropped
-  assert.equal(post.kind, "note");
   assert.equal(post.series, "Inside the EPP");
   assert.equal(post.seriesPart, 2);
   assert.deepEqual(post.prs, ["https://github.com/llm-d/llm-d-router/pull/1"]);
   assert.equal(post.linkedin, "https://www.linkedin.com/feed/update/urn:li:share:7488609697684717568/");
 });
 
-test("a post without kind is an investigation; a file without a title is skipped", async () => {
+test("a file without a title is skipped", async () => {
   const root = makeRepo({ "a.md": "---\ntitle: A\ndate: 2026-01-01\n---\nx", "b.md": "---\ndate: 2026-01-01\n---\nno title" });
   const posts = await load(root);
   assert.equal(posts.length, 1);
-  assert.equal(posts[0].kind, "investigation");
+  assert.equal(posts[0].title, "A");
 });
 
 test("slug: from the front matter wins; references are the links under ## References", async () => {

@@ -136,13 +136,13 @@ a:hover { color: var(--link-2); text-decoration: underline; text-underline-offse
 /* Links inside running text are underlined, so they are recognisable without
    relying on colour (WCAG 1.4.1). Navigation, cards and buttons are already
    obviously links and stay plain. */
-:is(.prose, .intro, .also, .post-foot, .footer-inner, .card-text, .knows, .see) a {
+:is(.prose, .intro, .also, .post-foot, .footer-inner, .card-text) a {
   text-decoration: underline;
   text-decoration-color: var(--link-underline);
   text-decoration-thickness: 1px;
   text-underline-offset: .2em;
 }
-:is(.prose, .intro, .also, .post-foot, .footer-inner, .card-text, .knows, .see) a:hover { text-decoration-color: currentColor; }
+:is(.prose, .intro, .also, .post-foot, .footer-inner, .card-text) a:hover { text-decoration-color: currentColor; }
 :where(a, summary, [tabindex]):focus-visible { outline: 2px solid var(--link); outline-offset: 3px; border-radius: 4px; }
 
 h1, h2, h3, h4 { line-height: 1.25; letter-spacing: -.01em; font-weight: 650; }
@@ -292,7 +292,7 @@ main.wrap.narrow { max-width: 56rem; }
 
 /* ---------- stats row ---------- */
 
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: .9rem; margin: 0; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: .9rem; margin: 0; }
 .stat { padding: .95rem 1.1rem; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); }
 .stat dt { font-family: var(--mono); font-size: .74rem; letter-spacing: .07em; text-transform: uppercase; color: var(--tx-3); }
 .stat dd { margin: .3rem 0 0; font-size: 1.55rem; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
@@ -427,8 +427,21 @@ a.post-card:hover { border-color: var(--line-2); background: var(--hover); text-
 /* ---------- articles index ---------- */
 
 .panel-note { color: var(--tx-3); font-size: .92rem; }
-.year { margin: 1.75rem 0 .25rem; }
-.year:first-of-type { margin-top: .25rem; }
+
+/* Page numbers under a list: Newer, 1 2 3, Older. */
+.pager { display: flex; align-items: center; justify-content: center; gap: .4rem; margin-top: 1.5rem; font-size: .95rem; }
+.pager ol { display: flex; gap: .3rem; list-style: none; margin: 0 .4rem; padding: 0; }
+.pager a, .pager span {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  min-width: 2.25rem; height: 2.25rem; padding: 0 .7rem;
+  border: 1px solid transparent; border-radius: var(--radius); color: var(--tx);
+}
+.pager a:hover { border-color: var(--line-2); background: var(--hover); text-decoration: none; }
+.pager [aria-current="page"] { background: var(--link); color: var(--bg); font-weight: 600; }
+.pager .step { color: var(--link); }
+.pager .step.off { color: var(--tx-3); }
+.pager .gap { display: inline-flex; align-items: flex-end; justify-content: center; min-width: 1.5rem; height: 2.25rem; padding-bottom: .45rem; color: var(--tx-3); }
+.pager .pager-status { display: none; min-width: 0; padding: 0; color: var(--tx-2); white-space: nowrap; }
 
 /* ---------- pull request list (project pages) ---------- */
 
@@ -457,17 +470,26 @@ a.post-card:hover { border-color: var(--line-2); background: var(--hover); text-
 
 /* ---------- about ---------- */
 
-.areas { display: grid; gap: 1rem; }
-.area { padding: 1.3rem 1.4rem; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); }
-.area h3 { margin: 0; font-size: 1.15rem; }
-.area .knows { margin: .6rem 0 0; color: var(--tx-2); line-height: 1.7; }
-.evidence { list-style: none; margin: 1rem 0 0; padding: 0; font-size: .95rem; }
-.evidence li { display: flex; gap: .7rem; padding: .35rem 0; line-height: 1.5; }
-.evidence .kind { flex: none; margin-top: .2rem; font-size: 1rem; color: var(--tx-3); }
-.evidence .kind.merged { color: var(--merged); }
-.evidence .kind.open { color: var(--open); }
-.evidence .num { font-family: var(--mono); font-size: .78rem; color: var(--tx-3); white-space: nowrap; }
-.evidence .see { color: var(--tx-2); }
+/* Repositories: one compact row each, logo first. */
+.repo-list { list-style: none; margin: 0; padding: 0; }
+.repo-list li + li { border-top: 1px solid var(--line); }
+.repo-row {
+  display: flex; align-items: center; gap: .9rem;
+  margin: 0 -.75rem; padding: .8rem .75rem; border-radius: var(--radius); color: var(--tx);
+}
+.repo-row:hover { background: var(--hover); text-decoration: none; color: var(--tx); }
+.repo-row .avatar { width: 2.25rem; height: 2.25rem; }
+.repo-text { flex: 1; min-width: 0; }
+.repo-name { display: block; font-family: var(--mono); font-size: .98rem; font-weight: 600; color: var(--link); overflow-wrap: anywhere; }
+.repo-what { display: block; margin-top: .1rem; font-size: .88rem; color: var(--tx-3); line-height: 1.4; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.repo-badges { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .2rem .9rem; }
+
+/* The stack: name on the left, one line on what it does here. */
+.stack { display: grid; margin: 0; }
+.stack > div { display: grid; grid-template-columns: 12rem 1fr; gap: .25rem 1.5rem; padding: .8rem 0; }
+.stack > div + div { border-top: 1px solid var(--line); }
+.stack dt { font-weight: 600; }
+.stack dd { margin: 0; color: var(--tx-2); }
 
 /* ---------- article: contents rail + reading column ---------- */
 
@@ -576,7 +598,22 @@ a.post-card:hover { border-color: var(--line-2); background: var(--hover); text-
   .wrap { padding: 0 1.1rem; }
   main.wrap { padding-top: 2.25rem; }
   .page-head h1 { font-size: 1.9rem; }
-  .card-grid { grid-template-columns: 1fr; }
+  .card-grid { grid-template-columns: 1fr; gap: .6rem; }
+
+  /* Figures sit two to a row instead of one long column. */
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+  .stat { padding: .65rem .85rem; }
+  .stat dd { font-size: 1.2rem; }
+  .stat dd .slash { margin: 0 .1rem; }
+  .stats + .card-grid { margin-top: .9rem; }
+
+  .stack > div { grid-template-columns: 1fr; }
+  /* Page numbers become "Page 2 of 3" between the two steps. */
+  .pager { justify-content: space-between; gap: .25rem; font-size: .9rem; }
+  .pager ol { display: none; }
+  .pager .pager-status { display: inline-flex; }
+  .pager .step { padding: 0 .55rem; border-color: var(--line); }
+  .pager .step.off { border-color: transparent; }
 
   /* Topics: one row that scrolls sideways and runs off the edge of the
      screen (which shows there is more), instead of seven rows pushing the
@@ -612,27 +649,42 @@ a.post-card:hover { border-color: var(--line-2); background: var(--hover); text-
 
   /* Boxes inside boxes: slimmer gutters, so the text keeps its width. */
   .panel { --pad-x: .85rem; --pad-y: 1rem; }
-  .card, .area { padding: 1rem; }
   .post-card { padding: .9rem; }
 
-  /* Article rows and cards stack: the drawing on top at full width (it is
-     unreadable as an 88px thumbnail), then the title, a short summary, the
-     date and the tags. The image follows the text in the HTML, so the
-     column is reversed. */
-  .entry, .post-card { flex-direction: column-reverse; align-items: stretch; gap: .85rem; }
-  .entry { padding-top: 1.25rem; padding-bottom: 1.25rem; }
-  .entry .thumb, .post-card .thumb { width: 100%; }
-  .entry .sum, .post-card-text p:not(.meta) {
-    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
-  }
+  /* A phone shows names and titles, not descriptions.
+     Projects sit two to a row: logo, repository name (the logo already says
+     whose it is, so the owner is left out) and the merged / in review counts. */
+  .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card { gap: .5rem; padding: .7rem .6rem; }
+  .card-top { flex-direction: column; align-items: flex-start; gap: .5rem; }
+  .card .avatar { width: 2rem; height: 2rem; }
+  .card-title { font-size: .85rem; }
+  .card-title .owner, .card-sub, .card-text, .card-foot .card-row + .card-row { display: none; }
+  .card-foot { padding: 0; }
+  .card-row { flex-direction: column; align-items: flex-start; gap: .15rem; }
+  .card .badge { font-size: .72rem; white-space: nowrap; }
+
+  /* About: the repository name gets the full row, the counts go under it. */
+  .repo-row { flex-wrap: wrap; gap: .3rem .7rem; }
+  .repo-row .avatar { width: 2rem; height: 2rem; }
+  .repo-what { display: none; }
+  .repo-badges { flex-basis: 100%; justify-content: flex-start; padding-left: 2.7rem; }
+
+  /* Articles: title and date, with the drawing as a small picture on the
+     right. No summary and no tags. */
+  .entry, .post-card { gap: .85rem; align-items: center; }
+  .entry { padding-top: .85rem; padding-bottom: .85rem; }
+  .entry .title, .post-card h3 { display: block; font-size: 1rem; line-height: 1.4; }
+  .entry .meta, .post-card .meta { margin-top: .3rem; font-size: .74rem; }
+  .thumb { width: 5.5rem; }
+  .entry .sum, .entry .tags, .post-card-text p:not(.meta), .meta-more { display: none; }
 }
 
 @media (max-width: 22.5rem) {
+  .stat { padding: .6rem .7rem; }
+  .stat dd { font-size: 1.08rem; }
   .site-nav { gap: 0; }
   .site-nav a { padding: .45rem .4rem; font-size: .95rem; }
-  .stats { gap: .6rem; }
-  .stat { padding: .75rem .85rem; }
-  .stat dd { font-size: 1.3rem; }
   .project-head { gap: .9rem; }
   .project-head h1 { font-size: 1.3rem; }
   .avatar.lg { width: 3rem; height: 3rem; }

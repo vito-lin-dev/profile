@@ -83,8 +83,8 @@ export function thumbCard(post) {
     return `${head}<div class="image"><img src="${pathToFileURL(p(post.image)).href}" alt=""></div></body></html>\n`;
   }
   const main = post.tags[0];
-  const label = main ? tagName(main) : post.kind === "note" ? "Notes" : "Investigation";
-  const sub = post.series ? `${post.series} · part ${post.seriesPart}` : post.kind === "note" ? "notes" : "investigation";
+  const label = main ? tagName(main) : "Article";
+  const sub = post.series ? `${post.series} · part ${post.seriesPart}` : humanDate(post.date);
   return `${head}<div class="topic" style="--accent: ${THUMB_ACCENT[main] || "#4493f8"}"><span>${escapeHtml(sub)}</span><b>${escapeHtml(label)}</b></div></body></html>\n`;
 }
 

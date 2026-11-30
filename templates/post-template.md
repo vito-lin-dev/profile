@@ -29,11 +29,7 @@ draft: true
   linkedin     Added after you post on LinkedIn:
                node scripts/linkedin-meta.mjs "<url>" posts/this-file.md
   series       Series name. series_part is its 1-based position.
-  featured     true to list it under "Selected writing" on the homepage.
-  area         serving | routing | platform | systems: listed as evidence under
-               that area on the About page (ids in data/profile.json).
-  kind         note: listed under Notes instead of Investigations. Leave it out
-               for an original investigation.
+  featured     true to list it under "Articles" on the homepage.
   prs          PR URLs this post discusses, comma-separated. Shown at the top of
                the post with live status and size; other people's show their
                author. Example:

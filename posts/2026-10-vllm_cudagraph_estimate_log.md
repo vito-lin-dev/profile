@@ -6,7 +6,6 @@ linkedin:
 series: "vLLM memory accounting"
 series_part: 2
 featured: true
-area: serving
 prs: https://github.com/vllm-project/vllm/pull/59368
 slug: vllm-cuda-graph-memory-estimate
 tags: "vllm, llm-serving, gpu-memory, kv-cache"

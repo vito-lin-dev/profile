@@ -12,12 +12,6 @@
  *
  * --series adds the post to a series and numbers it after the posts already in
  * that series. Series posts get a contents box and previous / next links.
- *
- * --area serving|routing|platform|systems lists the post as evidence under that
- * area on the About page (the ids are in data/profile.json, about.areas).
- *
- * --note files the post under Notes (paper and learning notes) instead of
- * Investigations on the writing page.
  */
 
 import "./lib/require-node.mjs"; // first: a clear message on an old Node
@@ -38,12 +32,10 @@ function option(name) {
 
 const title = process.argv[2];
 if (!title || title.startsWith("--")) {
-  console.error('Usage: node scripts/new-post.mjs "Post title" [--series "Series name"] [--area id] [--note]');
+  console.error('Usage: node scripts/new-post.mjs "Post title" [--series "Series name"]');
   process.exit(1);
 }
 const series = option("series");
-const area = option("area");
-const isNote = process.argv.includes("--note");
 
 const today = taipeiDate(Date.now());
 const slug = keywordSlug(title);
@@ -68,16 +60,7 @@ async function nextSeriesPart(name) {
 const template = await readFile(path.join(ROOT, "templates", "post-template.md"), "utf8");
 const { body } = parseFrontMatter(template);
 
-const profile = JSON.parse(await readFile(path.join(ROOT, "data", "profile.json"), "utf8"));
-const areaIds = (profile.about?.areas || []).map((a) => a.id);
-if (area && !areaIds.includes(area)) {
-  console.error(`Unknown --area "${area}". Use one of: ${areaIds.join(", ")}`);
-  process.exit(1);
-}
-
 const fields = { title, date: today, summary: "", slug, tags: "" };
-if (area) fields.area = area;
-if (isNote) fields.kind = "note";
 if (series) {
   fields.series = series;
   fields.series_part = await nextSeriesPart(series);

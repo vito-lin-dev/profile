@@ -44,18 +44,40 @@ export function stateBadges(project) {
 export const projectUrl = (project) => `${ROOT_PATH}oss/${project.anchor}/`;
 
 /**
+ * `owner/name` with the owner in its own span and a line-break opportunity
+ * after the slash: a narrow column breaks the name there instead of in the
+ * middle of a word, and a phone can show the name alone next to the logo.
+ */
+export function repoName(repo) {
+  const [owner, name] = repo.split("/");
+  return `<span class="owner">${escapeHtml(owner)}/</span><wbr>${escapeHtml(name)}`;
+}
+
+/**
  * One project as a clickable card. The homepage shows the short version
  * (what the project is); /oss/ adds what I work on there.
  */
 export function projectCard(project, { detail = true } = {}) {
   return `        <a class="card" href="${projectUrl(project)}">
-          <span class="card-top">${avatar(project.owner)}<span><span class="card-title">${escapeHtml(project.repo)}</span>${project.what ? `<span class="card-sub">${escapeHtml(project.what)}</span>` : ""}</span></span>
+          <span class="card-top">${avatar(project.owner)}<span><span class="card-title">${repoName(project.repo)}</span>${project.what ? `<span class="card-sub">${escapeHtml(project.what)}</span>` : ""}</span></span>
           ${detail && project.mine ? `<p class="card-text">${escapeHtml(project.mine)}</p>` : ""}
           <span class="card-foot">
             <span class="card-row">${stateBadges(project)}</span>
             <span class="card-row">${diffStat(project.additions, project.deletions)}${project.stars ? `<span class="stars" title="GitHub stars">&#9733; ${compact(project.stars)}</span>` : ""}</span>
           </span>
         </a>`;
+}
+
+/**
+ * One repository as a compact row for the About page: logo, name, what the
+ * project is, and my merged / in-review counts. Links to its pull requests.
+ */
+export function repoRow(project) {
+  return `      <li><a class="repo-row" href="${projectUrl(project)}">
+        ${avatar(project.owner)}
+        <span class="repo-text"><span class="repo-name">${repoName(project.repo)}</span>${project.what ? `<span class="repo-what">${escapeHtml(project.what)}</span>` : ""}</span>
+        <span class="repo-badges">${stateBadges(project)}</span>
+      </a></li>`;
 }
 
 /** Totals for a set of projects, as a row of figures. */
@@ -67,19 +89,22 @@ export function statsRow(projects, { files = false } = {}) {
   ];
   // Diff sizes come from fetch-github.mjs; leave the cell out until they exist.
   if (sum("additions") || sum("deletions")) {
-    cells.push(`<div class="stat"><dt>Lines merged</dt><dd><span class="add">+${fmt(sum("additions"))}</span><span class="slash">/</span><span class="del">&minus;${fmt(sum("deletions"))}</span></dd></div>`);
+    cells.push(`<div class="stat"><dt>Lines merged</dt><dd><span class="add">+${fmt(sum("additions"))}</span><span class="slash">/</span><wbr><span class="del">&minus;${fmt(sum("deletions"))}</span></dd></div>`);
   }
   if (files && sum("files")) cells.push(`<div class="stat"><dt>Files changed</dt><dd>${fmt(sum("files"))}</dd></div>`);
   if (projects.length > 1) cells.push(`<div class="stat"><dt>Projects</dt><dd>${projects.length}</dd></div>`);
   return `<dl class="stats">${cells.join("")}</dl>`;
 }
 
-/** `25 Oct 2026 · vLLM memory accounting, part 2 · 10 min` */
+/**
+ * `25 Oct 2026 · vLLM memory accounting, part 2 · 10 min`
+ * Everything after the date is in `.meta-more`, which a phone leaves out.
+ */
 export function postMetaLine(post) {
-  const parts = [humanDate(post.date)];
-  if (post.series) parts.push(`${escapeHtml(post.series)}, part ${post.seriesPart}`);
-  parts.push(`${readingMinutes(post)} min read`);
-  return parts.join(" · ");
+  const more = [];
+  if (post.series) more.push(`${escapeHtml(post.series)}, part ${post.seriesPart}`);
+  more.push(`${readingMinutes(post)} min read`);
+  return `${humanDate(post.date)}<span class="meta-more"> · ${more.join(" · ")}</span>`;
 }
 
 export function postCard(post) {

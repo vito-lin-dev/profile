@@ -6,7 +6,6 @@ linkedin:
 series: "vLLM memory accounting"
 series_part: 1
 featured: true
-area: serving
 prs: "https://github.com/vllm-project/vllm/pull/54479, https://github.com/vllm-project/vllm/pull/54209"
 slug: vllm-cold-start-kv-cache-memory
 tags: "vllm, llm-serving, kv-cache, gpu-memory, pytorch"

@@ -5,8 +5,7 @@ summary: "How llm-d's Endpoint Picker plugs into Envoy through ext-proc and pick
 linkedin: https://www.linkedin.com/pulse/how-llm-d-routes-llm-traffic-vito-lin-qcczc
 slug: llm-d-endpoint-picker-routing-flow-control
 tags: "llm-d, inference-routing, llm-serving, kv-cache, kubernetes"
-area: routing
-kind: note
+featured: true
 ---
 
 On an on-prem Kubernetes cluster, Envoy Gateway fronts every production model service: embedding, reranking, vision, speech, and LLMs on several replicas, for thousands of users. The LLMs needed smarter routing for higher KV Cache reusable large GPU server cluster, so I studied llm-d and deployed its Endpoint Picker (EPP) into production.

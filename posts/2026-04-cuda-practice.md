@@ -3,7 +3,6 @@ title: "How to practice CUDA without a GPU (for free)"
 date: 2026-04-05
 summary: "You don't need to own an NVIDIA GPU to start learning CUDA — a rundown of eight cloud platforms with free GPU access, from Colab and Kaggle to CUDA-specific practice sites."
 linkedin: https://www.linkedin.com/feed/update/urn:li:activity:7446542169856811008/
-kind: note
 slug: learn-cuda-without-gpu-free
 tags: "cuda, learning"
 ---

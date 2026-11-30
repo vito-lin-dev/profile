@@ -16,8 +16,6 @@ node scripts/post.mjs linkedin "<LinkedIn 貼文網址>"                # 4. 回
 ```bash
 node scripts/post.mjs new "How the Endpoint Picker scores a pod"
 node scripts/post.mjs new "How the Endpoint Picker scores a pod" --series "Inside the llm-d Endpoint Picker"
-node scripts/post.mjs new "Notes on the Llama 3 paper" --note
-node scripts/post.mjs new "Why a cold vLLM boot gets less KV cache" --area serving
 ```
 
 會產生 `posts/YYYY-MM-<slug>.md`，帶 `draft: true`，並用 VS Code 打開（有安裝 `code` 指令的話）。
@@ -27,10 +25,10 @@ node scripts/post.mjs new "Why a cold vLLM boot gets less KV cache" --area servi
 | 選項 | 作用 |
 |---|---|
 | `--series "名稱"` | 加入系列並自動編號，文章頁會有系列目錄和上一篇、下一篇 |
-| `--note` | 放在 Articles 頁的「Notes」區（論文、學習筆記）；不加就是「Investigations」 |
-| `--area serving\|routing\|platform\|systems` | 列在 About 頁對應領域底下當作佐證 |
 
 範本裡的 HTML 註解是寫作提示，建置時會自動移除，可以留著。
+
+Articles 頁和每個主題頁都依日期由新到舊排列，一頁十篇，超過的在 `/articles/page/2/`、`/articles/page/3/`，不需要任何設定。`slug` 不能叫 `page` 或 `tags`，這兩個網址已經被分頁和主題頁用掉，建置時會擋下來。
 
 ## 2. 寫作與預覽
 
@@ -73,7 +71,7 @@ node scripts/post.mjs preview
 2. 沒有示意圖時，用文章裡的第一張圖。
 3. 都沒有時，用第一個 tag 做成的主題卡。
 
-新文章想要示意圖，就畫一張 320×180 的 SVG，存成 `assets/thumbs/<slug>.svg`（檔名跟 slug 一樣），publish 會一起 commit。樣式可以參考現有那 17 張：深色底 `#0d1117`、左上角一行灰色等寬字標題、一個圖、一個大數字。縮圖在列表上只有 160 px 寬，字要大，元素要少。
+新文章想要示意圖，就畫一張 320×180 的 SVG，存成 `assets/thumbs/<slug>.svg`（檔名跟 slug 一樣），publish 會一起 commit。樣式可以參考現有的那些：深色底 `#0d1117`、左上角一行灰色等寬字標題、一個圖、一個大數字。縮圖在列表上只有 160 px 寬（手機上約 90 px），字要大，元素要少。
 
 ### 程式碼區塊
 
@@ -87,7 +85,7 @@ node scripts/post.mjs preview
 | `summary` | 一到兩句，寫給不認識你的人。同時是列表摘要、RSS、Google 搜尋摘要和 LinkedIn 草稿 |
 | `slug:` | 網址 `/articles/<slug>/`，自動產生，發佈前可改 |
 | `tags:` | 2 到 4 個主題，逗號分隔，例如 `vllm, kv-cache, gpu-memory`。決定文章出現在哪些主題頁、文末推薦哪兩篇「Related articles」。現有的主題和說明在 `data/tags.json`；要開新主題就在那裡加一筆名稱和一句說明 |
-| `featured: true` | 放在首頁「Selected articles」 |
+| `featured: true` | 放在首頁「Articles」區。建議維持三篇：加新的一篇時，把最舊那篇的這一行拿掉 |
 | `prs:` | 文章討論到的 PR 網址，逗號分隔。文章開頭會顯示狀態和行數，並自動更新；別人的 PR 會標出作者 |
 | `updated:` | 有實質修改時的日期 YYYY-MM-DD |
 

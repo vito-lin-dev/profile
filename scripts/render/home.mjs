@@ -36,7 +36,7 @@ ${active.map((x) => projectCard(x, { detail: false })).join("\n")}
 
   <section class="panel" aria-labelledby="articles-heading">
     <div class="panel-head">
-      <h2 id="articles-heading">Selected articles</h2>
+      <h2 id="articles-heading">Articles</h2>
       <a class="more" href="${ROOT_PATH}articles/">All ${plural(posts.length, "article")} ${icon("arrowRight")}</a>
     </div>
     <div class="post-cards">
