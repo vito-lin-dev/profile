@@ -1,16 +1,17 @@
-/** The homepage: introduction, open-source summary (the four busiest projects), featured articles. */
+/**
+ * The homepage: introduction, the totals of my open-source work (the projects
+ * themselves are on /oss/, one click away), featured articles.
+ */
 
 import { escapeHtml } from "../lib/markdown.mjs";
 import { icon } from "../lib/icons.mjs";
 import { site, contributions, ROOT_PATH, SITE_URL } from "./context.mjs";
 import { page, personSchema } from "./layout.mjs";
-import { plural, projectCard, statsRow, postCard } from "./components.mjs";
+import { plural, statsRow, postCard } from "./components.mjs";
 
 export function homePage(posts) {
   const featured = posts.filter((x) => x.featured);
   const selected = (featured.length ? featured : posts).slice(0, 3);
-  // contributions is sorted busiest first; the homepage shows the top four.
-  const top = contributions.slice(0, 4);
 
   const body = `  <section class="hero">
     <p class="label">${escapeHtml(site.role)} · ${escapeHtml(site.locality)}</p>
@@ -23,10 +24,7 @@ export function homePage(posts) {
       <h2 id="oss-heading">Open source</h2>
       <a class="more" href="${ROOT_PATH}oss/">All ${plural(contributions.length, "project")} ${icon("arrowRight")}</a>
     </div>
-    ${statsRow(contributions)}
-    <div class="card-grid four">
-${top.map((x) => projectCard(x, { detail: false })).join("\n")}
-    </div>
+    ${statsRow(contributions, { count: false }).replace('class="stats"', 'class="stats three"')}
   </section>
 
   <section class="panel" aria-labelledby="articles-heading">

@@ -68,8 +68,11 @@ export function projectCard(project, { detail = true } = {}) {
         </a>`;
 }
 
-/** Totals for a set of projects, as a row of figures. */
-export function statsRow(projects, { files = false } = {}) {
+/**
+ * Totals for a set of projects, as a row of figures. `files` adds the files
+ * changed; `count: false` leaves out the number of projects.
+ */
+export function statsRow(projects, { files = false, count = true } = {}) {
   const sum = (key) => projects.reduce((n, x) => n + (Array.isArray(x[key]) ? x[key].length : x[key] || 0), 0);
   const cells = [
     `<div class="stat merged"><dt>Merged</dt><dd>${icon("merge")}${sum("merged")}</dd></div>`,
@@ -80,7 +83,7 @@ export function statsRow(projects, { files = false } = {}) {
     cells.push(`<div class="stat"><dt>Lines merged</dt><dd><span class="add">+${fmt(sum("additions"))}</span><span class="slash">/</span><wbr><span class="del">&minus;${fmt(sum("deletions"))}</span></dd></div>`);
   }
   if (files && sum("files")) cells.push(`<div class="stat"><dt>Files changed</dt><dd>${fmt(sum("files"))}</dd></div>`);
-  if (projects.length > 1) cells.push(`<div class="stat"><dt>Projects</dt><dd>${projects.length}</dd></div>`);
+  if (count && projects.length > 1) cells.push(`<div class="stat"><dt>Projects</dt><dd>${projects.length}</dd></div>`);
   return `<dl class="stats">${cells.join("")}</dl>`;
 }
 

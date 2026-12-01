@@ -86,7 +86,8 @@ as a `slug`, because those addresses are taken; the build stops if one is.
 
 **About** is two things, both in `data/profile.json` under `about`: `intro`, one
 paragraph (Markdown links work; a link inside the site carries the base path, as in
-`[text](/profile/oss/)`), and `stack`, a list of names shown as a row of pills.
+`[text](/profile/oss/)`), and `stack`, a list of `{ name, logo }` shown as a row of
+pills with the logo on the right; `logo` is a file in `assets/stack/`.
 
 A post ends with `## References`: the docs, papers and code it builds on. Those
 links also go into the page's `BlogPosting` JSON-LD as `citation`. Each article page
@@ -109,8 +110,8 @@ carries each post's full text.
 
 Pull requests need no editing at all: CI fetches them every 6 hours. Projects are
 ordered by number of pull requests (merged plus in review), then by most recent
-activity; `/oss/` lists all of them in that order and the homepage shows the first
-four. `data/projects.json` only holds the descriptions (`what`, `mine`); its order
+activity; `/oss/` lists all of them in that order. The homepage shows only the
+totals (merged, in review, lines merged) and links to `/oss/`. `data/projects.json` only holds the descriptions (`what`, `mine`); its order
 changes nothing.
 
 ## Moving your existing LinkedIn posts across
@@ -212,7 +213,7 @@ steps (40rem, 30rem, 22.5rem). A phone shows names and titles, not descriptions:
 the figures and the project cards sit two to a row (logo, repository name, counts),
 an article is its title and date over its drawing at full width, and the page
 numbers become "Page 2 of 3". Below 48rem the header is two rows (brand and icons,
-then the tabs), and the current tab's underline sits on the header's bottom edge. The topic row scrolls sideways, tables keep
+then the tabs), and the current tab's underline sits on the header's bottom edge. Tables keep
 numbers on one line and their row labels in view while they scroll, and links are at
 least 32px tall.
 
@@ -223,8 +224,18 @@ Icons are inline SVG from `scripts/lib/icons.mjs` (Octicons, Simple Icons, Font
 Awesome; licences listed there). Project logos are the organisations' GitHub
 avatars, downloaded by `fetch-github.mjs` into `data/avatars/`.
 
-Pages: the homepage is an introduction plus two short panels (open source: totals
-and the four busiest projects; articles: the featured three). Details live one click
+The stack logos on the About page are in `assets/stack/`: `llm-d.png` is a copy of
+the llm-d GitHub avatar; the SVGs are Simple Icons paths (CC0 1.0) in each brand's
+colour, except `rust.svg`, the Rust logo, which Simple Icons ships under CC BY-SA
+4.0 (rust-lang.org/policies/media-guide). Logos are trademarks of their owners and
+are used only to name the technology.
+
+Topics: the articles index and tag pages show the six most-used topics, and the rest
+behind "11 more topics" (a `<details>`, so it needs no JavaScript). The number shown
+is `TOPICS_SHOWN` in `scripts/render/articles.mjs`.
+
+Pages: the homepage is an introduction plus two short panels (open source: the
+three totals; articles: the featured three). Details live one click
 away: `/oss/` lists every project in one list, and each project
 has its own page (`/oss/<owner>-<repo>/`) with every pull request, its size and its
 status. `assets/og-image.png` is the social card for non-post pages; each post gets

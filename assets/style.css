@@ -311,10 +311,9 @@ main.wrap.narrow { max-width: 56rem; }
 
 .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: 1rem; }
 .stats + .card-grid { margin-top: 1.25rem; }
-/* The homepage's four projects: one row of four on a wide screen, two rows
-   of two below that, so a card is never left alone on a row. */
-.card-grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-@media (max-width: 68rem) { .card-grid.four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* The homepage's three totals: three across; on a phone the first two
+   share a row and the third takes the whole row under them. */
+.stats.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .card {
   display: flex; flex-direction: column; gap: .7rem;
   padding: 1.25rem 1.3rem;
@@ -410,6 +409,24 @@ a.post-card:hover { border-color: var(--line-2); background: var(--hover); text-
 }
 .topics a:hover { border-color: var(--line-2); background: var(--hover); text-decoration: none; }
 .topics a[aria-current="page"] { border-color: var(--link); color: var(--link); font-weight: 600; }
+/* "11 more topics": opens the rest of the topics under the first row. */
+.topics-more { margin-top: .6rem; }
+.topics-more summary {
+  display: inline-flex; align-items: center; gap: .35rem;
+  padding: .3rem 0; cursor: pointer; list-style: none;
+  color: var(--link); font-size: .9rem;
+}
+.topics-more summary::-webkit-details-marker { display: none; }
+.topics-more summary::after {
+  content: ""; width: .45rem; height: .45rem; margin-top: -.2rem;
+  border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg);
+}
+.topics-more[open] summary::after { margin-top: .2rem; transform: rotate(-135deg); }
+.topics-more summary:hover { text-decoration: underline; text-underline-offset: .2em; }
+.topics-more summary:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: var(--radius); }
+.topics-more .when-open, .topics-more[open] .when-closed { display: none; }
+.topics-more[open] .when-open { display: inline; }
+.topics-more ul { margin-top: .4rem; }
 .page-head .label a { color: var(--tx-3); }
 
 /* "Related articles" at the end of a post. */
@@ -477,10 +494,16 @@ a.post-card:hover { border-color: var(--line-2); background: var(--hover); text-
 
 /* ---------- about ---------- */
 
-/* The stack: a row of names that wraps. Same look as the topic pills, but
-   these are not links. */
-.stack { display: flex; flex-wrap: wrap; gap: .45rem; list-style: none; margin: 0; padding: 0; }
-.stack li { padding: .25rem .7rem; border: 1px solid var(--line); border-radius: 2em; color: var(--tx); font-size: .88rem; }
+/* The stack: a row of names that wraps, each with its logo on the right.
+   Same look as the topic pills, but these are not links. The logo sits on
+   a white chip, so dark logos (Rust) show in the dark theme too. */
+.stack { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; margin: 0; padding: 0; }
+.stack li {
+  display: inline-flex; align-items: center; gap: .5rem;
+  padding: .25rem .3rem .25rem .8rem; border: 1px solid var(--line); border-radius: 2em;
+  color: var(--tx); font-size: .9rem;
+}
+.stack img { width: 1.45rem; height: 1.45rem; padding: .18rem; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px var(--line); object-fit: contain; }
 
 /* ---------- article: contents rail + reading column ---------- */
 
@@ -591,7 +614,7 @@ a.post-card:hover { border-color: var(--line-2); background: var(--hover); text-
   .wrap { padding-left: 1.1rem; padding-right: 1.1rem; }
   main.wrap { padding-top: 2.25rem; }
   .page-head h1 { font-size: 1.9rem; }
-  .card-grid, .card-grid.four { grid-template-columns: 1fr; gap: .6rem; }
+  .card-grid { grid-template-columns: 1fr; gap: .6rem; }
   .hero .label { font-size: .72rem; letter-spacing: .04em; }
   .hero .lede { font-size: 1.05rem; line-height: 1.55; }
   .project-head h1 { font-size: 1.35rem; }
@@ -616,16 +639,10 @@ a.post-card:hover { border-color: var(--line-2); background: var(--hover); text-
   .pager .step { padding: 0 .55rem; border-color: var(--line); }
   .pager .step.off { border-color: transparent; }
 
-  /* Topics: one row that scrolls sideways and runs off the edge of the
-     screen (which shows there is more), instead of seven rows pushing the
-     articles down. */
-  .topics ul {
-    flex-wrap: nowrap; overflow-x: auto;
-    margin: 1.2rem -1.1rem 0; padding: 0 1.1rem .3rem;
-    scrollbar-width: none;
-  }
-  .topics ul::-webkit-scrollbar { display: none; }
-  .topics li { flex: none; }
+  .stats.three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats.three > :last-child { grid-column: 1 / -1; }
+  .topics ul { margin-top: 1.2rem; }
+  .topics-more ul { margin-top: .4rem; }
 
   /* Comfortable touch targets: at least 32px tall. */
   .tags { gap: .5rem; }
@@ -655,7 +672,7 @@ a.post-card:hover { border-color: var(--line-2); background: var(--hover); text-
   /* A phone shows names and titles, not descriptions.
      Projects sit two to a row: logo, repository name (the logo already says
      whose it is, so the owner is left out) and the merged / in review counts. */
-  .card-grid, .card-grid.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .card { gap: .5rem; padding: .7rem .6rem; }
   .card-top { flex-direction: column; align-items: flex-start; gap: .5rem; }
   .card .avatar { width: 2rem; height: 2rem; }

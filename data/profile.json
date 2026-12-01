@@ -7,18 +7,39 @@
   "lang": "en",
   "description": "Vito Lin (vito-lin-dev) is an AI infrastructure engineer in Taipei. He runs LLM serving on GPUs with vLLM and Kubernetes, reads the papers behind the systems, and sends the fixes upstream.",
   "about": {
-    "_readme": "intro: the self-introduction, one paragraph per entry (one paragraph now). Markdown links work; a link inside the site is written with the base path, e.g. [text](/profile/oss/). stack: the names of what I run, in display order; the About page shows them as a row of pills.",
+    "_readme": "intro: the self-introduction, one paragraph per entry (one paragraph now). Markdown links work; a link inside the site is written with the base path, e.g. [text](/profile/oss/). stack: what I run, in display order: name, and logo = a file in assets/stack/ shown small to the right of the name (see README.md for where the logos come from and their licences).",
     "intro": [
-      "I'm Vito Lin (vito-lin-dev), an AI infrastructure engineer in Taipei. I run on-prem Kubernetes GPU clusters that serve LLM, embedding, reranking, vision and speech models, and I work closest to the layers most people skip: where the GPU memory goes, why a request lands on the Pod it does, and the CUDA underneath. When something there is wrong, I trace it to the root and [send the fix upstream](/profile/oss/)."
+      "I'm Vito Lin (vito-lin-dev), an AI infrastructure engineer in Taipei. I run on-prem Kubernetes GPU clusters that serve LLM, vision-language, embedding, reranking and speech models, with traffic routed by llm-d's Endpoint Picker. Next up: omni multimodal serving with vLLM-Omni."
     ],
     "stack": [
-      "Kubernetes",
-      "Envoy Gateway",
-      "llm-d Endpoint Picker",
-      "vLLM",
-      "CUDA",
-      "Rust",
-      "PyTorch"
+      {
+        "name": "Kubernetes",
+        "logo": "kubernetes.svg"
+      },
+      {
+        "name": "Envoy Gateway",
+        "logo": "envoyproxy.svg"
+      },
+      {
+        "name": "llm-d Endpoint Picker",
+        "logo": "llm-d.png"
+      },
+      {
+        "name": "vLLM",
+        "logo": "vllm.svg"
+      },
+      {
+        "name": "CUDA",
+        "logo": "nvidia.svg"
+      },
+      {
+        "name": "Rust",
+        "logo": "rust.svg"
+      },
+      {
+        "name": "PyTorch",
+        "logo": "pytorch.svg"
+      }
     ]
   },
   "github": "https://github.com/vito-lin-dev",

@@ -19,7 +19,14 @@ export function tagCounts(posts) {
   return [...counts].sort((a, b) => b[1] - a[1] || tagName(a[0]).localeCompare(tagName(b[0])));
 }
 
-/** The row of topics at the top of the articles index. */
+/** How many topics show before "more topics". */
+const TOPICS_SHOWN = 6;
+
+/**
+ * The topics at the top of the articles index and tag pages: the most-used
+ * ones, then the rest behind a "more topics" disclosure (a <details>, so it
+ * works without JavaScript).
+ */
 function topicRow(posts, current = "") {
   // On a tag page that tag comes first, so it is in view on a phone, where
   // the row scrolls sideways.
@@ -28,9 +35,14 @@ function topicRow(posts, current = "") {
     .map(([tag, n]) => {
       const here = tag === current ? ' aria-current="page"' : "";
       return `<li><a href="${tagUrl(tag)}"${here}>${escapeHtml(tagName(tag))} <span class="Counter">${n}</span></a></li>`;
-    })
-    .join("");
-  return items ? `<nav class="topics" aria-label="Topics"><ul>${items}</ul></nav>` : "";
+    });
+  if (!items.length) return "";
+  const shown = items.slice(0, TOPICS_SHOWN).join("");
+  const rest = items.slice(TOPICS_SHOWN);
+  const more = rest.length
+    ? `<details class="topics-more"><summary><span class="when-closed">${plural(rest.length, "more topic")}</span><span class="when-open">Fewer topics</span></summary><ul>${rest.join("")}</ul></details>`
+    : "";
+  return `<nav class="topics" aria-label="Topics"><ul>${shown}</ul>${more}</nav>`;
 }
 
 /** How many articles one list page shows. */
