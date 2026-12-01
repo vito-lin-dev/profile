@@ -13,7 +13,6 @@ import { avatar, compact, diffStat, plural, projectCard, statsRow } from "./comp
 export function ossPage() {
   const body = `  <div class="page-head">
     <h1>Open source</h1>
-    <p class="intro">Pull requests I have opened on projects I don't maintain. Pick a project to see each pull request, its size and its status. Updated from GitHub every few hours; closed pull requests that were not merged are left out.</p>
   </div>
 
   <section class="panel" aria-label="Totals">

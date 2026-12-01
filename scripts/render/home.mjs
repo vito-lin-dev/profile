@@ -1,13 +1,14 @@
 /**
- * The homepage: introduction, the totals of my open-source work (the projects
- * themselves are on /oss/, one click away), featured articles.
+ * The homepage: introduction, the totals of my open-source work with the
+ * logos of the organisations behind them (the projects themselves are on
+ * /oss/, one click away), featured articles.
  */
 
 import { escapeHtml } from "../lib/markdown.mjs";
 import { icon } from "../lib/icons.mjs";
 import { site, contributions, ROOT_PATH, SITE_URL } from "./context.mjs";
 import { page, personSchema } from "./layout.mjs";
-import { plural, statsRow, postCard } from "./components.mjs";
+import { orgRow, plural, statsRow, postCard } from "./components.mjs";
 
 export function homePage(posts) {
   const featured = posts.filter((x) => x.featured);
@@ -25,6 +26,7 @@ export function homePage(posts) {
       <a class="more" href="${ROOT_PATH}oss/">All ${plural(contributions.length, "project")} ${icon("arrowRight")}</a>
     </div>
     ${statsRow(contributions, { count: false }).replace('class="stats"', 'class="stats three"')}
+    ${orgRow(contributions)}
   </section>
 
   <section class="panel" aria-labelledby="articles-heading">

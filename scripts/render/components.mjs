@@ -50,7 +50,7 @@ export const projectUrl = (project) => `${ROOT_PATH}oss/${project.anchor}/`;
  */
 export function repoName(repo) {
   const [owner, name] = repo.split("/");
-  return `<span class="owner">${escapeHtml(owner)}/</span><wbr>${escapeHtml(name)}`;
+  return `<span class="owner">${escapeHtml(owner)}/</span><wbr><span class="name">${escapeHtml(name)}</span>`;
 }
 
 /**
@@ -66,6 +66,18 @@ export function projectCard(project, { detail = true } = {}) {
             <span class="card-row">${diffStat(project.additions, project.deletions)}${project.stars ? `<span class="stars" title="GitHub stars">&#9733; ${compact(project.stars)}</span>` : ""}</span>
           </span>
         </a>`;
+}
+
+/**
+ * The organisations I contribute to, one logo and name each (two projects
+ * under one organisation show once), as a single link to /oss/. The
+ * homepage puts it under the totals, so the numbers come with names.
+ */
+export function orgRow(projects) {
+  const seen = new Set();
+  const orgs = projects.filter((x) => !seen.has(x.owner.toLowerCase()) && seen.add(x.owner.toLowerCase()));
+  const items = orgs.map((x) => `<li>${avatar(x.owner)}<span>${escapeHtml(x.owner)}</span></li>`).join("");
+  return `<a class="orgs" href="${ROOT_PATH}oss/"><span class="orgs-label">Contributing to</span><ul>${items}</ul></a>`;
 }
 
 /**

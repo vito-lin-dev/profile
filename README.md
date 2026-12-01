@@ -111,7 +111,8 @@ carries each post's full text.
 Pull requests need no editing at all: CI fetches them every 6 hours. Projects are
 ordered by number of pull requests (merged plus in review), then by most recent
 activity; `/oss/` lists all of them in that order. The homepage shows only the
-totals (merged, in review, lines merged) and links to `/oss/`. `data/projects.json` only holds the descriptions (`what`, `mine`); its order
+totals (merged, in review, lines merged) and, under them, the logos and names of the
+organisations, as one link to `/oss/`. `data/projects.json` only holds the descriptions (`what`, `mine`); its order
 changes nothing.
 
 ## Moving your existing LinkedIn posts across
@@ -235,7 +236,7 @@ behind "11 more topics" (a `<details>`, so it needs no JavaScript). The number s
 is `TOPICS_SHOWN` in `scripts/render/articles.mjs`.
 
 Pages: the homepage is an introduction plus two short panels (open source: the
-three totals; articles: the featured three). Details live one click
+three totals and the organisations; articles: the featured three). Details live one click
 away: `/oss/` lists every project in one list, and each project
 has its own page (`/oss/<owner>-<repo>/`) with every pull request, its size and its
 status. `assets/og-image.png` is the social card for non-post pages; each post gets
