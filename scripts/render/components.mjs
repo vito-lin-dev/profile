@@ -68,18 +68,6 @@ export function projectCard(project, { detail = true } = {}) {
         </a>`;
 }
 
-/**
- * One repository as a compact row for the About page: logo, name, what the
- * project is, and my merged / in-review counts. Links to its pull requests.
- */
-export function repoRow(project) {
-  return `      <li><a class="repo-row" href="${projectUrl(project)}">
-        ${avatar(project.owner)}
-        <span class="repo-text"><span class="repo-name">${repoName(project.repo)}</span>${project.what ? `<span class="repo-what">${escapeHtml(project.what)}</span>` : ""}</span>
-        <span class="repo-badges">${stateBadges(project)}</span>
-      </a></li>`;
-}
-
 /** Totals for a set of projects, as a row of figures. */
 export function statsRow(projects, { files = false } = {}) {
   const sum = (key) => projects.reduce((n, x) => n + (Array.isArray(x[key]) ? x[key].length : x[key] || 0), 0);

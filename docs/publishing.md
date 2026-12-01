@@ -131,10 +131,12 @@ node scripts/post.mjs linkedin "<複製的網址>"
 ## 不需要手動處理的事
 
 - **新的 PR、PR 被合併**：CI 每 6 小時和每次 push 都會從 GitHub 抓。merged / in review 的數量、每個 PR 改了幾個檔案和幾行、/oss/ 與各專案頁面的清單都會自動更新。用 merge script 合併再關閉的 PR（例如 Apache Spark）也會自動算成 merged。
-- **第一次貢獻新的專案**：只要有 merged 或 open 的 PR，就會自動出現在首頁的「Also」和 /oss/ 的「Other contributions」，並產生自己的專案頁 `/oss/<owner>-<repo>/`，logo 也會自動下載。
+- **第一次貢獻新的專案**：只要有 merged 或 open 的 PR，就會自動出現在 /oss/ 的清單，並產生自己的專案頁 `/oss/<owner>-<repo>/`，logo 也會自動下載。
 - **sitemap、RSS（全文）、社群預覽圖、圖片寬高**：建置時產生。
 
-只有兩種情況需要改 `data/projects.json`：想把某個專案放進首頁的主表格（`status: "active"`），或想寫一句「我在這個專案負責什麼」。
+專案的排序是自動的：PR 總數（merged 加 in review）多的在前，同數時最近有活動的在前。/oss/ 依這個順序列出全部，首頁顯示前四個。`data/projects.json` 裡的順序不影響排序。
+
+只有一種情況需要改 `data/projects.json`：想寫一句專案是什麼（`what`）或「我在這個專案負責什麼」（`mine`）。
 
 ## 出問題時
 

@@ -1,4 +1,7 @@
-/** /oss/ and one page per project: every merged and in-review pull request. */
+/**
+ * /oss/ (every project in one list, busiest first) and one page per project:
+ * every merged and in-review pull request.
+ */
 
 import { escapeHtml } from "../lib/markdown.mjs";
 import { humanDate } from "../lib/posts.mjs";
@@ -8,12 +11,6 @@ import { page } from "./layout.mjs";
 import { avatar, compact, diffStat, plural, projectCard, statsRow } from "./components.mjs";
 
 export function ossPage() {
-  const groups = [
-    ["Current", "", contributions.filter((x) => x.status === "active")],
-    ["Earlier", "", contributions.filter((x) => x.status === "past")],
-    ["Other contributions", "", contributions.filter((x) => x.status === "other")],
-  ].filter(([, , list]) => list.length);
-
   const body = `  <div class="page-head">
     <h1>Open source</h1>
     <p class="intro">Pull requests I have opened on projects I don't maintain. Pick a project to see each pull request, its size and its status. Updated from GitHub every few hours; closed pull requests that were not merged are left out.</p>
@@ -23,16 +20,11 @@ export function ossPage() {
     ${statsRow(contributions, { files: true })}
   </section>
 
-${groups
-  .map(
-    ([label, note, list]) => `  <section class="panel">
-    <div class="panel-head"><h2>${label} <span class="Counter">${list.length}</span></h2>${note ? `<span class="panel-note">${note}</span>` : ""}</div>
+  <section class="panel" aria-label="${plural(contributions.length, "project")}">
     <div class="card-grid">
-${list.map((x) => projectCard(x)).join("\n")}
+${contributions.map((x) => projectCard(x)).join("\n")}
     </div>
-  </section>`,
-  )
-  .join("\n\n")}`;
+  </section>`;
 
   return page({
     title: `Open source — ${site.name} (${site.handle})`,
@@ -81,7 +73,7 @@ ${pulls.map((x) => pullRow(x, state)).join("\n")}
   <div class="project-head">
     ${avatar(project.owner, "lg")}
     <div>
-      <h1>${escapeHtml(project.repo)}</h1>
+      <h1><span>${escapeHtml(project.owner)}/</span><wbr><span>${escapeHtml(project.repo.split("/")[1])}</span></h1>
       ${project.what ? `<p class="sub">${escapeHtml(project.what)}</p>` : ""}
     </div>
   </div>

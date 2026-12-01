@@ -34,8 +34,8 @@ const github = {
 
 const config = {
   projects: [
-    { repo: "apache/spark", status: "past", mine: "tests" },
-    { repo: "vllm-project/vllm", status: "active", what: "engine", mine: "Rust frontend" },
+    { repo: "apache/spark", mine: "tests" },
+    { repo: "vllm-project/vllm", what: "engine", mine: "Rust frontend" },
   ],
   hideRepos: ["lgadi/old"],
   pullOverrides: [],
@@ -62,13 +62,31 @@ test("projects with only closed PRs, hidden repos and my own repos are left out"
   assert.equal(repos.includes("vito-lin-dev/profile"), false);
 });
 
-test("listed projects come first in their listed order; others follow as 'other'", () => {
+test("projects are ordered by pull request count, merged plus in review; the config order plays no part", () => {
+  // vllm has 1 merged + 1 in review; flashinfer (PR 9, the 10th) and spark (PR 5, the 6th) have one each.
   const list = buildContributions(github, config);
-  assert.deepEqual(list.map((x) => [x.repo, x.status]), [
-    ["apache/spark", "past"],
-    ["vllm-project/vllm", "active"],
-    ["flashinfer-ai/flashinfer", "other"],
-  ]);
+  assert.deepEqual(list.map((x) => x.repo), ["vllm-project/vllm", "flashinfer-ai/flashinfer", "apache/spark"]);
+  assert.equal("status" in list[0], false);
+  assert.equal("position" in list[0], false);
+});
+
+test("with the same number of pull requests, the more recently active project comes first", () => {
+  const at = (day) => ({ created_at: `2026-10-${day}T00:00:00Z`, merged_at: `2026-10-${day}T12:00:00Z` });
+  const tied = {
+    pulls: [
+      pr("a/older", 1, "merged", at("05")),
+      pr("a/older", 2, "merged", at("06")),
+      pr("b/newer", 3, "merged", at("01")),
+      // An open pull request counts by the day it was opened.
+      pr("b/newer", 4, "open", { created_at: "2026-10-20T00:00:00Z" }),
+      pr("c/busiest", 5, "merged", at("02")),
+      pr("c/busiest", 6, "merged", at("03")),
+      pr("c/busiest", 7, "open", { created_at: "2026-10-04T00:00:00Z" }),
+    ],
+  };
+  const list = buildContributions(tied, { projects: [{ repo: "a/older" }] });
+  assert.deepEqual(list.map((x) => x.repo), ["c/busiest", "b/newer", "a/older"]);
+  assert.deepEqual(list.map((x) => x.latest.slice(0, 10)), ["2026-10-04", "2026-10-20", "2026-10-06"]);
 });
 
 test("hand-written text wins over GitHub's description; sizes add up over merged PRs only", () => {

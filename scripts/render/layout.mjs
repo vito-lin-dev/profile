@@ -108,7 +108,6 @@ export function page({ title, description, body, canonical, ogtype = "website", 
     .replace(/\{\{root\}\}/g, ROOT_PATH)
     .replace(/\{\{github\}\}/g, site.github)
     .replace(/\{\{linkedin\}\}/g, site.linkedin)
-    .replace(/\{\{sourceurl\}\}/g, site.sourceurl || site.github)
     .replace(/\{\{year\}\}/g, String(new Date().getFullYear()))
     .replace(/\{\{cssversion\}\}/g, CSS_VERSION)
     .replace(/\{\{postcount\}\}/g, String(postCount))

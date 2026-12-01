@@ -1,20 +1,16 @@
-/** The homepage: introduction, open-source summary, selected articles. */
+/** The homepage: introduction, open-source summary (the four busiest projects), featured articles. */
 
 import { escapeHtml } from "../lib/markdown.mjs";
 import { icon } from "../lib/icons.mjs";
 import { site, contributions, ROOT_PATH, SITE_URL } from "./context.mjs";
 import { page, personSchema } from "./layout.mjs";
-import { plural, projectCard, projectUrl, statsRow, postCard } from "./components.mjs";
+import { plural, projectCard, statsRow, postCard } from "./components.mjs";
 
 export function homePage(posts) {
   const featured = posts.filter((x) => x.featured);
   const selected = (featured.length ? featured : posts).slice(0, 3);
-  const active = contributions.filter((x) => x.status === "active");
-  const rest = contributions.filter((x) => x.status !== "active");
-
-  const also = rest.length
-    ? `<p class="also">Also: ${rest.map((x) => `<a href="${projectUrl(x)}">${escapeHtml(x.repo)}</a>`).join(", ")}.</p>`
-    : "";
+  // contributions is sorted busiest first; the homepage shows the top four.
+  const top = contributions.slice(0, 4);
 
   const body = `  <section class="hero">
     <p class="label">${escapeHtml(site.role)} · ${escapeHtml(site.locality)}</p>
@@ -25,13 +21,12 @@ export function homePage(posts) {
   <section class="panel" aria-labelledby="oss-heading">
     <div class="panel-head">
       <h2 id="oss-heading">Open source</h2>
-      <a class="more" href="${ROOT_PATH}oss/">All contributions ${icon("arrowRight")}</a>
+      <a class="more" href="${ROOT_PATH}oss/">All ${plural(contributions.length, "project")} ${icon("arrowRight")}</a>
     </div>
     ${statsRow(contributions)}
-    <div class="card-grid">
-${active.map((x) => projectCard(x, { detail: false })).join("\n")}
+    <div class="card-grid four">
+${top.map((x) => projectCard(x, { detail: false })).join("\n")}
     </div>
-    ${also}
   </section>
 
   <section class="panel" aria-labelledby="articles-heading">

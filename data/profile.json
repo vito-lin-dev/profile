@@ -7,32 +7,18 @@
   "lang": "en",
   "description": "Vito Lin (vito-lin-dev) is an AI infrastructure engineer in Taipei. He runs LLM serving on GPUs with vLLM and Kubernetes, reads the papers behind the systems, and sends the fixes upstream.",
   "about": {
-    "_readme": "intro: a short self-introduction, one paragraph per entry. stack: the AI infrastructure I run, one line each (name, and what it does here). The list of repositories on the About page is not written here: it comes from data/github.json, so a new contribution shows up by itself.",
+    "_readme": "intro: the self-introduction, one paragraph per entry (one paragraph now). Markdown links work; a link inside the site is written with the base path, e.g. [text](/profile/oss/). stack: the names of what I run, in display order; the About page shows them as a row of pills.",
     "intro": [
-      "I'm Vito Lin (vito-lin-dev), an AI infrastructure engineer in Taipei. I run on-prem Kubernetes GPU clusters that serve LLMs, embedding, reranking, vision and speech models to thousands of users.",
-      "I work closest to the layers most people skip: where the GPU memory goes, why a request lands on the Pod it does, and the CUDA underneath. When something there is wrong, I trace it to the root and send the fix upstream."
+      "I'm Vito Lin (vito-lin-dev), an AI infrastructure engineer in Taipei. I run on-prem Kubernetes GPU clusters that serve LLM, embedding, reranking, vision and speech models, and I work closest to the layers most people skip: where the GPU memory goes, why a request lands on the Pod it does, and the CUDA underneath. When something there is wrong, I trace it to the root and [send the fix upstream](/profile/oss/)."
     ],
     "stack": [
-      {
-        "name": "Kubernetes",
-        "note": "On-prem NVIDIA GPU nodes; every model service runs here."
-      },
-      {
-        "name": "Envoy Gateway",
-        "note": "One entry point in front of all model services."
-      },
-      {
-        "name": "llm-d Endpoint Picker",
-        "note": "Picks the replica for each LLM request by queue depth, KV-cache use and prefix cache."
-      },
-      {
-        "name": "vLLM",
-        "note": "The LLM inference engine, several replicas per model."
-      },
-      {
-        "name": "CUDA, Rust, PyTorch",
-        "note": "What I read and patch underneath: kernels, the vLLM Rust frontend, the allocator."
-      }
+      "Kubernetes",
+      "Envoy Gateway",
+      "llm-d Endpoint Picker",
+      "vLLM",
+      "CUDA",
+      "Rust",
+      "PyTorch"
     ]
   },
   "github": "https://github.com/vito-lin-dev",

@@ -136,13 +136,13 @@ a:hover { color: var(--link-2); text-decoration: underline; text-underline-offse
 /* Links inside running text are underlined, so they are recognisable without
    relying on colour (WCAG 1.4.1). Navigation, cards and buttons are already
    obviously links and stay plain. */
-:is(.prose, .intro, .also, .post-foot, .footer-inner, .card-text) a {
+:is(.prose, .intro, .post-foot, .footer-inner, .card-text) a {
   text-decoration: underline;
   text-decoration-color: var(--link-underline);
   text-decoration-thickness: 1px;
   text-underline-offset: .2em;
 }
-:is(.prose, .intro, .also, .post-foot, .footer-inner, .card-text) a:hover { text-decoration-color: currentColor; }
+:is(.prose, .intro, .post-foot, .footer-inner, .card-text) a:hover { text-decoration-color: currentColor; }
 :where(a, summary, [tabindex]):focus-visible { outline: 2px solid var(--link); outline-offset: 3px; border-radius: 4px; }
 
 h1, h2, h3, h4 { line-height: 1.25; letter-spacing: -.01em; font-weight: 650; }
@@ -200,7 +200,7 @@ h1, h2, h3, h4 { line-height: 1.25; letter-spacing: -.01em; font-weight: 650; }
 .site-nav a:hover { background: var(--panel-2); text-decoration: none; }
 .site-nav a[aria-current="page"] { font-weight: 600; }
 .site-nav a[aria-current="page"]::after {
-  content: ""; position: absolute; left: .5rem; right: .5rem; bottom: -.72rem;
+  content: ""; position: absolute; left: .5rem; right: .5rem; bottom: -.88rem;
   height: 2px; border-radius: 2px; background: var(--tab);
 }
 .header-social { display: flex; gap: .35rem; }
@@ -226,11 +226,15 @@ h1, h2, h3, h4 { line-height: 1.25; letter-spacing: -.01em; font-weight: 650; }
 :root[data-theme="light"] .theme-toggle .icon-sun { display: none; }
 :root[data-theme="light"] .theme-toggle .icon-moon { display: block; }
 
-@media (max-width: 40rem) {
-  .header-inner { gap: .25rem 1rem; }
+/* Below 48rem one row cannot hold the brand, the tabs and the icons, so the
+   tabs get a row of their own under them. The tab row is the last thing in
+   the header: the underline's offset is the header's bottom padding plus the
+   1px border, so it sits on the header's bottom edge. */
+@media (max-width: 48rem) {
+  .header-inner { gap: 0 1rem; min-height: 0; padding-top: .35rem; padding-bottom: .3rem; }
   .header-social { margin-left: auto; }
   .site-nav { order: 3; width: 100%; margin-left: -.7rem; gap: .2rem; }
-  .site-nav a[aria-current="page"]::after { bottom: -.62rem; }
+  .site-nav a[aria-current="page"]::after { bottom: calc(-.3rem - 1px); }
 }
 
 main.wrap { padding-top: 3.5rem; padding-bottom: 2rem; }
@@ -307,6 +311,10 @@ main.wrap.narrow { max-width: 56rem; }
 
 .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: 1rem; }
 .stats + .card-grid { margin-top: 1.25rem; }
+/* The homepage's four projects: one row of four on a wide screen, two rows
+   of two below that, so a card is never left alone on a row. */
+.card-grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 68rem) { .card-grid.four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .card {
   display: flex; flex-direction: column; gap: .7rem;
   padding: 1.25rem 1.3rem;
@@ -339,8 +347,6 @@ a.card:hover { border-color: var(--line-2); background: var(--hover); text-decor
 .diffbar i { width: 7px; height: 7px; border-radius: 1.5px; background: var(--line-2); }
 .diffbar i.a { background: var(--add); }
 .diffbar i.d { background: var(--del); }
-
-.also { margin: 1.25rem 0 0; color: var(--tx-2); font-size: .95rem; }
 
 /* ---------- article cards and lists ---------- */
 
@@ -426,7 +432,6 @@ a.post-card:hover { border-color: var(--line-2); background: var(--hover); text-
 
 /* ---------- articles index ---------- */
 
-.panel-note { color: var(--tx-3); font-size: .92rem; }
 
 /* Page numbers under a list: Newer, 1 2 3, Older. */
 .pager { display: flex; align-items: center; justify-content: center; gap: .4rem; margin-top: 1.5rem; font-size: .95rem; }
@@ -460,7 +465,9 @@ a.post-card:hover { border-color: var(--line-2); background: var(--hover); text-
 .pr-list .meta .files { display: inline-flex; align-items: center; gap: .35rem; }
 
 .project-head { display: flex; gap: 1.2rem; align-items: center; }
+/* The name breaks after the slash (a <wbr> in the HTML), not at a hyphen. */
 .project-head h1 { margin: 0; font-family: var(--mono); font-size: 1.75rem; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.project-head h1 span { white-space: nowrap; }
 .project-head .sub { margin: .35rem 0 0; color: var(--tx-2); }
 .project-links { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin-top: 1.1rem; font-size: .95rem; }
 .project-links a { display: inline-flex; align-items: center; gap: .45rem; }
@@ -470,26 +477,10 @@ a.post-card:hover { border-color: var(--line-2); background: var(--hover); text-
 
 /* ---------- about ---------- */
 
-/* Repositories: one compact row each, logo first. */
-.repo-list { list-style: none; margin: 0; padding: 0; }
-.repo-list li + li { border-top: 1px solid var(--line); }
-.repo-row {
-  display: flex; align-items: center; gap: .9rem;
-  margin: 0 -.75rem; padding: .8rem .75rem; border-radius: var(--radius); color: var(--tx);
-}
-.repo-row:hover { background: var(--hover); text-decoration: none; color: var(--tx); }
-.repo-row .avatar { width: 2.25rem; height: 2.25rem; }
-.repo-text { flex: 1; min-width: 0; }
-.repo-name { display: block; font-family: var(--mono); font-size: .98rem; font-weight: 600; color: var(--link); overflow-wrap: anywhere; }
-.repo-what { display: block; margin-top: .1rem; font-size: .88rem; color: var(--tx-3); line-height: 1.4; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.repo-badges { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .2rem .9rem; }
-
-/* The stack: name on the left, one line on what it does here. */
-.stack { display: grid; margin: 0; }
-.stack > div { display: grid; grid-template-columns: 12rem 1fr; gap: .25rem 1.5rem; padding: .8rem 0; }
-.stack > div + div { border-top: 1px solid var(--line); }
-.stack dt { font-weight: 600; }
-.stack dd { margin: 0; color: var(--tx-2); }
+/* The stack: a row of names that wraps. Same look as the topic pills, but
+   these are not links. */
+.stack { display: flex; flex-wrap: wrap; gap: .45rem; list-style: none; margin: 0; padding: 0; }
+.stack li { padding: .25rem .7rem; border: 1px solid var(--line); border-radius: 2em; color: var(--tx); font-size: .88rem; }
 
 /* ---------- article: contents rail + reading column ---------- */
 
@@ -595,10 +586,21 @@ a.post-card:hover { border-color: var(--line-2); background: var(--hover); text-
    22.5rem (the narrowest phones). Everything a phone changes is here. */
 
 @media (max-width: 40rem) {
-  .wrap { padding: 0 1.1rem; }
+  /* Left and right only: the header and footer set their own top and
+     bottom padding on the same element. */
+  .wrap { padding-left: 1.1rem; padding-right: 1.1rem; }
   main.wrap { padding-top: 2.25rem; }
   .page-head h1 { font-size: 1.9rem; }
-  .card-grid { grid-template-columns: 1fr; gap: .6rem; }
+  .card-grid, .card-grid.four { grid-template-columns: 1fr; gap: .6rem; }
+  .hero .label { font-size: .72rem; letter-spacing: .04em; }
+  .hero .lede { font-size: 1.05rem; line-height: 1.55; }
+  .project-head h1 { font-size: 1.35rem; }
+  .footer-inner { padding-top: 1.25rem; padding-bottom: 1.75rem; }
+
+  /* Articles: the text takes the full width, the drawing goes under it at
+     full width. The image follows the text in the HTML already. */
+  .entry, .post-card { flex-direction: column; align-items: stretch; gap: .8rem; }
+  .entry .thumb, .post-card .thumb { width: 100%; }
 
   /* Figures sit two to a row instead of one long column. */
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
@@ -607,7 +609,6 @@ a.post-card:hover { border-color: var(--line-2); background: var(--hover); text-
   .stat dd .slash { margin: 0 .1rem; }
   .stats + .card-grid { margin-top: .9rem; }
 
-  .stack > div { grid-template-columns: 1fr; }
   /* Page numbers become "Page 2 of 3" between the two steps. */
   .pager { justify-content: space-between; gap: .25rem; font-size: .9rem; }
   .pager ol { display: none; }
@@ -654,7 +655,7 @@ a.post-card:hover { border-color: var(--line-2); background: var(--hover); text-
   /* A phone shows names and titles, not descriptions.
      Projects sit two to a row: logo, repository name (the logo already says
      whose it is, so the owner is left out) and the merged / in review counts. */
-  .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card-grid, .card-grid.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .card { gap: .5rem; padding: .7rem .6rem; }
   .card-top { flex-direction: column; align-items: flex-start; gap: .5rem; }
   .card .avatar { width: 2rem; height: 2rem; }
@@ -664,19 +665,10 @@ a.post-card:hover { border-color: var(--line-2); background: var(--hover); text-
   .card-row { flex-direction: column; align-items: flex-start; gap: .15rem; }
   .card .badge { font-size: .72rem; white-space: nowrap; }
 
-  /* About: the repository name gets the full row, the counts go under it. */
-  .repo-row { flex-wrap: wrap; gap: .3rem .7rem; }
-  .repo-row .avatar { width: 2rem; height: 2rem; }
-  .repo-what { display: none; }
-  .repo-badges { flex-basis: 100%; justify-content: flex-start; padding-left: 2.7rem; }
-
-  /* Articles: title and date, with the drawing as a small picture on the
-     right. No summary and no tags. */
-  .entry, .post-card { gap: .85rem; align-items: center; }
-  .entry { padding-top: .85rem; padding-bottom: .85rem; }
-  .entry .title, .post-card h3 { display: block; font-size: 1rem; line-height: 1.4; }
-  .entry .meta, .post-card .meta { margin-top: .3rem; font-size: .74rem; }
-  .thumb { width: 5.5rem; }
+  /* Articles: title and date over the drawing. No summary and no tags. */
+  .entry { padding-top: 1rem; padding-bottom: 1rem; }
+  .entry .title, .post-card h3 { display: block; font-size: 1.05rem; line-height: 1.4; }
+  .entry .meta, .post-card .meta { margin-top: .3rem; font-size: .76rem; }
   .entry .sum, .entry .tags, .post-card-text p:not(.meta), .meta-more { display: none; }
 }
 
@@ -686,7 +678,8 @@ a.post-card:hover { border-color: var(--line-2); background: var(--hover); text-
   .site-nav { gap: 0; }
   .site-nav a { padding: .45rem .4rem; font-size: .95rem; }
   .project-head { gap: .9rem; }
-  .project-head h1 { font-size: 1.3rem; }
+  .project-head h1 { font-size: 1.15rem; }
+  .hero .label { font-size: .68rem; letter-spacing: .02em; }
   .avatar.lg { width: 3rem; height: 3rem; }
 }
 

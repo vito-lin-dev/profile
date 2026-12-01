@@ -8,8 +8,9 @@
  *   - in review = open and not a draft.
  *   - Closed without merging is never shown or counted.
  *   - A project with nothing merged and nothing in review is not shown.
- *   - Projects listed in data/projects.json come first, in that order. Any other
- *     project shows up automatically after them, busiest first, as "other".
+ *   - Order: most pull requests first (merged plus in review); with the same
+ *     number, the project with the more recent activity first. The order of
+ *     data/projects.json plays no part.
  */
 
 /** `vllm-project/vllm` → `vllm-project-vllm`: the project's page is /oss/vllm-project-vllm/. */
@@ -46,8 +47,7 @@ export function buildContributions(github, config) {
     if (!merged.length && !inReview.length) continue;
 
     const repo = repoPulls[0].repo;
-    const position = listed.findIndex((p) => p.repo.toLowerCase() === key);
-    const entry = position >= 0 ? listed[position] : {};
+    const entry = listed.find((p) => p.repo.toLowerCase() === key) || {};
     const info = repoInfo.get(key) || {};
 
     const dates = [...merged.map((x) => x.merged_at), ...inReview.map((x) => x.created_at)].filter(Boolean);
@@ -58,7 +58,6 @@ export function buildContributions(github, config) {
       anchor: anchorOf(repo),
       owner: repo.split("/")[0],
       url: info.url || `https://github.com/${repo}`,
-      status: entry.status || "other",
       what: entry.what || info.description || "",
       stars: info.stars || 0,
       mine: entry.mine || "",
@@ -70,18 +69,13 @@ export function buildContributions(github, config) {
       files: sum(merged, "changed_files"),
       // Some merges are not visible to GitHub's is:merged filter (merged by commit).
       githubFilterWorks: merged.every((x) => x.merged_via !== "commit"),
+      // The most recent merge or opened pull request.
       latest: dates.sort().at(-1) || "",
-      position: position >= 0 ? position : Infinity,
     });
   }
 
-  return projects.sort(
-    (a, b) =>
-      a.position - b.position ||
-      b.merged.length - a.merged.length ||
-      b.inReview.length - a.inReview.length ||
-      b.latest.localeCompare(a.latest),
-  );
+  const total = (project) => project.merged.length + project.inReview.length;
+  return projects.sort((a, b) => total(b) - total(a) || b.latest.localeCompare(a.latest));
 }
 
 /** A GitHub pull request URL: https://github.com/<owner>/<repo>/pull/<n> */

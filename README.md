@@ -84,9 +84,9 @@ post with live status), `draft: true`.
 the sitemap, the articles themselves are all there. `page` and `tags` cannot be used
 as a `slug`, because those addresses are taken; the build stops if one is.
 
-**About** is three things: the introduction and the stack, both in
-`data/profile.json` under `about`, and the repositories, which come from the same
-GitHub data as `/oss/` and need no editing.
+**About** is two things, both in `data/profile.json` under `about`: `intro`, one
+paragraph (Markdown links work; a link inside the site carries the base path, as in
+`[text](/profile/oss/)`), and `stack`, a list of names shown as a row of pills.
 
 A post ends with `## References`: the docs, papers and code it builds on. Those
 links also go into the page's `BlogPosting` JSON-LD as `citation`. Each article page
@@ -107,8 +107,11 @@ build time for `python`, `c` / `cpp` / `cuda`, `go`, `rust`, `bash` / `sh` /
 `console`, `yaml`, `json` and `diff`; other languages stay plain. The RSS feed
 carries each post's full text.
 
-Pull requests need no editing at all: CI fetches them every day. To describe a project
-or feature it on the homepage, edit `data/projects.json`.
+Pull requests need no editing at all: CI fetches them every 6 hours. Projects are
+ordered by number of pull requests (merged plus in review), then by most recent
+activity; `/oss/` lists all of them in that order and the homepage shows the first
+four. `data/projects.json` only holds the descriptions (`what`, `mine`); its order
+changes nothing.
 
 ## Moving your existing LinkedIn posts across
 
@@ -207,8 +210,9 @@ of every page is clean in both.
 Small screens are handled in one section at the end of `assets/style.css`, in three
 steps (40rem, 30rem, 22.5rem). A phone shows names and titles, not descriptions:
 the figures and the project cards sit two to a row (logo, repository name, counts),
-an article is its title and date with the drawing as a small picture beside it, and
-the page numbers become "Page 2 of 3". The topic row scrolls sideways, tables keep
+an article is its title and date over its drawing at full width, and the page
+numbers become "Page 2 of 3". Below 48rem the header is two rows (brand and icons,
+then the tabs), and the current tab's underline sits on the header's bottom edge. The topic row scrolls sideways, tables keep
 numbers on one line and their row labels in view while they scroll, and links are at
 least 32px tall.
 
@@ -219,8 +223,9 @@ Icons are inline SVG from `scripts/lib/icons.mjs` (Octicons, Simple Icons, Font
 Awesome; licences listed there). Project logos are the organisations' GitHub
 avatars, downloaded by `fetch-github.mjs` into `data/avatars/`.
 
-Pages: the homepage is an introduction plus two short panels (open source, selected
-articles). Details live one click away: `/oss/` lists every project, and each project
+Pages: the homepage is an introduction plus two short panels (open source: totals
+and the four busiest projects; articles: the featured three). Details live one click
+away: `/oss/` lists every project in one list, and each project
 has its own page (`/oss/<owner>-<repo>/`) with every pull request, its size and its
 status. `assets/og-image.png` is the social card for non-post pages; each post gets
 its own from `scripts/og-images.mjs`.
