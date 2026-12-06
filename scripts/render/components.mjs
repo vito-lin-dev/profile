@@ -36,8 +36,9 @@ export function diffStat(additions, deletions) {
 
 export function stateBadges(project) {
   const parts = [];
-  if (project.merged.length) parts.push(`<span class="badge merged">${icon("merge")}${project.merged.length} merged</span>`);
-  if (project.inReview.length) parts.push(`<span class="badge open">${icon("pullRequest")}${project.inReview.length} in review</span>`);
+  if (project.merged.length) parts.push(`<span class="badge merged" title="My pull requests that were merged">${icon("merge")}${project.merged.length} merged</span>`);
+  if (project.inReview.length) parts.push(`<span class="badge open" title="My pull requests waiting for review">${icon("pullRequest")}${project.inReview.length} in review</span>`);
+  if (project.reviewed.length) parts.push(`<span class="badge reviewed" title="Other people's pull requests I reviewed">${icon("eye")}${plural(project.reviewed.length, "review")}<span class="given"> given</span></span>`);
   return parts.join("");
 }
 
@@ -82,21 +83,28 @@ export function orgRow(projects) {
 
 /**
  * Totals for a set of projects, as a row of figures. `files` adds the files
- * changed; `count: false` leaves out the number of projects.
+ * changed; `count: false` leaves out the number of projects. `reviewed` is
+ * the number of other people's pull requests I reviewed: by default the
+ * projects' own, or pass the site-wide number. The row's class says how
+ * many figures it has (three … six); the stylesheet lays each count out so
+ * that no figure is left alone on a row.
  */
-export function statsRow(projects, { files = false, count = true } = {}) {
+export function statsRow(projects, { files = false, count = true, reviewed = null } = {}) {
   const sum = (key) => projects.reduce((n, x) => n + (Array.isArray(x[key]) ? x[key].length : x[key] || 0), 0);
   const cells = [
-    `<div class="stat merged"><dt>Merged</dt><dd>${icon("merge")}${sum("merged")}</dd></div>`,
-    `<div class="stat open"><dt>In review</dt><dd>${icon("pullRequest")}${sum("inReview")}</dd></div>`,
+    `<div class="stat merged" title="My pull requests that were merged"><dt>Merged</dt><dd>${icon("merge")}${sum("merged")}</dd></div>`,
+    `<div class="stat open" title="My pull requests waiting for review"><dt>In review</dt><dd>${icon("pullRequest")}${sum("inReview")}</dd></div>`,
   ];
+  const reviewedCount = reviewed ?? sum("reviewed");
+  if (reviewedCount) cells.push(`<div class="stat reviewed" title="Other people's pull requests I reviewed"><dt>Reviews given</dt><dd>${icon("eye")}${reviewedCount}</dd></div>`);
   // Diff sizes come from fetch-github.mjs; leave the cell out until they exist.
   if (sum("additions") || sum("deletions")) {
     cells.push(`<div class="stat"><dt>Lines merged</dt><dd><span class="add">+${fmt(sum("additions"))}</span><span class="slash">/</span><wbr><span class="del">&minus;${fmt(sum("deletions"))}</span></dd></div>`);
   }
   if (files && sum("files")) cells.push(`<div class="stat"><dt>Files changed</dt><dd>${fmt(sum("files"))}</dd></div>`);
   if (count && projects.length > 1) cells.push(`<div class="stat"><dt>Projects</dt><dd>${projects.length}</dd></div>`);
-  return `<dl class="stats">${cells.join("")}</dl>`;
+  const howMany = ["", "one", "two", "three", "four", "five", "six"][cells.length];
+  return `<dl class="stats ${howMany}">${cells.join("")}</dl>`;
 }
 
 /**

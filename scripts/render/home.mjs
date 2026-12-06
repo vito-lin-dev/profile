@@ -6,7 +6,7 @@
 
 import { escapeHtml } from "../lib/markdown.mjs";
 import { icon } from "../lib/icons.mjs";
-import { site, contributions, ROOT_PATH, SITE_URL } from "./context.mjs";
+import { site, contributions, reviews, ROOT_PATH, SITE_URL } from "./context.mjs";
 import { page, personSchema } from "./layout.mjs";
 import { orgRow, plural, statsRow, postCard } from "./components.mjs";
 
@@ -25,7 +25,7 @@ export function homePage(posts) {
       <h2 id="oss-heading">Open source</h2>
       <a class="more" href="${ROOT_PATH}oss/">All ${plural(contributions.length, "project")} ${icon("arrowRight")}</a>
     </div>
-    ${statsRow(contributions, { count: false }).replace('class="stats"', 'class="stats three"')}
+    ${statsRow(contributions, { count: false, reviewed: reviews.length })}
     ${orgRow(contributions)}
   </section>
 

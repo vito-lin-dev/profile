@@ -6,7 +6,7 @@
 import { escapeHtml } from "../lib/markdown.mjs";
 import { humanDate } from "../lib/posts.mjs";
 import { icon } from "../lib/icons.mjs";
-import { site, contributions, ROOT_PATH, linkOf } from "./context.mjs";
+import { site, contributions, reviews, ROOT_PATH, linkOf } from "./context.mjs";
 import { page } from "./layout.mjs";
 import { avatar, compact, diffStat, plural, projectCard, statsRow } from "./components.mjs";
 
@@ -16,7 +16,7 @@ export function ossPage() {
   </div>
 
   <section class="panel" aria-label="Totals">
-    ${statsRow(contributions, { files: true })}
+    ${statsRow(contributions, { files: true, reviewed: reviews.length })}
   </section>
 
   <section class="panel" aria-label="${plural(contributions.length, "project")}">
@@ -56,6 +56,23 @@ function pullRow(pull, state) {
       </li>`;
 }
 
+/** Someone else's pull request I reviewed: its state, title, author and date. */
+function reviewRow(pull) {
+  const stateIcon = { merged: icon("merge", "Merged"), open: icon("pullRequest", "Open"), closed: icon("pullRequestClosed", "Closed") }[pull.state];
+  const meta = [
+    `<span>#${pull.number}</span>`,
+    pull.author ? `<span>by ${escapeHtml(pull.author)}</span>` : "",
+    `<span>opened ${humanDate(String(pull.created_at).slice(0, 10))}</span>`,
+  ];
+  return `      <li>
+        <span class="state ${pull.state}">${stateIcon}</span>
+        <div class="body">
+          <a class="title" href="${pull.url}" rel="noopener">${escapeHtml(pull.title)}</a>
+          <div class="meta">${meta.join("")}</div>
+        </div>
+      </li>`;
+}
+
 export function projectPage(project) {
   const pullsOnGitHub = `https://github.com/${project.repo}/pulls?q=is%3Apr+author%3A${site.handle}`;
   const list = (title, pulls, state) =>
@@ -85,7 +102,18 @@ ${pulls.map((x) => pullRow(x, state)).join("\n")}
 
 ${list("Merged", project.merged, "merged")}
 
-${list("In review", project.inReview, "open")}`;
+${list("In review", project.inReview, "open")}
+
+${
+  project.reviewed.length
+    ? `  <section class="panel">
+    <div class="panel-head"><h2>Pull requests I reviewed <span class="Counter">${project.reviewed.length}</span></h2></div>
+    <ul class="pr-list">
+${project.reviewed.map(reviewRow).join("\n")}
+    </ul>
+  </section>`
+    : ""
+}`;
 
   return page({
     title: `${project.repo} contributions — ${site.name} (${site.handle})`,

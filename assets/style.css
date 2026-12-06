@@ -303,6 +303,7 @@ main.wrap.narrow { max-width: 56rem; }
 .stat dd .icon { font-size: 1.05rem; margin-right: .35rem; vertical-align: -.05em; }
 .stat.merged dd { color: var(--merged); }
 .stat.open dd { color: var(--open); }
+.stat.reviewed dd { color: var(--link); }
 .stat dd .add { color: var(--add); }
 .stat dd .del { color: var(--del); }
 .stat dd .slash { color: var(--tx-3); font-weight: 400; margin: 0 .2rem; }
@@ -311,9 +312,22 @@ main.wrap.narrow { max-width: 56rem; }
 
 .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: 1rem; }
 .stats + .card-grid { margin-top: 1.25rem; }
-/* The homepage's three totals: three across; on a phone the first two
-   share a row and the third takes the whole row under them. */
+/* The row's class says how many figures it has. Each count gets a layout
+   in which no figure sits alone on a row: all across on a wide screen; on
+   narrower ones six go three by two, and an odd count gives its last figure
+   the whole row. */
+.stats.one { grid-template-columns: 1fr; }
+.stats.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .stats.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.stats.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.stats.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.stats.six { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.stats.five .stat dd, .stats.six .stat dd { font-size: 1.35rem; }
+@media (max-width: 60rem) {
+  .stats.five { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats.five > :last-child { grid-column: 1 / -1; }
+  .stats.six { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 
 /* Under the homepage totals: the organisations, logo and name, as one link
    to /oss/. */
@@ -351,6 +365,7 @@ a.card:hover { border-color: var(--line-2); background: var(--hover); text-decor
 .badge { display: inline-flex; align-items: center; gap: .35rem; font-family: var(--mono); font-size: .82rem; font-variant-numeric: tabular-nums; }
 .badge.merged { color: var(--merged); }
 .badge.open { color: var(--open); }
+.badge.reviewed { color: var(--link); }
 .diff { display: inline-flex; align-items: center; gap: .4rem; font-family: var(--mono); font-size: .82rem; font-variant-numeric: tabular-nums; }
 .stars { font-family: var(--mono); font-size: .82rem; color: var(--tx-3); }
 .card-foot .stars { margin-left: auto; }
@@ -655,8 +670,9 @@ a.post-card:hover { border-color: var(--line-2); background: var(--hover); text-
   .pager .step { padding: 0 .55rem; border-color: var(--line); }
   .pager .step.off { border-color: transparent; }
 
-  .stats.three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats.three, .stats.four, .stats.six { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stats.three > :last-child { grid-column: 1 / -1; }
+  .stats.five .stat dd, .stats.six .stat dd { font-size: 1.2rem; }
   .topics ul { margin-top: 1.2rem; }
   .topics-more ul { margin-top: .4rem; }
 
@@ -697,6 +713,7 @@ a.post-card:hover { border-color: var(--line-2); background: var(--hover); text-
   .card-foot { padding: 0; }
   .card-row { flex-direction: column; align-items: flex-start; gap: .15rem; }
   .card .badge { font-size: .72rem; white-space: nowrap; }
+  .card .badge .given { display: none; }
 
   /* Articles: title and date over the drawing. No summary and no tags. */
   .entry { padding-top: 1rem; padding-bottom: 1rem; }
@@ -707,7 +724,7 @@ a.post-card:hover { border-color: var(--line-2); background: var(--hover); text-
 
 @media (max-width: 22.5rem) {
   .stat { padding: .6rem .7rem; }
-  .stat dd { font-size: 1.08rem; }
+  .stat dd, .stats.five .stat dd, .stats.six .stat dd { font-size: 1.08rem; }
   .site-nav { gap: 0; }
   .site-nav a { padding: .45rem .4rem; font-size: .95rem; }
   .project-head { gap: .9rem; }

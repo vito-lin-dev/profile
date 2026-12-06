@@ -8,7 +8,7 @@ import { readFile, readdir } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { buildContributions } from "../lib/contributions.mjs";
+import { buildContributions, buildReviews } from "../lib/contributions.mjs";
 import { legacyPostFiles } from "../lib/legacy.mjs";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -27,6 +27,8 @@ try {
 
 export const projectConfig = JSON.parse(await readFile(p("data", "projects.json"), "utf8"));
 export const contributions = buildContributions(gh, projectConfig);
+/** Other people's pull requests I reviewed, on any repository (see lib/contributions.mjs). */
+export const reviews = buildReviews(gh, projectConfig);
 
 /** Every pull request we have data for, by URL: mine, plus others' that posts discuss. */
 export const PULLS_BY_URL = new Map([

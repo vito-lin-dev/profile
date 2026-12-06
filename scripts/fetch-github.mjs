@@ -107,6 +107,42 @@ async function searchPullRequests() {
   });
 }
 
+/* ---------- pull requests you reviewed ---------- */
+
+/**
+ * Other people's PRs you submitted a review on (approve, comment or request
+ * changes), on repositories you do not own. One entry per PR, however many
+ * reviews you left on it; a plain comment in the conversation is not a
+ * review. Anyone can check the number with the same search on GitHub:
+ *   is:pr reviewed-by:<you> -author:<you>
+ */
+async function searchReviewedPulls() {
+  const q = encodeURIComponent(`reviewed-by:${USER} -author:${USER} type:pr`);
+  const items = [];
+  for (let page = 1; page <= 10; page += 1) {
+    const res = await api(`/search/issues?q=${q}&per_page=100&page=${page}&sort=created&order=desc`);
+    items.push(...res.items);
+    if (res.items.length < 100) break;
+  }
+
+  return items
+    .map((it) => {
+      const repo = it.repository_url.replace("https://api.github.com/repos/", "");
+      const mergedAt = it.pull_request?.merged_at || null;
+      return {
+        repo,
+        title: it.title.trim(),
+        url: it.html_url,
+        number: it.number,
+        author: it.user?.login || "",
+        created_at: it.created_at,
+        merged_at: mergedAt,
+        state: mergedAt ? "merged" : it.state, // merged | open | closed
+      };
+    })
+    .filter((x) => x.repo.split("/")[0].toLowerCase() !== USER.toLowerCase());
+}
+
 /**
  * For a PR GitHub calls closed-not-merged: was it closed by a commit in the
  * same repository? If so, it was merged outside GitHub's merge button.
@@ -300,7 +336,7 @@ async function getReferencedPulls(ownPulls, previous) {
 const previous = await readPrevious();
 
 try {
-  const [repos, pulls, profile] = await Promise.all([getOwnRepos(), searchPullRequests(), api(`/users/${USER}`)]);
+  const [repos, pulls, reviewed, profile] = await Promise.all([getOwnRepos(), searchPullRequests(), searchReviewedPulls(), api(`/users/${USER}`)]);
   await resolveClosedPulls(pulls, previous);
   await addDiffStats(pulls, previous);
   const referencedPulls = await getReferencedPulls(pulls, previous);
@@ -322,6 +358,7 @@ try {
     upstream_repos: upstreamRepos,
     referenced_pulls: referencedPulls,
     pulls,
+    reviewed,
   };
 
   await writeFile(OUTPUT, JSON.stringify(data, null, 2) + "\n");
@@ -329,7 +366,7 @@ try {
   const count = (state) => pulls.filter((x) => x.upstream && x.state === state).length;
   console.log(
     `Wrote data/github.json — ${repos.length} repos, ${pulls.length} PRs ` +
-      `(upstream: ${count("merged")} merged, ${count("open")} open, ${count("closed")} closed).`,
+      `(upstream: ${count("merged")} merged, ${count("open")} open, ${count("closed")} closed), ${reviewed.length} reviewed.`,
   );
 } catch (err) {
   if (!previous) throw err;

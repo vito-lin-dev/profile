@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildContributions, anchorOf, prUrlsOf } from "../lib/contributions.mjs";
+import { buildContributions, buildReviews, anchorOf, prUrlsOf } from "../lib/contributions.mjs";
 
 /** A pull request as fetch-github.mjs stores it. */
 const pr = (repo, number, state, extra = {}) => ({
@@ -115,4 +115,41 @@ test("prUrlsOf splits on commas and spaces and rejects non-PR URLs", () => {
   assert.deepEqual(urls, ["https://github.com/vllm-project/vllm/pull/1", "https://github.com/llm-d/llm-d-router/pull/2"]);
   assert.deepEqual(invalid, ["https://github.com/vllm-project/vllm/issues/3"]);
   assert.deepEqual(prUrlsOf(undefined), { urls: [], invalid: [] });
+});
+
+/** Someone else's pull request I reviewed, as fetch-github.mjs stores it. */
+const review = (repo, number, day, state = "open") => ({
+  repo,
+  number,
+  url: `https://github.com/${repo}/pull/${number}`,
+  title: `Review ${number}`,
+  author: "someone",
+  created_at: `2026-11-${day}T00:00:00Z`,
+  merged_at: null,
+  state,
+});
+
+const withReviews = {
+  ...github,
+  reviewed: [
+    review("vllm-project/vllm", 101, "03"),
+    review("vllm-project/vllm", 102, "09", "merged"),
+    review("kubernetes/kubernetes", 103, "05"),
+    review("lgadi/old", 104, "06"),
+  ],
+};
+
+test("reviews are counted site-wide, newest first, without hidden repos", () => {
+  const reviews = buildReviews(withReviews, config);
+  assert.deepEqual(reviews.map((x) => x.number), [102, 103, 101]);
+  assert.deepEqual(buildReviews(github, config), []); // data fetched before reviews existed
+});
+
+test("a project carries its own reviews; a repo with reviews only gets no project and no boost in order", () => {
+  const list = buildContributions(withReviews, config);
+  const vllm = byRepo(list)["vllm-project/vllm"];
+  assert.deepEqual(vllm.reviewed.map((x) => x.number), [102, 101]);
+  assert.deepEqual(byRepo(list)["apache/spark"].reviewed, []);
+  assert.equal(list.some((x) => x.repo === "kubernetes/kubernetes"), false);
+  assert.deepEqual(list.map((x) => x.repo), buildContributions(github, config).map((x) => x.repo));
 });

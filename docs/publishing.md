@@ -131,6 +131,7 @@ node scripts/post.mjs linkedin "<複製的網址>"
 ## 不需要手動處理的事
 
 - **新的 PR、PR 被合併**：CI 每 6 小時和每次 push 都會從 GitHub 抓。merged / in review 的數量、每個 PR 改了幾個檔案和幾行、/oss/ 與各專案頁面的清單都會自動更新。用 merge script 合併再關閉的 PR（例如 Apache Spark）也會自動算成 merged。
+- **Review 別人的 PR**：你送出過 review（Approve、Comment 或 Request changes）的 PR 會算進「Reviews given」，一個 PR 不管 review 幾次都只算 1；只在對話串留言不算。首頁和 /oss/ 顯示總數，專案卡片和專案頁顯示該專案的數量與清單。數字和 GitHub 搜尋 `is:pr reviewed-by:vito-lin-dev -author:vito-lin-dev` 的結果一致。只 review 過、沒有自己 PR 的專案只計入總數，不會有專案頁。
 - **第一次貢獻新的專案**：只要有 merged 或 open 的 PR，就會自動出現在 /oss/ 的清單，並產生自己的專案頁 `/oss/<owner>-<repo>/`，logo 也會自動下載。
 - **sitemap、RSS（全文）、社群預覽圖、圖片寬高**：建置時產生。
 

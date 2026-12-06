@@ -8,6 +8,9 @@
  *   - in review = open and not a draft.
  *   - Closed without merging is never shown or counted.
  *   - A project with nothing merged and nothing in review is not shown.
+ *   - reviewed  = someone else's PR I submitted a review on (see buildReviews).
+ *     It is shown and counted, but it does not make a project appear and it
+ *     does not change the order.
  *   - Order: most pull requests first (merged plus in review); with the same
  *     number, the project with the more recent activity first. The order of
  *     data/projects.json plays no part.
@@ -15,6 +18,19 @@
 
 /** `vllm-project/vllm` → `vllm-project-vllm`: the project's page is /oss/vllm-project-vllm/. */
 export const anchorOf = (repo) => repo.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+
+/**
+ * Other people's pull requests I reviewed, newest first, without hidden
+ * repos. This is the site-wide total; a project's own share is
+ * `project.reviewed`. A repo where I only reviewed counts here and has no
+ * project page.
+ */
+export function buildReviews(github, config) {
+  const hidden = new Set((config.hideRepos || []).map((r) => r.toLowerCase()));
+  return (github.reviewed || [])
+    .filter((pull) => !hidden.has(pull.repo.toLowerCase()))
+    .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+}
 
 export function buildContributions(github, config) {
   const listed = config.projects || [];
@@ -28,6 +44,8 @@ export function buildContributions(github, config) {
       const override = overrides.get(pull.url);
       return override ? { ...pull, state: override.state, merge_commit: override.evidence || pull.merge_commit } : pull;
     });
+
+  const reviews = buildReviews(github, config);
 
   const byRepo = new Map();
   for (const pull of pulls) {
@@ -63,6 +81,7 @@ export function buildContributions(github, config) {
       mine: entry.mine || "",
       merged,
       inReview,
+      reviewed: reviews.filter((x) => x.repo.toLowerCase() === key),
       // Size of the merged work: what actually landed upstream.
       additions: sum(merged, "additions"),
       deletions: sum(merged, "deletions"),

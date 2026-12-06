@@ -110,8 +110,11 @@ carries each post's full text.
 
 Pull requests need no editing at all: CI fetches them every 6 hours. Projects are
 ordered by number of pull requests (merged plus in review), then by most recent
-activity; `/oss/` lists all of them in that order. The homepage shows only the
-totals (merged, in review, lines merged) and, under them, the logos and names of the
+activity; `/oss/` lists all of them in that order. "Reviews given" counts other people's pull
+requests I submitted a review on (GitHub's `reviewed-by:` search, one per pull
+request); it is shown but plays no part in the order, and a repository with reviews
+only gets no project page. The homepage shows only the
+totals (merged, in review, reviewed, lines merged) and, under them, the logos and names of the
 organisations, as one link to `/oss/`. `data/projects.json` only holds the descriptions (`what`, `mine`); its order
 changes nothing.
 
