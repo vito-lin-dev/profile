@@ -1,22 +1,25 @@
 ---
-title: "How llm-d Routes LLM Traffic?"
+title: "How llm-d routes LLM traffic"
 date: 2026-11-11
 summary: "How llm-d's Endpoint Picker plugs into Envoy through ext-proc and picks a Pod by queue depth, KV-cache use and prefix cache; what flow control, priority and fairness add once the GPUs are full; and why the default standalone sidecar mode is the one to avoid for production traffic."
 linkedin: https://www.linkedin.com/pulse/how-llm-d-routes-llm-traffic-vito-lin-qcczc
 slug: llm-d-endpoint-picker-routing-flow-control
 tags: "llm-d, inference-routing, llm-serving, kv-cache, kubernetes"
 featured: true
+updated: 2026-12-28
 ---
 
-On an on-prem Kubernetes cluster, Envoy Gateway fronts every production model service: embedding, reranking, vision, speech, and LLMs on several replicas, for thousands of users. The LLMs needed smarter routing for higher KV Cache reusable large GPU server cluster, so I studied llm-d and deployed its Endpoint Picker (EPP) into production.
+On an on-prem Kubernetes cluster, Envoy Gateway fronts every production model service: embedding, reranking, vision, speech, and LLMs on several replicas. The LLM replicas needed smarter routing, one that reuses more of the KV cache across a large GPU cluster, so I studied llm-d and deployed its Endpoint Picker (EPP) into production.
 
 This article covers the concepts as I understand them: Envoy, the EPP, intelligent routing, flow control, priority, and the standalone vs Gateway choice.
 
 ## Envoy: the proxy that carries every request
 
-In llm-d, proxy is a role accepts client requests and forwards them to model Pods. Envoy fills that role here; other Gateway API implementations, such as NGINX, can too.
+In llm-d, the proxy is the role that accepts client requests and forwards them to model Pods. Envoy fills that role here; other Gateway API implementations, such as NGINX, can too.
 
 llm-d doesn't build its own proxy. It plugs into Envoy through ext-proc (External Processing): Envoy pauses each request, sends it to an external gRPC service, and follows its answer. One request maps to one gRPC stream that stays open until the response ends, which matters when the EPP restarts mid-stream.
+
+![The request path in llm-d: a client sends a request to Envoy; Envoy asks the EPP over ext-proc which Pod to use; the EPP, which scrapes metrics from the model Pods, answers with one Pod address; Envoy forwards the request to that Pod.](../assets/llm-d-request-path.svg)
 
 The benefit is reuse: connection handling, TLS, timeouts and access logs stay with a proven proxy. llm-d adds only the LLM-specific decision.
 

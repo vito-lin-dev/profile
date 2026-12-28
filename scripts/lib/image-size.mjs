@@ -1,5 +1,6 @@
 /**
- * Width and height of a PNG, JPEG, WebP or GIF, read from the file header.
+ * Width and height of a PNG, JPEG, WebP or GIF, read from the file header,
+ * or of an SVG, read from its width/height attributes or its viewBox.
  *
  * The build writes them onto every <img>, so the browser reserves the right
  * space before the image arrives and the text below it does not jump
@@ -53,6 +54,18 @@ export function imageSize(buf) {
       if (isStartOfFrame) return { width: buf.readUInt16BE(i + 7), height: buf.readUInt16BE(i + 5) };
       i += 2 + length;
     }
+  }
+
+  // SVG: text. The root element's width and height in pixels, or else the
+  // last two numbers of its viewBox.
+  const head = buf.toString("utf8", 0, 2048);
+  const svg = head.match(/<svg\b[^>]*>/);
+  if (svg) {
+    const attr = (name) => svg[0].match(new RegExp(`\\s${name}="([\\d.]+)(?:px)?"`))?.[1];
+    const box = svg[0].match(/\sviewBox="[\d.-]+[\s,]+[\d.-]+[\s,]+([\d.]+)[\s,]+([\d.]+)"/);
+    const width = Number(attr("width") || box?.[1]);
+    const height = Number(attr("height") || box?.[2]);
+    if (width > 0 && height > 0) return { width: Math.round(width), height: Math.round(height) };
   }
 
   return null;
