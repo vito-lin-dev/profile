@@ -2,9 +2,9 @@
   "_readme": [
     "Hand-written descriptions for the open-source section. Counts and pull request lists come from data/github.json, which CI refreshes every 6 hours: nothing here needs editing when you open or merge a PR.",
     "Every project with a merged or open PR appears automatically on /oss/ and gets its own page. A project needs an entry here only to describe it.",
-    "Order on the site: most pull requests first (merged plus in review); with the same number, the most recently active first. The homepage shows the first four. The order of this list plays no part.",
-    "what: one line on what the project is. Leave it out to use the GitHub repo description.",
-    "mine: one line on the part you work on. Say what you fixed, not how good it is.",
+    "Order on the site: most pull requests first (merged plus open); with the same number, the most recently active first. The order of this list plays no part.",
+    "what: one line on what the project is, in your own words. Leave it out and the GitHub repo description is used, without emoji and cut to about 80 characters.",
+    "mine: one line on the part you work on. Say what you fixed, not how good it is, and do not say whether it is merged: the badges next to it do, and they stay current.",
     "hideRepos: repos never shown anywhere. Closed-and-unmerged PRs are never shown, so you rarely need this.",
     "pullOverrides: last resort for a PR whose merge GitHub cannot see. fetch-github.mjs already detects PRs closed by a merge commit (Apache's merge script), so this is normally empty. Shape: { \"url\": \"https://github.com/o/r/pull/1\", \"state\": \"merged\", \"evidence\": \"https://github.com/o/r/commit/…\" }"
   ],
@@ -12,12 +12,22 @@
     {
       "repo": "vllm-project/vllm",
       "what": "LLM inference and serving engine",
-      "mine": "Rust frontend: HTTP status codes and request validation in the OpenAI routes, Hub snapshot handling, tool-parser startup checks. Engine shutdown: aborting in-flight requests at the --shutdown-timeout drain deadline."
+      "mine": "Graceful shutdown: aborting requests still running at the --shutdown-timeout drain deadline, in the engine and in the Rust frontend, and the drain section of the Kubernetes guide. Rust frontend: 400 instead of 500 when tool parsing is disabled, a startup warning when the auto tool parser cannot resolve. Also ROCm test and install fixes, and type errors cleared from the ty baseline."
     },
     {
       "repo": "llm-d/llm-d-router",
       "what": "Kubernetes inference router and Endpoint Picker",
-      "mine": "Endpoint Picker scoring: latency-predictor and SLO-headroom scorers on endpoints that were never scraped, the SLO idle check, metric label cardinality in KV-cache events."
+      "mine": "Endpoint Picker: latency-predictor and SLO-headroom scorers on endpoints that were never scraped, TPOT divided by completion tokens instead of chunks, the SLO idle check, an endpoint whose address or port changes, and bounded metric labels in KV-cache events."
+    },
+    {
+      "repo": "LMCache/LMCache",
+      "what": "KV cache layer for LLM serving",
+      "mine": "Multiprocess mode: with the NIXL backend, a pool slot leak and a skipped key when the same key is stored concurrently; reserving the keys that fit when L1 is nearly full; reporting EventBus overflow. Plus a connector test skip and a CLI help fix."
+    },
+    {
+      "repo": "llm-d/llm-d",
+      "what": "Distributed LLM inference on Kubernetes",
+      "mine": "Configuration docs checked against the code: flowControl fields, featureGates defaults, and the router's requestHandler, dataLayer and metrics settings."
     },
     {
       "repo": "NVIDIA/NVSentinel",
@@ -30,9 +40,24 @@
       "mine": "Installation docs: LLVM 21 on Debian/Ubuntu, the nightly toolchain requirement, clang/bindgen troubleshooting."
     },
     {
+      "repo": "theagentrouter/agent-router",
+      "what": "AI gateway built on Envoy Gateway",
+      "mine": "InferencePool support: honoring failureMode FailOpen when the Endpoint Picker is unavailable, and an annotation for HTTP/2 keepalive to the picker."
+    },
+    {
       "repo": "apache/spark",
       "what": "Distributed data processing engine",
       "mine": "PySpark tests and typing."
+    },
+    {
+      "repo": "huggingface/transformers",
+      "what": "Model definitions for text, vision, audio and multimodal models",
+      "mine": "Multi-token prediction (MTP) support for GLM-OCR."
+    },
+    {
+      "repo": "flashinfer-ai/flashinfer",
+      "what": "GPU kernel library for LLM serving",
+      "mine": "Sparse MLA attention: honoring return_lse=False on the prepared extend path."
     }
   ],
   "hideRepos": [],

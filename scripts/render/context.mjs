@@ -25,6 +25,9 @@ try {
   console.warn("data/github.json missing — run node scripts/fetch-github.mjs");
 }
 
+/** The day data/github.json was last refreshed (YYYY-MM-DD), or "" when unknown. */
+export const DATA_DATE = String(gh.generated_at || "").slice(0, 10);
+
 export const projectConfig = JSON.parse(await readFile(p("data", "projects.json"), "utf8"));
 export const contributions = buildContributions(gh, projectConfig);
 /** Other people's pull requests I reviewed, on any repository (see lib/contributions.mjs). */

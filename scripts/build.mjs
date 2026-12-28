@@ -150,7 +150,7 @@ const merged = contributions.reduce((n, x) => n + x.merged.length, 0);
 const inReview = contributions.reduce((n, x) => n + x.inReview.length, 0);
 console.log(
   `Built ${posts.length} post${posts.length === 1 ? "" : "s"}${INCLUDE_DRAFTS ? " (drafts included)" : ""}, ` +
-    `${contributions.length} upstream projects, ${merged} merged and ${inReview} in-review pull requests.`,
+    `${contributions.length} upstream projects, ${merged} merged and ${inReview} open pull requests.`,
 );
 if (pendingLinkedIn.length) {
   console.log(`LinkedIn drafts for posts not yet shared: ${pendingLinkedIn.map((slug) => `_linkedin/${slug}.txt`).join(", ")}`);

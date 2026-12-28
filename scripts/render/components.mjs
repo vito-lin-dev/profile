@@ -6,7 +6,7 @@
 import { escapeHtml } from "../lib/markdown.mjs";
 import { humanDate } from "../lib/posts.mjs";
 import { icon } from "../lib/icons.mjs";
-import { AVATARS, ROOT_PATH, tagName } from "./context.mjs";
+import { AVATARS, DATA_DATE, ROOT_PATH, tagName } from "./context.mjs";
 
 export const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 export const fmt = (n) => Number(n || 0).toLocaleString("en-US");
@@ -37,7 +37,7 @@ export function diffStat(additions, deletions) {
 export function stateBadges(project) {
   const parts = [];
   if (project.merged.length) parts.push(`<span class="badge merged" title="My pull requests that were merged">${icon("merge")}${project.merged.length} merged</span>`);
-  if (project.inReview.length) parts.push(`<span class="badge open" title="My pull requests waiting for review">${icon("pullRequest")}${project.inReview.length} in review</span>`);
+  if (project.inReview.length) parts.push(`<span class="badge open" title="My pull requests that are open, not drafts">${icon("pullRequest")}${project.inReview.length} open</span>`);
   if (project.reviewed.length) parts.push(`<span class="badge reviewed" title="Other people's pull requests I reviewed">${icon("eye")}${plural(project.reviewed.length, "review")}<span class="given"> given</span></span>`);
   return parts.join("");
 }
@@ -70,15 +70,29 @@ export function projectCard(project, { detail = true } = {}) {
 }
 
 /**
- * The organisations I contribute to, one logo and name each (two projects
- * under one organisation show once), as a single link to /oss/. The
- * homepage puts it under the totals, so the numbers come with names.
+ * The organisations that have merged my work, one logo and name each (two
+ * projects under one organisation show once), as a single link to /oss/. The
+ * homepage puts it under the totals, so the numbers come with names. An
+ * organisation where I only have open pull requests is left out: a logo here
+ * says "they merged something of mine", and the project page must agree.
  */
 export function orgRow(projects) {
   const seen = new Set();
-  const orgs = projects.filter((x) => !seen.has(x.owner.toLowerCase()) && seen.add(x.owner.toLowerCase()));
+  const orgs = projects
+    .filter((x) => x.merged.length)
+    .filter((x) => !seen.has(x.owner.toLowerCase()) && seen.add(x.owner.toLowerCase()));
+  if (!orgs.length) return "";
   const items = orgs.map((x) => `<li>${avatar(x.owner)}<span>${escapeHtml(x.owner)}</span></li>`).join("");
-  return `<a class="orgs" href="${ROOT_PATH}oss/"><span class="orgs-label">Contributing to</span><ul>${items}</ul></a>`;
+  return `<a class="orgs" href="${ROOT_PATH}oss/"><span class="orgs-label">Merged upstream in</span><ul>${items}</ul></a>`;
+}
+
+/**
+ * "Updated 23 Dec 2026" under the totals: the day fetch-github.mjs last wrote
+ * data/github.json, so a reader knows how fresh the numbers are.
+ */
+export function dataNote() {
+  if (!DATA_DATE) return "";
+  return `<p class="data-note">Counted from GitHub. Updated <time datetime="${DATA_DATE}">${humanDate(DATA_DATE)}</time>.</p>`;
 }
 
 /**
@@ -93,7 +107,7 @@ export function statsRow(projects, { files = false, count = true, reviewed = nul
   const sum = (key) => projects.reduce((n, x) => n + (Array.isArray(x[key]) ? x[key].length : x[key] || 0), 0);
   const cells = [
     `<div class="stat merged" title="My pull requests that were merged"><dt>Merged</dt><dd>${icon("merge")}${sum("merged")}</dd></div>`,
-    `<div class="stat open" title="My pull requests waiting for review"><dt>In review</dt><dd>${icon("pullRequest")}${sum("inReview")}</dd></div>`,
+    `<div class="stat open" title="My pull requests that are open, not drafts"><dt>Open</dt><dd>${icon("pullRequest")}${sum("inReview")}</dd></div>`,
   ];
   const reviewedCount = reviewed ?? sum("reviewed");
   if (reviewedCount) cells.push(`<div class="stat reviewed" title="Other people's pull requests I reviewed"><dt>Reviews given</dt><dd>${icon("eye")}${reviewedCount}</dd></div>`);

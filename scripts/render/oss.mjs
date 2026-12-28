@@ -1,6 +1,6 @@
 /**
  * /oss/ (every project in one list, busiest first) and one page per project:
- * every merged and in-review pull request.
+ * every merged and open pull request.
  */
 
 import { escapeHtml } from "../lib/markdown.mjs";
@@ -8,7 +8,7 @@ import { humanDate } from "../lib/posts.mjs";
 import { icon } from "../lib/icons.mjs";
 import { site, contributions, reviews, ROOT_PATH, linkOf } from "./context.mjs";
 import { page } from "./layout.mjs";
-import { avatar, compact, diffStat, plural, projectCard, statsRow } from "./components.mjs";
+import { avatar, compact, dataNote, diffStat, plural, projectCard, statsRow } from "./components.mjs";
 
 export function ossPage() {
   const body = `  <div class="page-head">
@@ -17,6 +17,7 @@ export function ossPage() {
 
   <section class="panel" aria-label="Totals">
     ${statsRow(contributions, { files: true, reviewed: reviews.length })}
+    ${dataNote()}
   </section>
 
   <section class="panel" aria-label="${plural(contributions.length, "project")}">
@@ -46,7 +47,7 @@ function pullRow(pull, state) {
   if (pull.merged_via === "commit" && pull.merge_commit) {
     meta.push(`<a href="${pull.merge_commit}" rel="noopener">merged by commit</a>`);
   }
-  const stateIcon = state === "merged" ? icon("merge", "Merged") : icon("pullRequest", "In review");
+  const stateIcon = state === "merged" ? icon("merge", "Merged") : icon("pullRequest", "Open");
   return `      <li>
         <span class="state ${state}">${stateIcon}</span>
         <div class="body">
@@ -102,7 +103,7 @@ ${pulls.map((x) => pullRow(x, state)).join("\n")}
 
 ${list("Merged", project.merged, "merged")}
 
-${list("In review", project.inReview, "open")}
+${list("Open", project.inReview, "open")}
 
 ${
   project.reviewed.length
@@ -117,8 +118,11 @@ ${project.reviewed.map(reviewRow).join("\n")}
 
   return page({
     title: `${project.repo} contributions — ${site.name} (${site.handle})`,
-    description: `${plural(project.merged.length, "merged pull request")}${project.inReview.length ? ` and ${project.inReview.length} in review` : ""} by ${site.name} to ${project.repo}.${project.mine ? ` ${project.mine}` : ""}`,
+    description: `${plural(project.merged.length, "merged pull request")}${project.inReview.length ? ` and ${project.inReview.length} open` : ""} by ${site.name} to ${project.repo}.${project.mine ? ` ${project.mine}` : ""}`,
     canonical: linkOf(`oss/${project.anchor}/`),
+    // Nothing merged yet: the page exists for readers who follow the card on
+    // /oss/, but it is too thin to ask a search engine to index.
+    noindex: !project.merged.length,
     narrow: true,
     current: "oss",
     body,

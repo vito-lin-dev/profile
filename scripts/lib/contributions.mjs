@@ -5,7 +5,8 @@
  * Rules, in one place:
  *   - Only pull requests on other people's repositories count.
  *   - merged    = merged on GitHub, or closed by a merge commit (see fetch-github.mjs).
- *   - in review = open and not a draft.
+ *   - in review = open and not a draft. The site labels these "Open": GitHub
+ *     cannot tell us whether a reviewer has looked yet.
  *   - Closed without merging is never shown or counted.
  *   - A project with nothing merged and nothing in review is not shown.
  *   - reviewed  = someone else's PR I submitted a review on (see buildReviews).
@@ -30,6 +31,23 @@ export function buildReviews(github, config) {
   return (github.reviewed || [])
     .filter((pull) => !hidden.has(pull.repo.toLowerCase()))
     .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+}
+
+/**
+ * A GitHub repo description cut down to one short line, for a project that
+ * has no hand-written `what` in data/projects.json: emoji and a leading
+ * "Name: " are dropped, and anything past `max` characters is cut at a word
+ * with an ellipsis. Upstream descriptions are written as marketing copy; the
+ * card only needs to say what the project is.
+ */
+export function shortDescription(text, max = 80) {
+  const clean = String(text || "")
+    .replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/^[\w .-]{1,30}:\s+/, "");
+  if (clean.length <= max) return clean;
+  return `${clean.slice(0, max + 1).replace(/\s+\S*$/, "").replace(/[\s,;:.-]+$/, "")}…`;
 }
 
 export function buildContributions(github, config) {
@@ -76,7 +94,7 @@ export function buildContributions(github, config) {
       anchor: anchorOf(repo),
       owner: repo.split("/")[0],
       url: info.url || `https://github.com/${repo}`,
-      what: entry.what || info.description || "",
+      what: entry.what || shortDescription(info.description),
       stars: info.stars || 0,
       mine: entry.mine || "",
       merged,

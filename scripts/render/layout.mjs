@@ -92,13 +92,24 @@ function jsonLdTag(schema) {
     .join("\n");
 }
 
-export function page({ title, description, body, canonical, ogtype = "website", current = "", schema = null, ogimage = "assets/og-image.png", narrow = false }) {
+/**
+ * `canonical` is the page's address, or "" for a page that has none (the 404
+ * page). `noindex` asks search engines to leave the page out. `head` is extra
+ * tags for <head>, already HTML.
+ */
+export function page({ title, description, body, canonical = "", ogtype = "website", current = "", schema = null, ogimage = "assets/og-image.png", narrow = false, noindex = false, head = "" }) {
+  const headTags = [
+    canonical ? `<link rel="canonical" href="${canonical}">` : "",
+    canonical ? `<meta property="og:url" content="${canonical}">` : "",
+    noindex ? `<meta name="robots" content="noindex">` : "",
+    head,
+  ].filter(Boolean).join("\n");
   return base
     .replace(/\{\{lang\}\}/g, site.lang || "en")
     .replace(/\{\{title\}\}/g, escapeHtml(title))
     .replace(/\{\{ogtitle\}\}/g, escapeHtml(title))
     .replace(/\{\{description\}\}/g, escapeHtml(description))
-    .replace(/\{\{canonical\}\}/g, canonical)
+    .replace(/\{\{headtags\}\}/g, () => headTags)
     .replace(/\{\{ogtype\}\}/g, ogtype)
     .replace(/\{\{ogimage\}\}/g, linkOf(ogimage))
     // A post's own card is a wide image; the site-wide fallback is not.

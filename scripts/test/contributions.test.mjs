@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildContributions, buildReviews, anchorOf, prUrlsOf } from "../lib/contributions.mjs";
+import { shortDescription, buildContributions, buildReviews, anchorOf, prUrlsOf } from "../lib/contributions.mjs";
 
 /** A pull request as fetch-github.mjs stores it. */
 const pr = (repo, number, state, extra = {}) => ({
@@ -152,4 +152,15 @@ test("a project carries its own reviews; a repo with reviews only gets no projec
   assert.deepEqual(byRepo(list)["apache/spark"].reviewed, []);
   assert.equal(list.some((x) => x.repo === "kubernetes/kubernetes"), false);
   assert.deepEqual(list.map((x) => x.repo), buildContributions(github, config).map((x) => x.repo));
+});
+
+test("a repo description is cut to one short line: no emoji, no leading name, an ellipsis at a word", () => {
+  assert.equal(shortDescription("FlashInfer: Kernel Library for LLM Serving"), "Kernel Library for LLM Serving");
+  const long = shortDescription(
+    "🤗 Transformers: the model-definition framework for state-of-the-art machine learning models in text, vision, audio, and multimodal models, for both inference and training. ",
+  );
+  assert.equal(long, "the model-definition framework for state-of-the-art machine learning models in…");
+  assert.ok(long.length <= 81);
+  assert.equal(shortDescription("Distributed data processing engine"), "Distributed data processing engine");
+  assert.equal(shortDescription(undefined), "");
 });

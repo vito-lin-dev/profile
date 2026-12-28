@@ -58,7 +58,8 @@ ${items}
  * sitemap.xml: every page, with the date it last changed. <lastmod> tells
  * crawlers which pages to revisit: posts use their own date, the home and
  * article pages change with the newest post, the open-source pages with the
- * latest pull request. Old /writing/ addresses are redirects and stay out.
+ * latest pull request. Old /writing/ addresses are redirects and stay out,
+ * and so does a project page with nothing merged yet (it is noindex).
  */
 export function sitemap(posts, tags) {
   const newestPostDate = posts.length ? posts[0].date : "";
@@ -68,7 +69,7 @@ export function sitemap(posts, tags) {
     ...tags.map((tag) => ({ url: linkOf(`articles/tags/${tag}/`), lastmod: posts.find((x) => x.tags.includes(tag))?.date || "" })),
     { url: linkOf("about/"), lastmod: "" },
     { url: linkOf("oss/"), lastmod: contributions.map((x) => x.latest).sort().at(-1)?.slice(0, 10) || "" },
-    ...contributions.map((x) => ({ url: linkOf(`oss/${x.anchor}/`), lastmod: x.latest.slice(0, 10) })),
+    ...contributions.filter((x) => x.merged.length).map((x) => ({ url: linkOf(`oss/${x.anchor}/`), lastmod: x.latest.slice(0, 10) })),
     ...posts.map((post) => ({ url: linkOf(post.url), lastmod: post.updated || post.date })),
   ];
   const urls = entries

@@ -342,6 +342,8 @@ main.wrap.narrow { max-width: 56rem; }
 .orgs li { display: inline-flex; align-items: center; gap: .45rem; font-size: .92rem; font-weight: 550; }
 .orgs .avatar { width: 1.6rem; height: 1.6rem; }
 .orgs:hover li span { text-decoration: underline; text-underline-offset: .2em; }
+/* "Updated 23 Dec 2026" under the totals. */
+.data-note { margin: .9rem 0 0; font-family: var(--mono); font-size: .76rem; color: var(--tx-3); }
 .card {
   display: flex; flex-direction: column; gap: .7rem;
   padding: 1.25rem 1.3rem;
@@ -361,7 +363,7 @@ a.card:hover { border-color: var(--line-2); background: var(--hover); text-decor
 .card-foot { display: grid; gap: .45rem; margin-top: auto; padding-top: .3rem; font-size: .88rem; }
 .card-row { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; }
 
-/* merged / in review badges */
+/* merged / open / reviewed badges */
 .badge { display: inline-flex; align-items: center; gap: .35rem; font-family: var(--mono); font-size: .82rem; font-variant-numeric: tabular-nums; }
 .badge.merged { color: var(--merged); }
 .badge.open { color: var(--open); }
