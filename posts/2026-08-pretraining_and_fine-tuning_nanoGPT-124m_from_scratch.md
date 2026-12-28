@@ -5,6 +5,7 @@ summary: "Building a 124M-parameter GPT-2 from scratch, then turning it from a t
 linkedin: https://www.linkedin.com/pulse/pretraining-fine-tuning-nanogpt-124m-from-scratch-vito-lin-7tn4c
 slug: nanogpt-124m-pretraining-fine-tuning
 tags: "llm-training, pytorch"
+kind: note
 ---
 
 Last week I built, pretrained, and tuned a 124M-parameter GPT-2-style LLM from scratch, following Andrej Karpathy's nanoGPT. Rather than reproducing the pretraining only, I extended the practice with a supervised fine-tuning stage — turning a raw text-completion model into an instruction-following model.

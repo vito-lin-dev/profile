@@ -10,7 +10,7 @@ import { relatedPosts } from "../lib/related.mjs";
 import { paginate, pagePath, pageWindow } from "../lib/paginate.mjs";
 import { site, PULLS_BY_URL, ROOT_PATH, TAGS, tagName, linkOf } from "./context.mjs";
 import { page, postSchema, breadcrumbSchema, ogImageOf } from "./layout.mjs";
-import { archiveList, diffStat, readingMinutes, tagList, tagUrl, thumbnail, plural } from "./components.mjs";
+import { archiveList, diffStat, readingLabel, tagList, tagUrl, thumbnail, plural } from "./components.mjs";
 
 /** Every tag in use, most-used first, as [slug, count]. */
 export function tagCounts(posts) {
@@ -23,14 +23,19 @@ export function tagCounts(posts) {
 const TOPICS_SHOWN = 6;
 
 /**
- * The topics at the top of the articles index and tag pages: the most-used
- * ones, then the rest behind a "more topics" disclosure (a <details>, so it
- * works without JavaScript).
+ * The topics at the top of the articles index and tag pages: first the ones
+ * pinned in data/profile.json (`topics`, in that order: what the site is
+ * about, not what happens to have the most posts), then the rest most-used
+ * first, behind a "more topics" disclosure (a <details>, so it works without
+ * JavaScript).
  */
 function topicRow(posts, current = "") {
+  const pinned = site.topics || [];
+  const rank = (tag) => (pinned.includes(tag) ? pinned.indexOf(tag) : pinned.length);
   // On a tag page that tag comes first, so it is in view on a phone, where
   // the row scrolls sideways.
   const items = tagCounts(posts)
+    .sort((a, b) => rank(a[0]) - rank(b[0]))
     .sort((a, b) => (b[0] === current) - (a[0] === current))
     .map(([tag, n]) => {
       const here = tag === current ? ' aria-current="page"' : "";
@@ -72,20 +77,39 @@ function pager(current, basePath) {
 const pageSuffix = (current) => (current.number > 1 ? ` — page ${current.number}` : "");
 
 /**
- * The articles index: every article, newest first, PAGE_SIZE to a page.
+ * The articles index. Articles (the long pieces) come first, all of them, on
+ * the first page; under them the notes (`kind: note`), newest first,
+ * PAGE_SIZE to a page. Later pages hold notes only.
  * Returns one { path, html } per page: articles/, articles/page/2/, …
  */
 export function articlesIndexPages(posts) {
-  return paginate(posts, PAGE_SIZE, "articles/").map((current) => {
+  const articles = posts.filter((x) => x.kind !== "note");
+  const notes = posts.filter((x) => x.kind === "note");
+
+  return paginate(notes, PAGE_SIZE, "articles/").map((current) => {
+    const articlesPanel =
+      current.number === 1
+        ? `  <section class="panel" aria-labelledby="long-heading">
+    <div class="panel-head"><h2 id="long-heading">Articles <span class="Counter">${articles.length}</span></h2><span class="panel-note">Traced, measured, with the evidence</span></div>
+${articles.length ? archiveList(articles) : `    <p class="empty">No articles yet.</p>`}
+  </section>`
+        : "";
+    const notesPanel = notes.length
+      ? `  <section class="panel" aria-labelledby="notes-heading">
+    <div class="panel-head"><h2 id="notes-heading">Notes <span class="Counter">${notes.length}</span></h2><span class="panel-note">${current.total > 1 ? `Page ${current.number} of ${current.total} · ` : ""}One idea each, a few minutes</span></div>
+${archiveList(current.items)}
+  </section>`
+      : "";
+
     const body = `  <div class="page-head">
     <h1>Articles</h1>
     <p class="intro">LLM serving, GPU platforms and the systems underneath: what I traced, measured and fixed, and the papers behind it.</p>
     ${topicRow(posts)}
   </div>
 
-  <section class="panel" aria-label="${plural(posts.length, "article")}${current.total > 1 ? `, page ${current.number} of ${current.total}` : ""}">
-${posts.length ? archiveList(current.items) : `    <p class="empty">No articles yet.</p>`}
-  </section>
+${articlesPanel}
+
+${notesPanel}
   ${pager(current, "articles/")}`;
 
     const html = page({
@@ -144,7 +168,7 @@ function relatedArticles(post, posts) {
       (x) => `<li class="related-card">
           ${thumbnail(x)}
           <a class="title" href="${ROOT_PATH}${x.url}">${escapeHtml(x.title)}</a>
-          <p class="meta">${humanDate(x.date)} · ${readingMinutes(x)} min read</p>
+          <p class="meta">${humanDate(x.date)}${readingLabel(x) ? ` · ${readingLabel(x)}` : ""}</p>
         </li>`,
     )
     .join("\n        ");
@@ -228,7 +252,8 @@ function tableOfContents(post) {
 }
 
 export function postPage(post, posts) {
-  const meta = [`<time datetime="${post.date}">${humanDate(post.date)}</time>`, `<span>${readingMinutes(post)} min read</span>`];
+  const meta = [`<time datetime="${post.date}">${humanDate(post.date)}</time>`];
+  if (readingLabel(post)) meta.push(`<span>${readingLabel(post)}</span>`);
   if (post.updated) meta.push(`<span>updated <time datetime="${post.updated}">${humanDate(post.updated)}</time></span>`);
   if (post.linkedin) meta.push(`<a href="${post.linkedin}" rel="noopener">Discussion on LinkedIn</a>`);
   const parts = seriesOf(post, posts);

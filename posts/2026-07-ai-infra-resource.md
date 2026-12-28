@@ -5,6 +5,7 @@ summary: "Everything I read, watched, and cloned this year while moving into AI 
 linkedin: https://www.linkedin.com/feed/update/urn:li:share:7484555731237634048/
 slug: ai-infrastructure-learning-resources
 tags: "learning, cuda, llm-serving"
+kind: note
 ---
 
 This year, I made the transition into AI Infrastructure. During my transition, I spent countless hours reading books, writing code, watching videos, and exploring open-source repositories. These resources helped me tremendously, and I hope they can help others as well.

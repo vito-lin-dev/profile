@@ -5,6 +5,7 @@ summary: "Between a .cu file and Tensor Cores sits a multi-stage compiler pipeli
 linkedin: https://www.linkedin.com/feed/update/urn:li:activity:7458898170488500224/
 slug: cuda-compilation-ptx-sass-pipeline
 tags: "cuda, compilers"
+kind: note
 ---
 
 Between your `.cu` file and Tensor Cores, there is a high-stakes translation task happening inside the compiler process.

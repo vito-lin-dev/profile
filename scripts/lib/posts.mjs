@@ -132,6 +132,10 @@ export async function loadPosts({ dir, includeDrafts = false, rootDir = path.dir
       linkedin,
       series: meta.series || "",
       seriesPart: Number(meta.series_part) || 0,
+      // "note" for a short post (one idea, a minute or two); anything else is
+      // an article. Lists show the two apart, and the counts in the header
+      // and on the homepage are articles only.
+      kind: meta.kind === "note" ? "note" : "article",
       featured: meta.featured === true,
       prs: postPrs(meta.prs, file),
       draft: Boolean(meta.draft),

@@ -66,7 +66,8 @@ const posts = await loadPosts({
   rootDir: ROOT,
   assetUrl: `${ROOT_PATH}assets/`,
 });
-setPostCount(posts.length);
+// The Articles tab counts the long pieces; short notes (kind: note) are not in it.
+setPostCount(posts.filter((x) => x.kind !== "note").length);
 
 // Two posts with one slug would overwrite each other's page, and these two
 // names are folders of the articles index itself.

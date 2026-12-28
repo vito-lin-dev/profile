@@ -275,6 +275,8 @@ main.wrap.narrow { max-width: 56rem; }
 }
 .panel-head h2 { margin: 0; font-size: 1.1rem; display: inline-flex; align-items: center; gap: .55rem; }
 .panel-head .more { font-size: .92rem; }
+/* A few words on the right of a box header: what the list under it holds. */
+.panel-note { font-size: .88rem; color: var(--tx-3); }
 .more { display: inline-flex; align-items: center; gap: .4rem; }
 @media (max-width: 40rem) { .panel { --pad-x: 1.1rem; --pad-y: 1.2rem; } }
 

@@ -5,6 +5,7 @@ summary: "Wave quantization: why grid sizes that don't divide evenly across SMs 
 linkedin: https://www.linkedin.com/feed/update/urn:li:activity:7451721286742966272/
 slug: gpu-wave-quantization-stream-k
 tags: "gpu-optimization, gemm, gpu-architecture"
+kind: note
 ---
 
 Most people optimizing CUDA miss this. It's called **wave quantization**, and it's a critical bottleneck that prevents hardware from reaching its peak theoretical throughput.

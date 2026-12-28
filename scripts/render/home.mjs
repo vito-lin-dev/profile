@@ -12,6 +12,8 @@ import { dataNote, orgRow, plural, statsRow, postCard } from "./components.mjs";
 
 export function homePage(posts) {
   const featured = posts.filter((x) => x.featured);
+  const articles = posts.filter((x) => x.kind !== "note");
+  const notes = posts.length - articles.length;
   const selected = (featured.length ? featured : posts).slice(0, 3);
 
   const body = `  <section class="hero">
@@ -33,7 +35,7 @@ export function homePage(posts) {
   <section class="panel" aria-labelledby="articles-heading">
     <div class="panel-head">
       <h2 id="articles-heading">Articles</h2>
-      <a class="more" href="${ROOT_PATH}articles/">All ${plural(posts.length, "article")} ${icon("arrowRight")}</a>
+      <a class="more" href="${ROOT_PATH}articles/">${plural(articles.length, "article")}${notes ? `, ${plural(notes, "note")}` : ""} ${icon("arrowRight")}</a>
     </div>
     <div class="post-cards">
 ${selected.map(postCard).join("\n")}

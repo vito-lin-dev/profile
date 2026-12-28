@@ -13,6 +13,11 @@ export const fmt = (n) => Number(n || 0).toLocaleString("en-US");
 /** 97815 → "97.8k" */
 export const compact = (n) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, "")}k` : String(n));
 export const readingMinutes = (post) => Math.max(1, Math.round(post.words / 220));
+/**
+ * "9 min read", or "" for a post of three minutes or less: on a short note
+ * "1 min read" says nothing a reader needs and makes the list look thin.
+ */
+export const readingLabel = (post) => (readingMinutes(post) > 3 ? `${readingMinutes(post)} min read` : "");
 
 /** The org logo saved by fetch-github.mjs, or a letter badge when there is none. */
 export function avatar(owner, size = "") {
@@ -122,14 +127,15 @@ export function statsRow(projects, { files = false, count = true, reviewed = nul
 }
 
 /**
- * `25 Oct 2026 · vLLM memory accounting, part 2 · 10 min`
+ * `25 Oct 2026 · vLLM memory accounting, part 2 · 10 min read`
  * Everything after the date is in `.meta-more`, which a phone leaves out.
+ * A short post shows the date alone (see readingLabel).
  */
 export function postMetaLine(post) {
   const more = [];
   if (post.series) more.push(`${escapeHtml(post.series)}, part ${post.seriesPart}`);
-  more.push(`${readingMinutes(post)} min read`);
-  return `${humanDate(post.date)}<span class="meta-more"> · ${more.join(" · ")}</span>`;
+  if (readingLabel(post)) more.push(readingLabel(post));
+  return `${humanDate(post.date)}${more.length ? `<span class="meta-more"> · ${more.join(" · ")}</span>` : ""}`;
 }
 
 export function postCard(post) {

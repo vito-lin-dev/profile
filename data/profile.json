@@ -47,6 +47,14 @@
   "sourceurl": "https://github.com/vito-lin-dev/profile",
   "lede": "I build and run Kubernetes GPU platforms for LLM inference, and fix what I find upstream in vLLM, llm-d and NVSentinel.",
   "focus": "LLM serving infrastructure",
+  "topics": [
+    "llm-d",
+    "kubernetes",
+    "vllm",
+    "llm-serving",
+    "kv-cache",
+    "cuda"
+  ],
   "locality": "Taipei",
   "country": "TW",
   "knowsAbout": [

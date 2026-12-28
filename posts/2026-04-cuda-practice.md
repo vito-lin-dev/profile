@@ -5,6 +5,7 @@ summary: "You don't need to own an NVIDIA GPU to start learning CUDA — a rundo
 linkedin: https://www.linkedin.com/feed/update/urn:li:activity:7446542169856811008/
 slug: learn-cuda-without-gpu-free
 tags: "cuda, learning"
+kind: note
 ---
 
 Fun fact: you don't actually need an expensive NVIDIA GPU to start learning CUDA. You can get hands-on experience entirely in the cloud — perfect for experimenting and practicing optimization techniques.

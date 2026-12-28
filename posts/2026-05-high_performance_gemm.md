@@ -5,6 +5,7 @@ summary: "Shared memory isn't the end of the optimization pipeline — how loadi
 linkedin: https://www.linkedin.com/feed/update/urn:li:activity:7465038655775031296/
 slug: cuda-gemm-register-tiling
 tags: "cuda, gemm, gpu-optimization"
+kind: note
 ---
 
 Register tiling is the foundation of high-performance CUDA GEMM.

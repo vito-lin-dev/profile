@@ -5,6 +5,7 @@ summary: "PagedAttention as virtual memory, copy-on-write prefix sharing, and al
 linkedin: https://www.linkedin.com/feed/update/urn:li:share:7488609697684717568/
 slug: vllm-pagedattention-paper-notes
 tags: "paper-notes, vllm, llm-serving, kv-cache"
+kind: note
 ---
 
 <!--

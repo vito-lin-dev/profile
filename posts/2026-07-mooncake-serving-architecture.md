@@ -5,6 +5,7 @@ summary: "Notes on Mooncake's FAST '25 paper: disaggregated prefill/decode, a cl
 linkedin: https://www.linkedin.com/feed/update/urn:li:share:7486628452058726400/
 slug: mooncake-kvcache-disaggregated-serving
 tags: "paper-notes, llm-serving, kv-cache"
+kind: note
 ---
 
 I recently studied Mooncake's FAST '25 paper, **"Trading More Storage for Less Computation."** The whole idea is *"trade cheap storage for expensive computation"*.

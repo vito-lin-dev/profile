@@ -97,3 +97,12 @@ test("slug: from the front matter wins; references are the links under ## Refere
     { title: "The docs", url: "https://docs.example.com/x" },
   ]);
 });
+
+test("kind: note marks a short post; anything else is an article", async () => {
+  const root = makeRepo({
+    "a.md": "---\ntitle: A\ndate: 2026-03-01\nkind: note\n---\nx",
+    "b.md": "---\ntitle: B\ndate: 2026-02-01\n---\nx",
+    "c.md": "---\ntitle: C\ndate: 2026-01-01\nkind: essay\n---\nx",
+  });
+  assert.deepEqual((await load(root)).map((p) => p.kind), ["note", "article", "article"]);
+});

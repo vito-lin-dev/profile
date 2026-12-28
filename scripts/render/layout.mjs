@@ -8,8 +8,9 @@ import { icon } from "../lib/icons.mjs";
 import { site, base, contributions, CSS_VERSION, ROOT_PATH, SITE_URL, linkOf, PERSON_ID, tagName } from "./context.mjs";
 
 /**
- * The post count shown in the Articles tab. Posts are loaded by build.mjs, so
- * it tells this module the number before rendering any page.
+ * The number shown in the Articles tab: articles, without the short notes.
+ * Posts are loaded by build.mjs, so it tells this module the number before
+ * rendering any page.
  */
 let postCount = 0;
 export function setPostCount(n) {

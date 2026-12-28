@@ -5,6 +5,7 @@ summary: "SMs, warps, and SIMT execution — why GPU performance is about latenc
 linkedin: https://www.linkedin.com/feed/update/urn:li:activity:7449426276358049792/
 slug: gpu-architecture-sm-warp-occupancy
 tags: "gpu-architecture, gpu-optimization, cuda"
+kind: note
 ---
 
 When I started learning CUDA, I always thought more threads lead to more performance. I was completely wrong.

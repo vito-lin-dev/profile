@@ -5,6 +5,7 @@ summary: "GQA and document masking in Llama 3's architecture, and the 4D paralle
 linkedin: https://www.linkedin.com/feed/update/urn:li:share:7492217226167595008/
 slug: llama-3-training-infrastructure-4d-parallelism
 tags: "paper-notes, llm-training"
+kind: note
 ---
 
 <!--

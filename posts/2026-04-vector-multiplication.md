@@ -5,6 +5,7 @@ summary: "The difference between a slow and a fast matmul kernel isn't thread co
 linkedin: https://www.linkedin.com/feed/update/urn:li:activity:7445287852264910848/
 slug: cuda-matrix-multiplication-shared-memory-tiling
 tags: "cuda, gemm, gpu-optimization, gpu-memory"
+kind: note
 ---
 
 Matrix multiplication seems simple, but it's one of the hardest things to optimize. The difference between a "slow" and a "fast" kernel isn't the number of threads — it's how those threads access memory. One optimization method is **tiling**.

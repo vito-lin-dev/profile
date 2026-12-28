@@ -5,6 +5,7 @@ summary: "Registers, shared memory, global memory, constant memory, texture memo
 linkedin: https://www.linkedin.com/feed/update/urn:li:activity:7444006890608521216/
 slug: cuda-memory-hierarchy
 tags: "cuda, gpu-memory, gpu-optimization"
+kind: note
 ---
 
 When I started learning CUDA, I thought performance was about parallelism. I was wrong — memory is the real bottleneck.

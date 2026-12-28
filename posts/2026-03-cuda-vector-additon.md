@@ -5,6 +5,7 @@ summary: "The host/device split and the six-step memory dance every CUDA program
 linkedin: https://www.linkedin.com/feed/update/urn:li:activity:7441457904911630336/
 slug: cuda-vector-addition-first-program
 tags: "cuda, learning"
+kind: note
 ---
 
 Today I implemented a CUDA program — vector addition on GPU.
