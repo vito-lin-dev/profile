@@ -1,5 +1,6 @@
 ---
 title: "CUDA's memory model: why memory, not compute, is the bottleneck"
+seo_title: "CUDA's memory model: why memory is the bottleneck"
 date: 2026-03-29
 summary: "Registers, shared memory, global memory, constant memory, texture memory — where each one sits on-chip or off-chip, and why most CUDA performance issues trace back to global memory."
 linkedin: https://www.linkedin.com/feed/update/urn:li:activity:7444006890608521216/

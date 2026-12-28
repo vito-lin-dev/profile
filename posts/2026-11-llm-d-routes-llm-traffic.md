@@ -2,6 +2,7 @@
 title: "How llm-d routes LLM traffic"
 date: 2026-11-11
 summary: "How llm-d's Endpoint Picker plugs into Envoy through ext-proc and picks a Pod by queue depth, KV-cache use and prefix cache; what flow control, priority and fairness add once the GPUs are full; and why the default standalone sidecar mode is the one to avoid for production traffic."
+seo_description: "How llm-d's Endpoint Picker picks a Pod via Envoy ext-proc, what flow control and priority add, and why to avoid the default sidecar mode in production."
 linkedin: https://www.linkedin.com/pulse/how-llm-d-routes-llm-traffic-vito-lin-qcczc
 slug: llm-d-endpoint-picker-routing-flow-control
 tags: "llm-d, inference-routing, llm-serving, kv-cache, kubernetes"

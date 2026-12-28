@@ -1,5 +1,6 @@
 ---
 title: "CUDA's execution model: threads, warps, and how the GPU schedules them"
+seo_title: "CUDA's execution model: threads, warps and blocks"
 date: 2026-03-25
 summary: "The thread/block/grid hierarchy, why GPUs schedule warps instead of individual threads, and why launch configuration is a performance decision, not just boilerplate."
 linkedin: https://www.linkedin.com/feed/update/urn:li:activity:7442587335290126337/

@@ -10,7 +10,9 @@
  *      so a missing one is a broken search result, not just a 404.
  *   2. The identity signals survive: the homepage title and H1, the Person
  *      JSON-LD on home and About, and the BlogPosting author on every post.
- *   3. Every JSON-LD block parses, and every page has a canonical URL.
+ *   3. Every JSON-LD block parses, and every page has a canonical URL
+ *      (except 404.html, which must be noindex); a noindex page is not in
+ *      the sitemap.
  *   4. The Search Console verification file is deployed.
  *   5. Every og:image a page points at exists (run og-images.mjs before this).
  *   6. Every internal link and image (href/src under the site's base path)
@@ -149,7 +151,14 @@ for (const file of pages) {
   }
 
   const canonical = html.match(/<link rel="canonical" href="([^"]+)">/)?.[1];
-  if (!canonical) fail(`${rel}: no canonical link`);
+  const noindex = /<meta name="robots" content="noindex">/.test(html);
+  if (rel === "404.html") {
+    // Served for every missing address: it has no address of its own.
+    if (canonical) fail(`${rel}: has a canonical link; the 404 page must not`);
+    if (!noindex) fail(`${rel}: is not noindex`);
+  } else if (!canonical) fail(`${rel}: no canonical link`);
+  // A page kept out of search results must not be offered to crawlers.
+  if (noindex && canonical && sitemap.includes(canonical)) fail(`${rel}: is noindex but listed in the sitemap`);
 
   const blocks = jsonLdBlocks(html, rel);
 

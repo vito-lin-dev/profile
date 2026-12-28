@@ -353,10 +353,17 @@ export function postPage(post, posts) {
     ${article}
   </div>${toc ? `\n  ${TOC_SCRIPT}` : ""}`;
 
+  // Open Graph's article dates, next to the same dates in the JSON-LD.
+  const published = `${post.date}T00:00:00+08:00`;
+  const modified = `${post.updated || post.date}T00:00:00+08:00`;
+
   return page({
-    title: `${post.title} — ${site.name}`,
-    description: post.summary || `${post.title} by ${site.name}.`,
+    // seo_title and seo_description are shorter versions for search results,
+    // which cut a title at about 60 characters and a description at about 155.
+    title: `${post.seoTitle || post.title} — ${site.name}`,
+    description: post.seoDescription || post.summary || `${post.title} by ${site.name}.`,
     canonical: linkOf(post.url),
+    head: `<meta property="article:published_time" content="${published}">\n<meta property="article:modified_time" content="${modified}">`,
     ogtype: "article",
     ogimage: ogImageOf(post),
     current: "articles",

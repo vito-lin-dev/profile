@@ -113,8 +113,6 @@ export function page({ title, description, body, canonical = "", ogtype = "websi
     .replace(/\{\{headtags\}\}/g, () => headTags)
     .replace(/\{\{ogtype\}\}/g, ogtype)
     .replace(/\{\{ogimage\}\}/g, linkOf(ogimage))
-    // A post's own card is a wide image; the site-wide fallback is not.
-    .replace(/\{\{twittercard\}\}/g, ogimage.startsWith("og/") ? "summary_large_image" : "summary")
     .replace(/\{\{sitename\}\}/g, escapeHtml(site.name))
     .replace(/\{\{name\}\}/g, escapeHtml(site.name))
     .replace(/\{\{root\}\}/g, ROOT_PATH)

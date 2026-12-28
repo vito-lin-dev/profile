@@ -129,6 +129,10 @@ export async function loadPosts({ dir, includeDrafts = false, rootDir = path.dir
       date: meta.date || "1970-01-01",
       updated: meta.updated || "",
       summary: meta.summary || "",
+      // Shorter versions for the <title> and the meta description only; the
+      // page itself, the lists and the feed keep title and summary.
+      seoTitle: meta.seo_title || "",
+      seoDescription: meta.seo_description || "",
       linkedin,
       series: meta.series || "",
       seriesPart: Number(meta.series_part) || 0,

@@ -10,7 +10,9 @@ export function notFoundPage() {
     <h1>That page isn't here.</h1>
     <p class="intro">The link may be out of date. <a href="${ROOT_PATH}articles/">Browse the articles</a> or start from the <a href="${ROOT_PATH}">homepage</a>.</p>
   </div>`;
-  return page({ title: `Not found — ${site.name}`, description: "Page not found.", canonical: linkOf("404.html"), narrow: true, body });
+  // No canonical and noindex: GitHub Pages serves this file for every missing
+  // address, and opened directly (/404.html) it answers 200.
+  return page({ title: `Not found — ${site.name}`, description: "Page not found.", noindex: true, narrow: true, body });
 }
 
 /**
@@ -56,19 +58,20 @@ ${items}
 
 /**
  * sitemap.xml: every page, with the date it last changed. <lastmod> tells
- * crawlers which pages to revisit: posts use their own date, the home and
- * article pages change with the newest post, the open-source pages with the
- * latest pull request. Old /writing/ addresses are redirects and stay out,
+ * crawlers which pages to revisit: posts use their own date, the articles
+ * index changes with the newest post, the open-source pages with the latest
+ * pull request, and the homepage, which shows both, with whichever is newer. Old /writing/ addresses are redirects and stay out,
  * and so does a project page with nothing merged yet (it is noindex).
  */
 export function sitemap(posts, tags) {
-  const newestPostDate = posts.length ? posts[0].date : "";
+  const newestPostDate = posts.map((x) => x.updated || x.date).sort().at(-1) || "";
+  const newestPullDate = contributions.map((x) => x.latest).sort().at(-1)?.slice(0, 10) || "";
   const entries = [
-    { url: `${SITE_URL}/`, lastmod: newestPostDate },
+    { url: `${SITE_URL}/`, lastmod: [newestPostDate, newestPullDate].sort().at(-1) },
     { url: linkOf("articles/"), lastmod: newestPostDate },
     ...tags.map((tag) => ({ url: linkOf(`articles/tags/${tag}/`), lastmod: posts.find((x) => x.tags.includes(tag))?.date || "" })),
     { url: linkOf("about/"), lastmod: "" },
-    { url: linkOf("oss/"), lastmod: contributions.map((x) => x.latest).sort().at(-1)?.slice(0, 10) || "" },
+    { url: linkOf("oss/"), lastmod: newestPullDate },
     ...contributions.filter((x) => x.merged.length).map((x) => ({ url: linkOf(`oss/${x.anchor}/`), lastmod: x.latest.slice(0, 10) })),
     ...posts.map((post) => ({ url: linkOf(post.url), lastmod: post.updated || post.date })),
   ];

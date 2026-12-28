@@ -14,11 +14,12 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:image" content="{{ogimage}}">
-<meta name="twitter:card" content="{{twittercard}}">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#010409">
 <link rel="alternate" type="application/rss+xml" title="{{sitename}}" href="{{root}}feed.xml">
 <link rel="icon" href="{{root}}assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{root}}assets/apple-touch-icon.png">
 <link rel="stylesheet" href="{{root}}assets/style.css?v={{cssversion}}">
 <script>
   // Pick the theme before the page paints, so it never flashes the wrong one:
@@ -26,7 +27,12 @@
   try {
     var saved = localStorage.getItem("theme");
     var systemLight = matchMedia("(prefers-color-scheme: light)").matches;
-    if (saved === "light" || (saved !== "dark" && systemLight)) document.documentElement.dataset.theme = "light";
+    if (saved === "light" || (saved !== "dark" && systemLight)) {
+      document.documentElement.dataset.theme = "light";
+      // The browser paints its own canvas and controls from this before the
+      // stylesheet arrives: keep it in step, or a light page flashes dark.
+      document.querySelector('meta[name="color-scheme"]').content = "light";
+    }
   } catch (e) {}
 </script>
 {{jsonld}}
@@ -72,6 +78,7 @@
     var root = document.documentElement;
     var button = document.querySelector(".theme-toggle");
     var themeColor = document.querySelector('meta[name="theme-color"]');
+    var colorScheme = document.querySelector('meta[name="color-scheme"]');
     var system = matchMedia("(prefers-color-scheme: light)");
 
     function systemTheme() {
@@ -96,6 +103,7 @@
       button.setAttribute("aria-label", "Switch to " + next + " theme");
       button.title = "Switch to " + next + " theme";
       themeColor.content = theme === "light" ? "#f6f8fa" : "#010409";
+      colorScheme.content = theme;
     }
 
     show(root.dataset.theme === "light" ? "light" : "dark");
