@@ -136,13 +136,13 @@ a:hover { color: var(--link-2); text-decoration: underline; text-underline-offse
 /* Links inside running text are underlined, so they are recognisable without
    relying on colour (WCAG 1.4.1). Navigation, cards and buttons are already
    obviously links and stay plain. */
-:is(.prose, .intro, .post-foot, .footer-inner, .card-text) a {
+:is(.prose, .intro, .post-foot, .footer-inner, .card-text, .contact) a {
   text-decoration: underline;
   text-decoration-color: var(--link-underline);
   text-decoration-thickness: 1px;
   text-underline-offset: .2em;
 }
-:is(.prose, .intro, .post-foot, .footer-inner, .card-text) a:hover { text-decoration-color: currentColor; }
+:is(.prose, .intro, .post-foot, .footer-inner, .card-text, .contact) a:hover { text-decoration-color: currentColor; }
 :where(a, summary, [tabindex]):focus-visible { outline: 2px solid var(--link); outline-offset: 3px; border-radius: 4px; }
 
 h1, h2, h3, h4 { line-height: 1.25; letter-spacing: -.01em; font-weight: 650; }
@@ -529,15 +529,30 @@ a.post-card:hover { border-color: var(--line-2); background: var(--hover); text-
 
 /* ---------- about ---------- */
 
+/* "Start here": three pieces of work, title and one line each. */
+.work { list-style: none; margin: 0; padding: 0; }
+.work li { padding: .85rem 0; }
+.work li:first-child { padding-top: 0; }
+.work li:last-child { padding-bottom: 0; }
+.work li + li { border-top: 1px solid var(--line); }
+.work .title { font-weight: 600; line-height: 1.4; }
+.work p { margin: .25rem 0 0; color: var(--tx-2); font-size: .97rem; line-height: 1.6; }
+.ask { margin: 0; padding-left: 1.2rem; font-size: 1rem; line-height: 1.6; }
+.ask li + li { margin-top: .45rem; }
+.ask li::marker { color: var(--tx-3); }
+.contact { margin: 0; font-size: 1rem; }
+
 /* The stack: a row of names that wraps, each with its logo on the right.
-   Same look as the topic pills, but these are not links. The logo sits on
-   a white chip, so dark logos (Rust) show in the dark theme too. */
+   Same look as the topic pills; each links to the topic or project page
+   that shows the work behind the name. The logo sits on a white chip, so
+   dark logos (Rust) show in the dark theme too. */
 .stack { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; margin: 0; padding: 0; }
-.stack li {
+.stack .pill {
   display: inline-flex; align-items: center; gap: .5rem;
   padding: .25rem .3rem .25rem .8rem; border: 1px solid var(--line); border-radius: 2em;
   color: var(--tx); font-size: .9rem;
 }
+.stack a.pill:hover { border-color: var(--line-2); background: var(--hover); text-decoration: none; }
 .stack img { width: 1.45rem; height: 1.45rem; padding: .18rem; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px var(--line); object-fit: contain; }
 
 /* ---------- article: contents rail + reading column ---------- */

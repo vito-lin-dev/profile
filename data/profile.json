@@ -7,38 +7,68 @@
   "lang": "en",
   "description": "Vito Lin (vito-lin-dev) is an AI infrastructure engineer in Taipei. He runs LLM serving on GPUs with vLLM and Kubernetes, reads the papers behind the systems, and sends the fixes upstream.",
   "about": {
-    "_readme": "intro: the self-introduction, one paragraph per entry (one paragraph now). Markdown links work; a link inside the site is written with the base path, e.g. [text](/profile/oss/). stack: what I run, in display order: name, and logo = a file in assets/stack/ shown small to the right of the name (see README.md for where the logos come from and their licences).",
+    "_readme": "intro: the self-introduction, one paragraph per entry (one paragraph now). Markdown links work; a link inside the site is written with the base path, e.g. [text](/profile/oss/). work: three pieces to start with: title, link (a path inside the site, without the base path) and note (one line on what it shows). ask: subjects I can talk about, one line each. contact: one paragraph, Markdown links work. stack: what I work with, in display order: name, logo = a file in assets/stack/ shown small to the right of the name (see README.md for where the logos come from and their licences), and link = a path inside the site (a topic page or a project page) that shows the work behind the name.",
     "intro": [
       "I'm Vito Lin (vito-lin-dev), an AI infrastructure engineer in Taipei. I run on-prem Kubernetes GPU clusters that serve LLM, vision-language, embedding, reranking and speech models, with traffic routed by llm-d's Endpoint Picker. Next up: omni multimodal serving with vLLM-Omni."
     ],
+    "work": [
+      {
+        "title": "vLLM's CUDA graph estimate isn't 2150% off",
+        "link": "articles/vllm-cuda-graph-memory-estimate/",
+        "note": "A startup log read as a 20x over-reservation, taken apart until the estimate turned out to be within 3%."
+      },
+      {
+        "title": "How llm-d routes LLM traffic",
+        "link": "articles/llm-d-endpoint-picker-routing-flow-control/",
+        "note": "The Endpoint Picker behind Envoy: scoring, flow control, and which deployment mode survives an EPP restart."
+      },
+      {
+        "title": "Merged fixes in llm-d-router",
+        "link": "oss/llm-d-llm-d-router/",
+        "note": "Endpoint Picker scorers, the datastore and metric labels, found while running it and fixed upstream."
+      }
+    ],
+    "ask": [
+      "GPU memory accounting in vLLM: KV-cache sizing, CUDA graphs and cold starts",
+      "Routing LLM traffic on Kubernetes with llm-d's Endpoint Picker behind Envoy Gateway",
+      "Taking a bug met in production to a merged fix in an upstream inference project"
+    ],
+    "contact": "Message me on [LinkedIn](https://www.linkedin.com/in/vito-lin-dev), or mention @vito-lin-dev on [GitHub](https://github.com/vito-lin-dev) for anything about code. Corrections to an article are welcome in either place.",
     "stack": [
       {
         "name": "Kubernetes",
-        "logo": "kubernetes.svg"
+        "logo": "kubernetes.svg",
+        "link": "articles/tags/kubernetes/"
       },
       {
         "name": "Envoy Gateway",
-        "logo": "envoyproxy.svg"
+        "logo": "envoyproxy.svg",
+        "link": "articles/llm-d-endpoint-picker-routing-flow-control/"
       },
       {
         "name": "llm-d Endpoint Picker",
-        "logo": "llm-d.png"
+        "logo": "llm-d.png",
+        "link": "oss/llm-d-llm-d-router/"
       },
       {
         "name": "vLLM",
-        "logo": "vllm.svg"
+        "logo": "vllm.svg",
+        "link": "oss/vllm-project-vllm/"
       },
       {
         "name": "CUDA",
-        "logo": "nvidia.svg"
+        "logo": "nvidia.svg",
+        "link": "articles/tags/cuda/"
       },
       {
         "name": "Rust",
-        "logo": "rust.svg"
+        "logo": "rust.svg",
+        "link": "articles/tags/rust/"
       },
       {
         "name": "PyTorch",
-        "logo": "pytorch.svg"
+        "logo": "pytorch.svg",
+        "link": "articles/tags/pytorch/"
       }
     ]
   },
