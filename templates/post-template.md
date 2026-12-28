@@ -30,6 +30,11 @@ draft: true
                node scripts/linkedin-meta.mjs "<url>" posts/this-file.md
   series       Series name. series_part is its 1-based position.
   featured     true to list it under "Articles" on the homepage.
+  kind         note for a short post (one idea, a minute or two): listed under
+               "Notes" on /articles/ and not counted in the Articles tab.
+  seo_title    A shorter title for search results only, when the title runs
+               past about 50 characters. seo_description does the same for the
+               summary, when it runs past about 155.
   prs          PR URLs this post discusses, comma-separated. Shown at the top of
                the post with live status and size; other people's show their
                author. Example:

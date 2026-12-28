@@ -28,7 +28,7 @@ node scripts/post.mjs new "How the Endpoint Picker scores a pod" --series "Insid
 
 範本裡的 HTML 註解是寫作提示，建置時會自動移除，可以留著。
 
-Articles 頁和每個主題頁都依日期由新到舊排列，一頁十篇，超過的在 `/articles/page/2/`、`/articles/page/3/`，不需要任何設定。`slug` 不能叫 `page` 或 `tags`，這兩個網址已經被分頁和主題頁用掉，建置時會擋下來。
+Articles 頁先列出全部長文，下面是短筆記（`kind: note`）；筆記和每個主題頁都依日期由新到舊排列，一頁十篇，超過的在 `/articles/page/2/`、`/articles/page/3/`，不需要任何設定。`slug` 不能叫 `page` 或 `tags`，這兩個網址已經被分頁和主題頁用掉，建置時會擋下來。
 
 ## 2. 寫作與預覽
 
@@ -88,6 +88,13 @@ node scripts/post.mjs preview
 | `featured: true` | 放在首頁「Articles」區。建議維持三篇：加新的一篇時，把最舊那篇的這一行拿掉 |
 | `prs:` | 文章討論到的 PR 網址，逗號分隔。文章開頭會顯示狀態和行數，並自動更新；別人的 PR 會標出作者 |
 | `updated:` | 有實質修改時的日期 YYYY-MM-DD |
+| `kind: note` | 短筆記（一個重點、一兩分鐘讀完）。Articles 頁會把它列在長文下面的「Notes」；導覽列和首頁的數字只算長文。長文不用寫這一行 |
+| `seo_title:` | 只用在 `<title>` 的短標題。標題加上「 — Vito Lin」超過約 60 字元時才需要 |
+| `seo_description:` | 只用在 meta description 的短摘要，155 字元內。`summary` 超過這個長度時才需要 |
+
+閱讀時間 4 分鐘以上才顯示。沒寫語言的 ``` 區塊（或 `text`、`log`）會自動換行，適合貼 log；程式碼維持橫向捲動。
+
+先發網站、再發 LinkedIn：作品的原始出處應該是這個網站，LinkedIn 貼文連回來。
 
 `date` 和 `draft` 不用自己改，publish 會處理。
 
@@ -130,14 +137,14 @@ node scripts/post.mjs linkedin "<複製的網址>"
 
 ## 不需要手動處理的事
 
-- **新的 PR、PR 被合併**：CI 每 6 小時和每次 push 都會從 GitHub 抓。merged / in review 的數量、每個 PR 改了幾個檔案和幾行、/oss/ 與各專案頁面的清單都會自動更新。用 merge script 合併再關閉的 PR（例如 Apache Spark）也會自動算成 merged。
+- **新的 PR、PR 被合併**：CI 每 6 小時和每次 push 都會從 GitHub 抓。merged / open 的數量、每個 PR 改了幾個檔案和幾行、/oss/ 與各專案頁面的清單都會自動更新。用 merge script 合併再關閉的 PR（例如 Apache Spark）也會自動算成 merged。
 - **Review 別人的 PR**：你送出過 review（Approve、Comment 或 Request changes）的 PR 會算進「Reviews given」，一個 PR 不管 review 幾次都只算 1；只在對話串留言不算。首頁和 /oss/ 顯示總數，專案卡片和專案頁顯示該專案的數量與清單。數字和 GitHub 搜尋 `is:pr reviewed-by:vito-lin-dev -author:vito-lin-dev` 的結果一致。只 review 過、沒有自己 PR 的專案只計入總數，不會有專案頁。
 - **第一次貢獻新的專案**：只要有 merged 或 open 的 PR，就會自動出現在 /oss/ 的清單，並產生自己的專案頁 `/oss/<owner>-<repo>/`，logo 也會自動下載。
 - **sitemap、RSS（全文）、社群預覽圖、圖片寬高**：建置時產生。
 
-專案的排序是自動的：PR 總數（merged 加 in review）多的在前，同數時最近有活動的在前。/oss/ 依這個順序列出全部，首頁顯示前四個。`data/projects.json` 裡的順序不影響排序。
+專案的排序是自動的：PR 總數（merged 加 open）多的在前，同數時最近有活動的在前。/oss/ 依這個順序列出全部；首頁只顯示總數，以及至少有一個 merged PR 的組織 logo。還沒有 merged PR 的專案仍有專案頁，但會加上 `noindex` 並且不進 sitemap。`data/projects.json` 裡的順序不影響排序。
 
-只有一種情況需要改 `data/projects.json`：想寫一句專案是什麼（`what`）或「我在這個專案負責什麼」（`mine`）。
+只有一種情況需要改 `data/projects.json`：第一次貢獻新專案時，補一句專案是什麼（`what`）和「我在這個專案做了什麼」（`mine`）。沒寫 `what` 會用 GitHub 的 repo 描述（去掉 emoji、截到約 80 字元）；沒寫 `mine` 專案頁就沒有說明。`mine` 不要寫是否已合併，旁邊的數字會顯示。
 
 ## 出問題時
 

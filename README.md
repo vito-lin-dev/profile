@@ -1,7 +1,8 @@
 # vito-lin-dev.github.io/profile
 
 Personal site for Vito Lin. Hand-written HTML and CSS, no npm packages anywhere,
-and the only JavaScript is a few lines for the light/dark theme button. Posts are Markdown; a build script that
+and the only JavaScript is a few lines for the light/dark theme button and for marking
+the section being read in an article's contents. Posts are Markdown; a build script that
 uses only Node's standard library turns them into static HTML.
 
 ```
@@ -75,19 +76,33 @@ list, the RSS feed, Google results and the social card text — write it for a s
 title, never changed after publishing. `tags` (2 to 4, comma-separated, names in
 `data/tags.json`) put the post on its topic pages and choose its two "Related
 articles". Optional: `linkedin`, `series` + `series_part`, `featured: true` (listed
-under "Articles" on the homepage), `updated`, `prs` (PR URLs shown at the top of the
-post with live status), `draft: true`.
+under "Articles" on the homepage), `updated`, `prs` (PR URLs shown after the post's
+introduction with live status), `draft: true`, and:
 
-**Lists are paged.** `/articles/` and every tag page show ten articles, newest first
+- `kind: note` for a short post (one idea, a minute or two). `/articles/` lists the
+  articles first and the notes under them, and the count in the Articles tab and on
+  the homepage is articles only. Leave it out for an article.
+- `seo_title` and `seo_description`: shorter versions for the `<title>` and the meta
+  description only, when the title (plus " — Vito Lin") runs past about 60 characters
+  or the summary past about 155. The page, the lists and the feed keep `title` and
+  `summary`.
+
+Reading time is shown from four minutes up. A fenced block with no language (or
+`text` / `log`) wraps its long lines; code scrolls instead.
+
+**Lists are paged.** `/articles/` (its notes) and every tag page show ten posts, newest first
 (`PAGE_SIZE` in `scripts/render/articles.mjs`); the rest are at `…/page/2/`,
 `…/page/3/`. Each page has its own canonical address and title; only the first is in
 the sitemap, the articles themselves are all there. `page` and `tags` cannot be used
 as a `slug`, because those addresses are taken; the build stops if one is.
 
-**About** is two things, both in `data/profile.json` under `about`: `intro`, one
-paragraph (Markdown links work; a link inside the site carries the base path, as in
-`[text](/profile/oss/)`), and `stack`, a list of `{ name, logo }` shown as a row of
-pills with the logo on the right; `logo` is a file in `assets/stack/`.
+**About** comes from `data/profile.json`, under `about`: `intro`, one paragraph
+(Markdown links work; a link inside the site carries the base path, as in
+`[text](/profile/oss/)`); `work`, three pieces to start with (`title`, `link`, `note`);
+`ask`, the subjects I can talk about; `contact`, one paragraph; and `stack`, a list of
+`{ name, logo, link }` shown as a row of pills with the logo on the right. `logo` is a
+file in `assets/stack/`; `link` (like the ones in `work`) is a path inside the site
+without the base path, e.g. `articles/tags/cuda/`.
 
 A post ends with `## References`: the docs, papers and code it builds on. Those
 links also go into the page's `BlogPosting` JSON-LD as `citation`. Each article page
@@ -109,14 +124,19 @@ build time for `python`, `c` / `cpp` / `cuda`, `go`, `rust`, `bash` / `sh` /
 carries each post's full text.
 
 Pull requests need no editing at all: CI fetches them every 6 hours. Projects are
-ordered by number of pull requests (merged plus in review), then by most recent
+ordered by number of pull requests (merged plus open), then by most recent
 activity; `/oss/` lists all of them in that order. "Reviews given" counts other people's pull
 requests I submitted a review on (GitHub's `reviewed-by:` search, one per pull
 request); it is shown but plays no part in the order, and a repository with reviews
 only gets no project page. The homepage shows only the
-totals (merged, in review, reviewed, lines merged) and, under them, the logos and names of the
-organisations, as one link to `/oss/`. `data/projects.json` only holds the descriptions (`what`, `mine`); its order
-changes nothing.
+totals (merged, open, reviewed, lines merged), the date the data was last fetched and,
+under them, the logos and names of the organisations that have merged at least one
+pull request, as one link to `/oss/`. "Open" means open and not a draft: GitHub cannot
+say whether a reviewer has looked. A project with nothing merged yet still gets its
+page, but the page is `noindex` and stays out of the sitemap.
+`data/projects.json` only holds the descriptions (`what`, `mine`); its order
+changes nothing. Give every project both: without `what`, the GitHub description is
+used, minus emoji and cut to about 80 characters.
 
 ## Moving your existing LinkedIn posts across
 
@@ -208,7 +228,8 @@ The sun/moon button in the header overrides it and remembers the choice in
 `localStorage`; picking the theme the system already uses clears the saved choice,
 so the site follows the system again. The script is inline in `templates/base.html` (one part in
 `<head>` so the right theme applies before the first paint, one part at the
-end of `<body>` for the button). Without JavaScript the button stays hidden and
+end of `<body>` for the button; the first also sets the `color-scheme` meta, so a
+light page never flashes dark). Without JavaScript the button stays hidden and
 the site is dark. Every text colour passes WCAG AA in both themes, and an axe scan
 of every page is clean in both.
 
@@ -234,9 +255,11 @@ colour, except `rust.svg`, the Rust logo, which Simple Icons ships under CC BY-S
 4.0 (rust-lang.org/policies/media-guide). Logos are trademarks of their owners and
 are used only to name the technology.
 
-Topics: the articles index and tag pages show the six most-used topics, and the rest
-behind "11 more topics" (a `<details>`, so it needs no JavaScript). The number shown
-is `TOPICS_SHOWN` in `scripts/render/articles.mjs`.
+Topics: the articles index and tag pages show six topics, and the rest behind
+"11 more topics" (a `<details>`, so it needs no JavaScript). The first ones are those
+listed in `topics` in `data/profile.json`, in that order: what the site is about, not
+what has the most posts. After them come the others, most-used first. The number
+shown is `TOPICS_SHOWN` in `scripts/render/articles.mjs`.
 
 Pages: the homepage is an introduction plus two short panels (open source: the
 three totals and the organisations; articles: the featured three). Details live one click
