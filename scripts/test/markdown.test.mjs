@@ -31,7 +31,9 @@ test("fenced code is escaped, keeps its language class, and is highlighted", () 
   assert.match(html, /<span class="hl-k">if<\/span>/);
   assert.equal(html.replace(/<\/?span[^>]*>/g, ""), '<pre tabindex="0"><code class="language-python">if a &lt; b:\n    pass</code></pre>');
   // A fence without a language is escaped but not coloured.
-  assert.equal(markdown("```\n<log>\n```"), '<pre tabindex="0"><code>&lt;log&gt;</code></pre>');
+  // It is output, not code, so its long lines wrap.
+  assert.equal(markdown("```\n<log>\n```"), '<pre tabindex="0" class="wrap"><code>&lt;log&gt;</code></pre>');
+  assert.match(markdown("```log\nx\n```"), /^<pre tabindex="0" class="wrap"><code class="language-log">/);
 });
 
 test("lists, blockquotes and rules", () => {

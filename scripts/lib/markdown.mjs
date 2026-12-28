@@ -86,6 +86,9 @@ function table(lines) {
   return `<div class="table-wrap" tabindex="0"><table>\n<thead>${head}</thead>\n<tbody>\n${body}\n</tbody>\n</table></div>`;
 }
 
+/** Fence languages whose long lines wrap instead of scrolling: output, not code. */
+const WRAPPED_LANGS = new Set(["", "text", "log"]);
+
 /**
  * A deliberately small Markdown subset: headings (##, ###), paragraphs,
  * bullet and numbered lists, blockquotes, fenced code, rules, images,
@@ -121,9 +124,13 @@ export function markdown(src) {
   // Pull fenced code out first so nothing else touches it.
   text = text.replace(/```([\w-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
     const cls = lang ? ` class="language-${lang}"` : "";
+    // Logs and plain text (no language, `text`, `log`) wrap: nobody should
+    // scroll sideways to reach the number at the end of a log line. Code
+    // keeps its lines and scrolls instead.
+    const wrap = WRAPPED_LANGS.has(lang) ? ' class="wrap"' : "";
     // tabindex: a long line makes the block scroll sideways, and keyboard
     // users need to be able to focus it to scroll it (WCAG 2.1.1).
-    fences.push(`<pre tabindex="0"><code${cls}>${highlight(code.replace(/\n$/, ""), lang)}</code></pre>`);
+    fences.push(`<pre tabindex="0"${wrap}><code${cls}>${highlight(code.replace(/\n$/, ""), lang)}</code></pre>`);
     return `\u0000FENCE${fences.length - 1}\u0000`;
   });
 

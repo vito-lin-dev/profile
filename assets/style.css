@@ -566,8 +566,11 @@ a.post-card:hover { border-color: var(--line-2); background: var(--hover); text-
 .toc-side .label { margin-bottom: .9rem; }
 .toc-side ol { list-style: none; margin: 0; padding: 0 0 0 .9rem; border-left: 1px solid var(--line-2); font-size: .9rem; line-height: 1.45; }
 .toc-side li + li { margin-top: .6rem; }
-.toc-side a { color: var(--tx-3); }
+/* Each link reaches left over the list's rule, so the section being read
+   (aria-current, set by the script in the article page) can light it up. */
+.toc-side a { display: block; margin-left: calc(-.9rem - 1px); padding-left: .9rem; border-left: 1px solid transparent; color: var(--tx-3); }
 .toc-side a:hover { color: var(--tx); text-decoration: none; }
+.toc-side a[aria-current] { color: var(--tx); border-left-color: var(--tx); }
 
 .toc-inline { margin: 1.75rem 0 0; padding: .8rem 1.1rem; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); font-size: .97rem; }
 .toc-inline summary { cursor: pointer; font-family: var(--mono); font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--tx-2); }
@@ -578,13 +581,19 @@ a.post-card:hover { border-color: var(--line-2); background: var(--hover); text-
 .article { width: 100%; max-width: var(--measure); min-width: 0; margin: 0 auto; }
 .article h1 { margin: 0; font-size: clamp(1.9rem, 4vw, 2.5rem); line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
 .article .meta { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; margin: 1rem 0 0; font-family: var(--mono); font-size: .85rem; color: var(--tx-3); }
-.article .meta a { color: var(--tx-2); }
+/* "Discussion on LinkedIn" sits among plain text, so it looks like a link. */
+.article .meta a { color: var(--link); text-decoration: underline; text-decoration-color: var(--link-underline); text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.article .meta a:hover { text-decoration-color: currentColor; }
 
 .series { margin: 1.75rem 0 0; padding: 1rem 1.2rem; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); font-size: .97rem; }
 .series ol { margin: .6rem 0 0; padding-left: 1.4rem; }
 .series li + li { margin-top: .3rem; }
 .series li[aria-current] { color: var(--tx); font-weight: 600; }
+/* A phone shows the label and these two links instead of the list. */
+.series-steps { display: none; margin: 0; gap: 1.2rem; font-size: .92rem; }
+.series-steps a { display: inline-flex; align-items: center; gap: .35rem; }
 
+.prose + .related-prs { margin-top: 1.75rem; }
 .related-prs { margin: 1.25rem 0 0; padding: 1rem 1.2rem .4rem; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
 .pr-list.compact li { padding: .7rem 0; }
 .pr-list.compact .title { font-size: .98rem; }
@@ -603,6 +612,10 @@ a.post-card:hover { border-color: var(--line-2); background: var(--hover); text-
 /* ---------- prose ---------- */
 
 .prose { margin-top: 2.25rem; font-size: 1.125rem; line-height: 1.8; }
+/* The second half of a post whose pull-request box sits after the
+   introduction: it opens with an h2, which brings its own space. */
+.prose.cont { margin-top: 0; }
+.prose.cont > h2:first-child { margin-top: 2.5rem; }
 /* Vertical rhythm: every block starts with no margin, then each block after
    the first gets the same gap. Do not set margin on p, ul, ol or blockquote
    below — a more specific `margin: 0` there would cancel the gap. */
@@ -614,6 +627,13 @@ a.post-card:hover { border-color: var(--line-2); background: var(--hover); text-
 .prose h3 { margin-top: 2.25rem; font-size: 1.2rem; scroll-margin-top: 1.5rem; }
 .prose h4 { margin-top: 1.75rem; font-size: 1.05rem; }
 .prose h2 + *, .prose h3 + * { margin-top: .9rem; }
+/* The "#" after a heading: its address, for citing one section. Hidden
+   until the heading is hovered or the link focused; a touch screen has no
+   hover, so there it is always shown, dimmed. */
+.prose .anchor { margin-left: .4em; font-weight: 400; color: var(--tx-3); text-decoration: none; opacity: 0; }
+.prose :is(h2, h3):hover .anchor, .prose .anchor:focus-visible { opacity: 1; }
+.prose .anchor:hover { color: var(--link); }
+@media (hover: none) { .prose .anchor { opacity: .55; } }
 .prose strong { color: var(--tx-strong); font-weight: 650; }
 .prose ul, .prose ol { padding-left: 1.5rem; }
 .prose li + li { margin-top: .5rem; }
@@ -625,6 +645,13 @@ a.post-card:hover { border-color: var(--line-2); background: var(--hover); text-
 .prose p code, .prose li code { overflow-wrap: anywhere; }
 .prose pre { margin-top: 1.6rem; padding: 1rem 1.2rem; overflow-x: auto; background: var(--panel); border-radius: var(--radius); line-height: 1.55; }
 .prose pre code { padding: 0; background: none; font-size: .87rem; color: var(--tx); }
+/* Logs and plain text wrap (class set by markdown.mjs); code scrolls. */
+.prose pre.wrap { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* On a wide screen the column to the right of an article is empty: code and
+   tables may run into it, so fewer of them need to scroll. */
+@media (min-width: 75rem) {
+  .post-grid.has-toc .prose > :is(pre, .table-wrap) { margin-right: -4rem; }
+}
 .prose pre + * { margin-top: 1.6rem; }
 
 /* Syntax colours (classes from scripts/lib/highlight.mjs). */
@@ -695,6 +722,19 @@ a.post-card:hover { border-color: var(--line-2); background: var(--hover); text-
   .topics ul { margin-top: 1.2rem; }
   .topics-more ul { margin-top: .4rem; }
 
+  /* The series box is one line: its label, then links to the parts on
+     either side. The full list is at the end of the article. */
+  .series { padding: .7rem 1rem; }
+  .series ol { display: none; }
+  .series-steps { display: flex; margin-top: .35rem; }
+  .series-steps a { padding: .45rem 0; }
+
+  /* Links in the footer and under an article: at least 40px tall to the
+     finger. The padding is taken back by the margin, so lines keep their
+     spacing. */
+  .footer-links { gap: 1.6rem; }
+  .footer-links a, .post-foot a { padding-block: .75rem; margin-block: -.75rem; }
+
   /* Comfortable touch targets: at least 32px tall. */
   .tags { gap: .5rem; }
   .tags a { padding: .3rem .75rem; font-size: .82rem; }
@@ -754,7 +794,7 @@ a.post-card:hover { border-color: var(--line-2); background: var(--hover); text-
 
 @media print {
   :root { --bg: #fff; --panel: #fff; --panel-2: #fff; --tx: #000; --tx-2: #333; --tx-3: #555; --link: #000; }
-  .site-header, .site-footer, .toc-side, .toc-inline, .series-pager { display: none; }
+  .site-header, .site-footer, .toc-side, .toc-inline, .series-pager, .prose .anchor { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

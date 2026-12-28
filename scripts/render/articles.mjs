@@ -186,7 +186,11 @@ function seriesOf(post, posts) {
   return posts.filter((x) => x.series === post.series).sort((a, b) => a.seriesPart - b.seriesPart);
 }
 
-/** Contents box shown at the top of every post in a series. */
+/**
+ * Contents box shown at the top of every post in a series: the parts as a
+ * list. A phone shows one line instead (the label, then "Part 1" / "Part 3"
+ * links to the neighbours), so the article starts on the first screen.
+ */
 function seriesBox(post, parts) {
   if (!parts.length) return "";
   const items = parts
@@ -196,9 +200,13 @@ function seriesBox(post, parts) {
         : `<li><a href="${ROOT_PATH}${x.url}">${escapeHtml(x.title)}</a></li>`,
     )
     .join("");
+  const i = parts.indexOf(post);
+  const step = (x, arrow) => (x ? `<a href="${ROOT_PATH}${x.url}" title="${escapeHtml(x.title)}">${arrow === "prev" ? icon("arrowLeft") : ""}Part ${x.seriesPart}${arrow === "next" ? icon("arrowRight") : ""}</a>` : "");
+  const steps = [step(parts[i - 1], "prev"), step(parts[i + 1], "next")].filter(Boolean).join("");
   return `<nav class="series" aria-label="Series">
         <p class="label">Series · ${escapeHtml(post.series)} · part ${post.seriesPart} of ${parts.length}</p>
         <ol>${items}</ol>
+        ${steps ? `<p class="series-steps">${steps}</p>` : ""}
       </nav>`;
 }
 
@@ -251,6 +259,72 @@ function tableOfContents(post) {
   return `<ol>${headings.map((m) => `<li><a href="#${m[1]}">${m[2]}</a></li>`).join("")}</ol>`;
 }
 
+/**
+ * A "#" link after every h2 and h3, shown on hover: a reader who wants to
+ * cite one section can copy its address. Added here, not in markdown(), so
+ * the contents list and the RSS feed keep the plain headings.
+ */
+function withHeadingAnchors(html) {
+  return html.replace(/<h([23]) id="([^"]+)">([\s\S]*?)<\/h\1>/g, (_, level, id, inner) => {
+    const text = inner.replace(/<[^>]+>/g, "");
+    return `<h${level} id="${id}">${inner}<a class="anchor" href="#${id}" aria-label="Link to the section: ${text}">#</a></h${level}>`;
+  });
+}
+
+/**
+ * The post's HTML with the "Pull requests in this post" box placed after the
+ * introduction (everything before the first h2), so a reader, on a phone
+ * above all, meets the opening paragraph before a list of pull requests.
+ * A post that starts with a heading, or has none, keeps the box on top.
+ */
+function proseWithPulls(post) {
+  const pulls = relatedPulls(post);
+  const html = withHeadingAnchors(post.html);
+  const cut = html.indexOf("<h2 ");
+  if (!pulls || cut <= 0) {
+    return `${pulls}
+      <div class="prose">
+${html}
+      </div>`;
+  }
+  return `<div class="prose">
+${html.slice(0, cut).trimEnd()}
+      </div>
+      ${pulls}
+      <div class="prose cont">
+${html.slice(cut)}
+      </div>`;
+}
+
+/**
+ * Marks the section being read in the side contents. Runs only where that
+ * list is shown (wide screens); without JavaScript the list is plain links.
+ */
+const TOC_SCRIPT = `<script>
+  (function () {
+    var links = document.querySelectorAll(".toc-side a");
+    if (!links.length || !("IntersectionObserver" in window)) return;
+    var heads = [];
+    links.forEach(function (a) {
+      var h = document.getElementById(decodeURIComponent(a.hash.slice(1)));
+      if (h) heads.push([h, a]);
+    });
+    // The section being read is the last heading that has passed this line.
+    var LINE = 120;
+    function mark() {
+      var current = null;
+      heads.forEach(function (pair) { if (pair[0].getBoundingClientRect().top <= LINE + 1) current = pair[1]; });
+      links.forEach(function (a) {
+        if (a === current) a.setAttribute("aria-current", "true");
+        else a.removeAttribute("aria-current");
+      });
+    }
+    var observer = new IntersectionObserver(mark, { rootMargin: "-" + LINE + "px 0px 0px 0px", threshold: [0, 1] });
+    heads.forEach(function (pair) { observer.observe(pair[0]); });
+    mark();
+  })();
+</script>`;
+
 export function postPage(post, posts) {
   const meta = [`<time datetime="${post.date}">${humanDate(post.date)}</time>`];
   if (readingLabel(post)) meta.push(`<span>${readingLabel(post)}</span>`);
@@ -264,11 +338,8 @@ export function postPage(post, posts) {
       <p class="meta">${meta.join("")}</p>
       ${tagList(post)}
       ${seriesBox(post, parts)}
-      ${relatedPulls(post)}
       ${toc ? `<details class="toc-inline"><summary>Contents</summary>${toc}</details>` : ""}
-      <div class="prose">
-${post.html}
-      </div>
+      ${proseWithPulls(post)}
       ${seriesPager(post, parts)}
       ${relatedArticles(post, posts)}
       <footer class="post-foot">
@@ -280,7 +351,7 @@ ${post.html}
   const body = `  <div class="post-grid${toc ? " has-toc" : ""}">
     ${toc ? `<nav class="toc-side" aria-label="Contents"><p class="label">Contents</p>${toc}</nav>` : ""}
     ${article}
-  </div>`;
+  </div>${toc ? `\n  ${TOC_SCRIPT}` : ""}`;
 
   return page({
     title: `${post.title} — ${site.name}`,
